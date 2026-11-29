@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Fehlerstrompfade im Elektrolabor</title>
+<style>
+:root {
+  font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+  color: #182c38;
+  background: #eef3f5;
+  --ink: #182c38;
+  --muted: #526875;
+  --border: #d2dde3;
+  --teal: #075b63;
+  --teal-dark: #03434a;
+  --red: #c52432;
+  --soft: #f5f8fa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button, select { cursor: pointer; }
+button:disabled, select:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 3px solid #117e91; outline-offset: 3px; }
+a { color: var(--teal); text-underline-offset: .14em; }
+[hidden] { display: none !important; }
+.masthead { padding: 24px clamp(16px, 3vw, 44px) 27px; color: #fff; background: #142e3d; }
+.masthead-inner, .workspace { max-width: 1530px; margin-inline: auto; }
+.head-label { color: #9bcbcf; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+h1 { font-size: clamp(2rem, 4vw, 3.15rem); line-height: 1.02; letter-spacing: -.045em; margin: 7px 0 10px; }
+h2 { font-size: 1.15rem; margin: 0; letter-spacing: -.02em; }
+p { margin: 0; }
+.subtitle { color: #ccdce2; max-width: 68ch; font-size: .95rem; }
+.workspace { padding: 18px clamp(12px, 3vw, 42px) 34px; }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(286px, 330px); gap: 16px; align-items: start; }
+.card { background: white; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 2px 5px #16374707; overflow: hidden; }
+.head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 17px; }
+.head-meta { color: var(--muted); font-size: .82rem; margin-top: 4px; }
+.setup { display: grid; gap: 16px; }
+.setup .head { border-bottom: 1px solid var(--border); }
+.form { padding: 15px 17px 17px; display: grid; gap: 14px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend, .field-label { font-size: .83rem; font-weight: 700; }
+legend { padding: 0 0 7px; }
+.seg { display: flex; flex-wrap: wrap; gap: 5px; }
+.seg button { min-height: 35px; flex: 1 0 auto; }
+button, .btn { padding: 7px 10px; border: 1px solid #bccdd6; border-radius: 7px; color: var(--ink); background: white; font-weight: 650; line-height: 1.15; }
+button:hover:not(:disabled) { background: #edf5f6; }
+.seg button[aria-pressed="true"], .primary { border-color: var(--teal); background: var(--teal); color: white; }
+.seg button[aria-pressed="true"]:hover, .primary:hover:not(:disabled) { background: var(--teal-dark); }
+.field { display: grid; gap: 6px; }
+select, input[type=number] { min-height: 38px; width: 100%; color: var(--ink); background: #fff; border: 1px solid #becdd6; border-radius: 7px; padding: 6px 8px; }
+.check { display: flex; gap: 8px; align-items: baseline; font-size: .88rem; }
+.check input { accent-color: var(--teal); margin: 0; }
+.description, .hint { color: var(--muted); font-size: .82rem; line-height: 1.43; }
+.model-options { border-top: 1px solid var(--border); padding-top: 11px; }
+summary { cursor: pointer; font-weight: 650; }
+.parameter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding-top: 12px; }
+.parameter-grid .field-label { font-size: .76rem; }
+.power { display: inline-flex; align-items: center; gap: 7px; font-size: .83rem; }
+.power::before { content: ""; border-radius: 50%; width: 8px; height: 8px; background: #86959b; }
+.power[aria-pressed=true] { background: #e5f2eb; border-color: #a4c8b3; color: #145136; }
+.power[aria-pressed=true]::before { background: #207644; }
+.diagram-scroll { overflow: auto; border-block: 1px solid var(--border); background-color: #fafdfe; background-image: radial-gradient(#c5d6df 0.7px, transparent 0.7px); background-size: 17px 17px; }
+.diagram-scroll svg { display: block; width: 100%; min-width: 690px; height: auto; color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 21px; padding: 9px 17px; color: var(--muted); font-size: .8rem; border-bottom: 1px solid var(--border); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.stroke { display: inline-block; width: 24px; border-top: 4px solid var(--red); border-radius: 2px; }
+.socket { width: 12px; height: 12px; border: 2px solid var(--teal); border-radius: 50%; background: #fff; }
+.path-block { padding: 12px 17px 14px; }
+.path-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; font-size: .79rem; font-weight: 750; }
+.state-label { border-radius: 4px; background: #edf2f5; color: #364d59; padding: 3px 6px; font-weight: 650; }
+.state-label.flow { background: #fbe9ea; color: #98202a; }
+.path-text { font-size: .93rem; line-height: 1.5; min-height: 2.8em; }
+.snapshots { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-top: 1px solid var(--border); background: var(--soft); }
+.snapshot { min-width: 0; padding: 10px 17px 13px; }
+.snapshot + .snapshot { border-left: 1px solid var(--border); }
+.snapshot dt { color: var(--muted); font-size: .78rem; }
+.snapshot dd { margin: 3px 0 0; font-size: clamp(.95rem,2vw,1.37rem); font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.snapshots { margin: 0; }
+.meter-card .form { gap: 11px; }
+.meter-display { padding: 11px 12px 12px; color: #e7f5f4; border-radius: 9px; background: #153741; min-height: 73px; }
+.meter-value { font: 700 1.66rem/1.1 Consolas, ui-monospace, monospace; font-variant-numeric: tabular-nums; color: #fff; word-break: break-word; }
+.meter-caption { margin-top: 5px; font-size: .76rem; color: #c5dce0; }
+.meter-points { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tools { display: flex; gap: 7px; flex-wrap: wrap; }
+.aux { margin-top: 16px; padding: 14px 17px 15px; }
+.aux p { margin-top: 8px; max-width: 100ch; }
+.aux ul { padding-left: 20px; margin-block: 8px 0; }
+.aux li + li { margin-top: 6px; }
+.log-wrap { overflow-x: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 8px; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: .85rem; }
+th { color: var(--muted); }
+.skip { position: absolute; left: 12px; top: 12px; transform: translateY(-180%); padding: 8px; z-index: 2; background: #fff; }
+.skip:focus { transform: translateY(0); }
+@media (max-width: 900px) {
+  .bench { grid-template-columns: minmax(0,1fr); }
+  .setup { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 580px) {
+  .setup { display: contents; }
+  .setup > section:first-child { grid-row: 1; }
+  .drawing { grid-row: 2; }
+  .meter-card { grid-row: 3; }
+  .head, .snapshot, .path-block, .legend { padding-inline: 11px; }
+  .masthead { padding-block: 18px; }
+  .workspace { padding-top: 11px; }
+}
+@media print { .masthead { color: #182c38; background: white; } .head-label, .subtitle { color: #526875; } .bench { display: block; } .setup { display: none; } .diagram-scroll svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#options">Zum Versuchsaufbau</a>
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="head-label">Elektrolabor · Installationstechnik</p>
+    <h1>Fehlerstrompfade</h1>
+    <p class="subtitle">Wähle Netzsystem und Fehlerart. Verfolge den roten Strompfad und miss an den Klemmen.</p>
+  </div>
+</header>
+<main class="workspace">
+  <div class="bench">
+    <section class="card drawing" aria-labelledby="diagram-heading">
+      <div class="head">
+        <div><h2 id="diagram-heading">Schaltplan</h2><p class="head-meta" id="diagram-caption"></p></div>
+        <button type="button" class="power" id="power" aria-pressed="true">Versorgung ein</button>
+      </div>
+      <div class="diagram-scroll" tabindex="0" aria-label="Schaltplan mit Messpunkten">
+        <svg id="circuit" xmlns="http://www.w3.org/2000/svg" aria-label="Interaktiver Schaltplan"></svg>
+      </div>
+      <div class="legend"><span><i class="stroke" aria-hidden="true"></i> Geschlossener Fehlerstrompfad</span><span><i class="socket" aria-hidden="true"></i> Messpunkt</span></div>
+      <div class="path-block" aria-live="polite">
+        <div class="path-heading">Fehlerstrompfad <span class="state-label" id="loop-label"></span></div>
+        <p class="path-text" id="path-text"></p>
+      </div>
+      <dl class="snapshots" aria-label="Modellwerte">
+        <div class="snapshot"><dt>Fehlerstrom I<sub>F</sub></dt><dd id="result-current"></dd></div>
+        <div class="snapshot"><dt>Schleifenimpedanz |Z|</dt><dd id="result-z"></dd></div>
+        <div class="snapshot"><dt>Gehäuse A gegen Erde</dt><dd id="result-case"></dd></div>
+      </dl>
+    </section>
+    <aside class="setup">
+      <section class="card" aria-labelledby="options">
+        <div class="head"><h2 id="options">Versuchsaufbau</h2></div>
+        <div class="form">
+          <fieldset><legend>Netzsystem</legend><div id="nets" class="seg"></div></fieldset>
+          <label class="field"><span class="field-label">Fehlerart</span><select id="fault"></select></label>
+          <p class="description" id="fault-text"></p>
+          <label class="check"><input type="checkbox" id="break-pe"><span id="break-label">Schutzleiter zu Gehäuse A unterbrechen</span></label>
+          <details class="model-options">
+            <summary>Widerstände und Netzkapazität</summary>
+            <div class="parameter-grid">
+              <label class="field"><span class="field-label">Fehlerwiderstand R<sub>F</sub> (Ω)</span><input type="number" id="rf" min="0.01" max="10000" step="any"></label>
+              <label class="field" id="option-ra"><span class="field-label">Anlagenerder R<sub>A</sub> (Ω)</span><input type="number" id="ra" min="0.1" max="500" step="any"></label>
+              <label class="field" id="option-rb"><span class="field-label">Betriebserder R<sub>B</sub> (Ω)</span><input type="number" id="rb" min="0.1" max="100" step="any"></label>
+              <label class="field" id="option-capacitance"><span class="field-label">Netzkapazität C (µF)</span><input type="number" id="capacitance" min="0.01" max="10" step="any"></label>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="card meter-card" aria-labelledby="meter-heading">
+        <div class="head"><h2 id="meter-heading">Messgerät</h2></div>
+        <div class="form">
+          <fieldset><legend class="field-label">Messart</legend>
+            <div class="seg" id="meter-modes">
+              <button type="button" data-mode="V" aria-pressed="true" aria-label="Spannung messen">V</button>
+              <button type="button" data-mode="A" aria-pressed="false" aria-label="Strom messen">A</button>
+              <button type="button" data-mode="Ω" aria-pressed="false" aria-label="Widerstand messen">Ω</button>
+            </div>
+          </fieldset>
+          <div class="meter-points" id="meter-points">
+            <label class="field"><span class="field-label">Messpunkt A</span><select id="probe-a"></select></label>
+            <label class="field"><span class="field-label">Messpunkt B</span><select id="probe-b"></select></label>
+          </div>
+          <label class="field" id="branch-field" hidden><span class="field-label">Messzweig</span><select id="branch"></select></label>
+          <div class="meter-display" role="status" aria-live="polite"><div class="meter-value" id="meter-value"></div><div class="meter-caption" id="meter-caption"></div></div>
+          <p class="hint" id="meter-hint"></p>
+          <div class="tools"><button type="button" class="primary" id="record">Messwert übernehmen</button><button type="button" id="clear-probes">Neu messen</button></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <details class="card aux" id="protocol">
+    <summary>Messprotokoll <span id="protocol-count"></span></summary>
+    <p class="hint" id="protocol-empty">Übernommene Messwerte erscheinen hier.</p>
+    <div class="log-wrap" id="protocol-results" hidden>
+      <table><thead><tr><th>Netzsystem</th><th>Fehlerart</th><th>Messstelle</th><th>Messwert</th><th>Versorgung</th></tr></thead><tbody id="protocol-rows"></tbody></table>
+      <div class="tools" style="margin-top:10px"><button type="button" id="csv">CSV herunterladen</button></div>
+    </div>
+  </details>
+  <details class="card aux">
+    <summary>Modellannahmen und Quellen</summary>
+    <ul class="description">
+      <li>Lehrmodell mit zwei Außenleitern eines 230/400-V-Drehstromnetzes. L3 ist ausgeblendet. Der Schaltplan zeigt den Zustand vor einer möglichen Schutzabschaltung.</li>
+      <li>Die Erde ist vereinfacht ein gemeinsamer Rückleiter. Im IT-Netz fasst ein Ersatzkondensator die Ableitkapazitäten bei 50 Hz zusammen. Beim IT-Doppelfehler zeigt das Modell die metallische Schleife über den gemeinsamen PE.</li>
+      <li>Der Schalter am Verbraucher ist offen. Beim Leiterschluss überbrückt der Fehler den offenen Schalter. Der Verbraucher bleibt im Stromkreis.</li>
+      <li>Die Messungen sind idealisiert. Virtuelle Widerstandsmessungen sind bei ausgeschalteter Versorgung möglich. Die Anzeige ist ein Unterrichtsmodell für die Strompfade.</li>
+    </ul>
+    <p class="description">Quellen <a href="https://webstore.iec.ch/en/publication/2723" target="_blank" rel="noopener">IEC 60617 · Trafosymbol S00842</a> · <a href="https://www.dke.de/de/arbeitsfelder/core-safety/normenhinweise/konzept-0100-410" target="_blank" rel="noopener">DKE · Schutzmaßnahmen in TN und TT</a> · <a href="https://www.bender.de/fachwissen/technologie/it-system/it-systeme-im-spiegel-der-normen/" target="_blank" rel="noopener">Bender · Fehlerfälle im IT-System</a></p>
+  </details>
+</main>
+<script>
+const FehlerModell = (() => {
+  const nets = {
+    "tn-c": "TN-C",
+    "tn-s": "TN-S",
+    "tn-c-s": "TN-C-S",
+    tt: "TT",
+    it: "IT",
+  };
+  const faults = {
+    none: "Ohne Fehler",
+    ln: "Kurzschluss L1–N/PEN",
+    ll: "Kurzschluss L1–L2",
+    body: "Körperschluss L1–Gehäuse",
+    earth: "Erdschluss L1–Erde",
+    conductor: "Leiterschluss über den offenen Schalter",
+    "it-double": "Zwei Körperschlüsse im IT-System",
+  };
+  const nodes = {
+    star: "Sternpunkt",
+    s1: "L1 an der Quelle",
+    s2: "L2 an der Quelle",
+    l1: "L1",
+    l2: "L2",
+    n: "N/PEN am Verbraucher",
+    split: "PEN / Aufteilung",
+    pe: "Schutzleiter",
+    caseA: "Gehäuse A",
+    caseB: "Gehäuse B",
+    earthA: "Anlagenerde",
+    earthB: "Erde an der Quelle",
+    sw: "Leiter nach dem offenen Schalter",
+  };
+  const nominal = 230;
+  const frequency = 50;
+  const noVoltage = [0, 0];
+  const epsilon = 1e-8;
+  const add = ([ar, ai], [br, bi]) => [ar + br, ai + bi];
+  const subtract = ([ar, ai], [br, bi]) => [ar - br, ai - bi];
+  const multiply = ([ar, ai], [br, bi]) => [ar * br - ai * bi, ar * bi + ai * br];
+  const divide = ([ar, ai], [br, bi]) => {
+    const divisor = br * br + bi * bi;
+    return [(ar * br + ai * bi) / divisor, (ai * br - ar * bi) / divisor];
+  };
+  const magnitude = ([re, im]) => Math.hypot(re, im);
+
+  function linearSolve(matrix, rhs) {
+    const size = rhs.length;
+    const rows = matrix.map((row, i) => [...row, rhs[i]]);
+    for (let column = 0; column < size; column++) {
+      let pivot = column;
+      for (let i = column + 1; i < size; i++) {
+        if (magnitude(rows[i][column]) > magnitude(rows[pivot][column])) pivot = i;
+      }
+      [rows[column], rows[pivot]] = [rows[pivot], rows[column]];
+      const diagonal = rows[column][column];
+      if (magnitude(diagonal) < 1e-14) return null;
+      for (let i = column + 1; i < size; i++) {
+        const factor = divide(rows[i][column], diagonal);
+        for (let j = column + 1; j <= size; j++) {
+          rows[i][j] = subtract(rows[i][j], multiply(factor, rows[column][j]));
+        }
+      }
+    }
+    const solution = Array(size);
+    for (let i = size - 1; i >= 0; i--) {
+      let remainder = rows[i][size];
+      for (let j = i + 1; j < size; j++) remainder = subtract(remainder, multiply(rows[i][j], solution[j]));
+      solution[i] = divide(remainder, rows[i][i]);
+    }
+    return solution;
+  }
+
+  function makeNetwork(branches) {
+    const adjacency = new Map(Object.keys(nodes).map((node) => [node, []]));
+    for (const branch of branches) {
+      adjacency.get(branch.a).push(branch.b);
+      adjacency.get(branch.b).push(branch.a);
+    }
+    const reference = new Map();
+    for (const [node, adjacent] of adjacency) {
+      if (!adjacent.length || reference.has(node)) continue;
+      const queue = [node];
+      reference.set(node, node);
+      for (const current of queue) {
+        for (const next of adjacency.get(current)) {
+          if (reference.has(next)) continue;
+          reference.set(next, node);
+          queue.push(next);
+        }
+      }
+    }
+    const indices = new Map([...reference].filter(([node, base]) => node !== base)
+      .map(([node], index) => [node, index]));
+    const size = indices.size;
+    const matrix = Array.from({ length: size }, () => Array(size).fill(noVoltage));
+    const source = Array(size).fill(noVoltage);
+    for (const { a, b, y, emf } of branches) {
+      const i = indices.get(a);
+      const j = indices.get(b);
+      const injection = multiply(y, emf);
+      // Orientierung a → b. Der Zweigstrom ist Y · (V_a − V_b − E).
+      if (i !== undefined) {
+        matrix[i][i] = add(matrix[i][i], y);
+        source[i] = add(source[i], injection);
+      }
+      if (j !== undefined) {
+        matrix[j][j] = add(matrix[j][j], y);
+        source[j] = subtract(source[j], injection);
+      }
+      if (i !== undefined && j !== undefined) {
+        matrix[i][j] = subtract(matrix[i][j], y);
+        matrix[j][i] = subtract(matrix[j][i], y);
+      }
+    }
+    const connected = (a, b) => reference.has(a) && reference.get(a) === reference.get(b);
+    function potentials(rhs = source) {
+      const answer = linearSolve(matrix, rhs);
+      const at = (node) => indices.has(node) ? answer[indices.get(node)] : noVoltage;
+      return (a, b) => answer && connected(a, b) ? subtract(at(a), at(b)) : null;
+    }
+    function dcResistance(a, b) {
+      if (!connected(a, b)) return null;
+      const current = Array(size).fill(noVoltage);
+      const i = indices.get(a);
+      const j = indices.get(b);
+      if (i !== undefined) current[i] = [1, 0];
+      if (j !== undefined) current[j] = subtract(current[j], [1, 0]);
+      const u = potentials(current)(a, b);
+      return u ? magnitude(u) : null;
+    }
+    return { potentials, dcResistance };
+  }
+
+  function findPath(start, finish, edges, excluded) {
+    const queue = [{ node: start, path: [] }];
+    const visited = new Set([start]);
+    for (const { node, path } of queue) {
+      if (node === finish) return path;
+      for (const edge of edges) {
+        if (edge.id === excluded) continue;
+        const next = edge.a === node ? edge.b : edge.b === node ? edge.a : null;
+        if (!next || visited.has(next)) continue;
+        visited.add(next);
+        queue.push({ node: next, path: [...path, edge.id] });
+      }
+    }
+    return [];
+  }
+
+  const nonnegative = (value, fallback) => Number.isFinite(value) && value >= 0 ? value : fallback;
+  const cleanZero = (value) => value > epsilon ? value : 0;
+  function solve(options = {}) {
+    const net = Object.hasOwn(nets, options.net) ? options.net : "tn-s";
+    let fault = Object.hasOwn(faults, options.fault) ? options.fault : "none";
+    if (fault === "it-double" && net !== "it") fault = "body";
+    const power = Boolean(options.power);
+    const openPE = Boolean(options.breakPE) && fault !== "it-double";
+    const rf = nonnegative(options.rf, 0);
+    const ra = nonnegative(options.ra, 100);
+    const rb = nonnegative(options.rb, 2);
+    const capacitance = nonnegative(options.capacitance, 1);
+    const branches = [];
+    const addResistor = (id, a, b, label, r, emf = noVoltage) => {
+      // Kleine endliche Modellimpedanz auch beim idealisierten Anschluss mit Anzeige 0 Ω.
+      branches.push({ id, a, b, label, y: [1 / Math.max(1e-6, r), 0], emf });
+    };
+    addResistor("winding1", "s1", "star", "Wicklung L1", 0.12, power ? [nominal, 0] : noVoltage);
+    addResistor("winding2", "s2", "star", "Wicklung L2", 0.12, power ? [-nominal / 2, -nominal * Math.sqrt(3) / 2] : noVoltage);
+    addResistor("line1", "s1", "l1", "Außenleiter L1", 0.35);
+    addResistor("line2", "s2", "l2", "Außenleiter L2", 0.35);
+    if (net === "tn-c" || net === "tn-c-s") {
+      addResistor("pen", "star", "split", "PEN", 0.35);
+    } else {
+      addResistor("neutral", "star", "n", "Neutralleiter N", 0.35);
+    }
+    if (net === "tn-c") {
+      addResistor("penEnd", "split", "n", "PEN am Verbraucher", 0.10);
+      addResistor("bondN", "n", "pe", "Gehäuseanschluss an PEN", 0.02);
+    } else if (net === "tn-c-s") {
+      addResistor("neutralSplit", "split", "n", "Neutralleiter nach der Aufteilung", 0.35);
+      addResistor("peSplit", "split", "pe", "PE nach der Aufteilung", 0.25);
+    } else if (net === "tn-s") {
+      addResistor("peHead", "star", "pe", "Schutzleiter PE", 0.25);
+    }
+    if (!openPE) addResistor("bodyPE", "pe", "caseA", net === "tn-c" ? "Gehäuse A an PEN" : "PE zum Gehäuse A", 0.05);
+    if (fault === "it-double") addResistor("secondPE", "pe", "caseB", "PE zum Gehäuse B", 0.05);
+    if (net === "tt" || net === "it") addResistor("earthRA", "pe", "earthA", "Anlagenerder Rₐ", ra);
+    if (net !== "it") addResistor("earthRB", "star", "earthB", "Betriebserder Rᵦ", rb);
+    addResistor("earthLink", "earthA", "earthB", "Erdreich", 0.20);
+    if (net === "it" && fault !== "it-double" && capacitance > 0) {
+      branches.push({
+        id: "coupling", a: "star", b: "earthB", label: "Kapazitive Netzkopplung",
+        y: [0, 2 * Math.PI * frequency * capacitance * 1e-6], emf: noVoltage,
+      });
+    }
+    addResistor("load", "sw", "n", "Verbraucher", 46);
+    const target = { ln: "n", ll: "l2", body: "caseA", earth: "earthA", conductor: "sw", "it-double": "caseA" }[fault];
+    if (target) addResistor("fault", "l1", target, faults[fault], rf);
+    if (fault === "it-double") addResistor("fault2", "l2", "caseB", "Zweiter Körperschluss L2–Gehäuse B", rf);
+
+    const delta = makeNetwork(branches).potentials();
+    const dc = power ? null : makeNetwork(branches.filter((branch) => branch.id !== "coupling"));
+    const edges = branches.map(({ id, a, b, label, y, emf }) => {
+      const u = delta(a, b);
+      // In einem Stichzweig gibt es keinen Dauerstrom. Die Topologie vermeidet Rundungsströme bei R ≈ 0 Ω.
+      const hasReturn = power && findPath(b, a, branches, id).length > 0;
+      const amps = hasReturn && u ? cleanZero(magnitude(multiply(y, subtract(u, emf)))) : 0;
+      return { id, a, b, label, amps, active: amps > 0 };
+    });
+    const currents = new Map(edges.map((edge) => [edge.id, edge]));
+    const faultBranch = currents.get("fault");
+    const faultCurrent = faultBranch?.amps ?? 0;
+    const returnPath = faultBranch?.active ? findPath(faultBranch.b, faultBranch.a, edges.filter((edge) => edge.active), "fault") : [];
+    const path = returnPath.length ? ["fault", ...returnPath] : [];
+    const sourceVoltage = fault === "ll" || fault === "it-double" ? nominal * Math.sqrt(3) : nominal;
+    const loopImpedance = path.length ? sourceVoltage / faultCurrent : null;
+    let pathText = "Der Schalter zum Verbraucher ist offen. Im Modell fließt kein Betriebsstrom.";
+    if (!power) {
+      pathText = "Die virtuelle Einspeisung ist ausgeschaltet.";
+    } else if (path.length) {
+      pathText = path.map((id) => currents.get(id).label).join(" → ");
+    } else if (fault !== "none") {
+      pathText = "Der Rückweg zur Quelle ist offen. Im Modell fließt kein Fehlerstrom.";
+    }
+    return {
+      edges, path, faultCurrent, loopImpedance, pathText, sourceVoltage,
+      voltage(a, b) {
+        const u = delta(a, b);
+        return u ? cleanZero(magnitude(u)) : null;
+      },
+      resistance: (a, b) => dc ? dc.dcResistance(a, b) : null,
+      current: (id) => currents.get(id)?.amps ?? 0,
+    };
+  }
+
+  return { nets, faults, nodes, solve };
+})();
+
+const FehlerDiagramm = (() => {
+  const points = {
+    star: [190, 309],
+    s1: [347, 93],
+    s2: [347, 184],
+    l1: [744, 93],
+    l2: [744, 184],
+    split: [485, 309],
+    n: [744, 309],
+    pe: [545, 442],
+    caseA: [744, 442],
+    caseB: [918, 442],
+    earthA: [545, 546],
+    earthB: [190, 546],
+    sw: [900, 93],
+  };
+  const colors = {
+    normal1: "#85523a",
+    normal2: "#394651",
+    neutral: "#216798",
+    pe: "#227052",
+    earth: "#687881",
+    fault: "#a95119",
+    active: "#c71f36",
+    measured: "#6547a3",
+  };
+  const penNets = new Set(["tn-c", "tn-c-s"]);
+  const number = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 4 });
+  const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[c]);
+
+  // The two facing rows of semicircles represent separate windings. The
+  // parallel core strokes connect them magnetically, without a conductor.
+  function turns(sweep) {
+    return "v4 " + Array(4).fill("a6 6 0 0 " + sweep + " 0 12").join(" ") + " v4";
+  }
+
+  function primaryWindings() {
+    return [[94, 93, 118], [208, 184, 232]].map(([x, y, core]) => (
+      '<path class="fs-primary" d="M' + (x - 22) + " " + y + "H" + x + " " + turns(1) + " h-22" + '"/>' +
+      '<path class="fs-core" d="M' + core + " " + (y + 4) + "v48m6 -48v48" + '"/>'
+    )).join("");
+  }
+
+  const geometry = {
+    winding1: [colors.normal1, "M347 93H141 " + turns(0) + " H162V309H190"],
+    winding2: [colors.normal2, "M347 184H255 " + turns(0) + " V260H190V309"],
+    line1: [colors.normal1, "M347 93H744"],
+    line2: [colors.normal2, "M347 184H744"],
+    neutral: [colors.neutral, "M190 309H744"],
+    pen: [colors.pe, "M190 309H485", null, "pen"],
+    penEnd: [colors.pe, "M485 309H744", null, "pen"],
+    neutralSplit: [colors.neutral, "M485 309H744"],
+    peHead: [colors.pe, "M190 309L214 351H454L545 442"],
+    peSplit: [colors.pe, "M485 309V442H545"],
+    bondN: [colors.pe, "M744 309H725V387H585L545 442"],
+    bodyPE: [colors.pe, "M545 442H744"],
+    secondPE: [colors.pe, "M545 442L579 402H842L866 442H918"],
+    earthRA: [colors.earth, "M545 442V546", "M545 442V497m0 26v23"],
+    earthRB: [colors.earth, "M190 309V546", "M190 309V497m0 26v23"],
+    earthLink: [colors.earth, "M545 546H190", null, "earth"],
+    coupling: [colors.earth, "M190 309V546", "M190 309V504m0 12v30"],
+    load: [colors.normal2, "M900 93V284H832V309H744", "M900 93V228m0 31v25h-68v25h-88"],
+    fault2: [colors.fault, "M744 184H776V365H918V442", null, "fault"],
+  };
+
+  const faultGeometry = {
+    n: "M744 93H777V309H744",
+    l2: "M744 93V184",
+    caseA: "M744 93H771V389H809V442H744",
+    earthA: "M744 93H782V522L756 546H545",
+    sw: "M744 93Q822 14 900 93",
+  };
+
+  const styles = '<style>' + [
+    '.fs-bg{fill:#fff}.fs-box{fill:#f8fafb;stroke:#cbd7dd;stroke-width:1.3}',
+    '.fs-device{fill:#edf2f4;stroke:#708491;stroke-width:1.6}',
+    '.fs-copy{font:500 13px system-ui,sans-serif;fill:#334855}',
+    '.fs-small{font:500 12px system-ui,sans-serif;fill:#435865}',
+    '.fs-heading{font:700 16px system-ui,sans-serif;fill:#1a2d3b}',
+    '.fs-primary,.fs-core,.fs-switch,.fs-ground{fill:none;stroke:#526975;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+    '.fs-core{stroke-width:1.7}.fs-link{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}',
+    '.fs-gap{fill:none;stroke:#697982;stroke-width:2.3;stroke-linecap:round;stroke-dasharray:5 4}',
+    '.fs-underline{fill:none;stroke:#fff;stroke-width:8;stroke-linejoin:round;stroke-linecap:round}',
+    '.fs-node{cursor:pointer;outline:none}.fs-dot{fill:#fff;stroke:#233d4a;stroke-width:2.1}',
+    '.fs-node:hover .fs-dot,.fs-node:focus-visible .fs-dot{stroke:#205b96;stroke-width:3.5}',
+    '.fs-node:focus-visible .fs-hit{stroke:#205b96;stroke-width:2;fill:none}',
+    '.fs-node[aria-pressed=true] .fs-dot{fill:#6547a3;stroke:#43297a}',
+    '.fs-point-note{font:700 11px system-ui,sans-serif;fill:#fff}',
+    '.fs-terminal-label{paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}',
+  ].join("\n") + '</style>';
+
+  function text(x, y, value, className = "fs-copy", anchor = "start") {
+    return '<text x="' + x + '" y="' + y + '" class="' + className + '" text-anchor="' +
+      anchor + '" pointer-events="none">' + esc(value) + '</text>';
+  }
+
+  function terminal(id, label, shortLabel, dx, dy, anchor, selection) {
+    const [x, y] = points[id];
+    const mark = selection?.a === id ? "A" : selection?.b === id ? "B" : "";
+    const dot = '<g class="fs-node" data-node="' + id + '" role="button" tabindex="0" focusable="true" aria-label="' +
+      esc(label) + '" aria-pressed="' + Boolean(mark) + '" transform="translate(' + x + " " + y + ')">' +
+      '<title>' + esc(label) + '</title><circle class="fs-hit" r="16" fill="transparent"/>' +
+      '<circle class="fs-dot" r="' + (mark ? 10 : 5) + '"/>' +
+      (mark ? text(0, 4, mark, "fs-point-note", "middle") : "") + '</g>';
+    return dot + (shortLabel ? text(x + dx, y + dy, shortLabel, "fs-small fs-terminal-label", anchor) : "");
+  }
+
+  function terminals(state, activeIds, selection) {
+    const isPen = state.net === "tn-c";
+    const labels = [
+      ["s1", "Trafo, Sekundärklemme L1", "L1′", -9, -11, "end"],
+      ["s2", "Trafo, Sekundärklemme L2", "L2′", -9, -11, "end"],
+      ["star", "Sternpunkt des Transformators", "Sternpunkt", 12, -12, "start"],
+      ["l1", "L1 am Abgang", "L1", -10, -11, "end"],
+      ["l2", "L2 am Abgang", "L2", -10, -11, "end"],
+      ["n", isPen ? "PEN am Abgang" : "N am Abgang", isPen ? "PEN" : "N", -12, -11, "end"],
+      ["pe", isPen ? "Schutzabzweig vom PEN" : "Schutzleiter PE", isPen ? "Vom PEN" : "PE", -14, 25, "end"],
+      ["caseA", "Gehäuse A", "", 0, 0, "middle"],
+      ["sw", "Ausgang am offenen Schalter", "", 0, 0, "middle"],
+      ["earthA", "Erde an der Anlage", "Erde an der Anlage", 0, 35, "middle"],
+      ["earthB", "Erde an der Quelle", "Erde an der Quelle", 0, 35, "middle"],
+    ];
+    if (penNets.has(state.net)) {
+      labels.splice(6, 0, ["split", state.net === "tn-c-s" ? "Aufteilung PEN zu PE und N" : "PEN-Zwischenpunkt",
+        state.net === "tn-c-s" ? "PEN-Aufteilung" : "PEN", 0, -13, "middle"]);
+    }
+    if (activeIds.has("secondPE") || activeIds.has("fault2")) {
+      labels.splice(9, 0, ["caseB", "Gehäuse B", "", 0, 0, "middle"]);
+    }
+    return labels.map(([id, label, shortLabel, dx, dy, anchor]) => (
+      terminal(id, label, shortLabel, dx, dy, anchor, selection)
+    )).join("");
+  }
+
+  function edgeGeometry(edge, doubleFault) {
+    if (edge.id !== "fault") return geometry[edge.id];
+    const endpoint = edge.a === "l1" ? edge.b : edge.a;
+    const path = doubleFault && endpoint === "caseA"
+      ? "M744 93H771V142H987V490H744V442"
+      : faultGeometry[endpoint];
+    return path ? [colors.fault, path, null, "fault"] : null;
+  }
+
+  function edgeMarkup(edge, highlighted, measured, doubleFault) {
+    const shape = edgeGeometry(edge, doubleFault);
+    if (!shape) return "";
+    const [color, full, base, type] = shape;
+    const path = highlighted || measured ? full : (base || full);
+    const stroke = highlighted ? colors.active : measured ? colors.measured : color;
+    const dash = !highlighted && !measured && type === "earth" ? ' stroke-dasharray="5 6"' : "";
+    const jumps = type === "fault" ? '<path class="fs-underline" d="' + path + '"/>' : "";
+    const stripes = !highlighted && !measured && (type === "pen" || color === colors.pe)
+      ? '<path class="fs-link" d="' + path + '" stroke="#f3ce58" stroke-width="1.6" stroke-dasharray="8 7" style="stroke-width:1.6"/>' : "";
+    return '<g data-edge="' + esc(edge.id) + '" data-active="' + highlighted + '" data-measured="' + measured +
+      '" pointer-events="none">' + jumps + '<path class="fs-link" d="' + path + '" stroke="' + stroke + '"' +
+      (highlighted || measured ? ' style="stroke-width:4.5"' : "") + dash + '/>' + stripes + '</g>';
+  }
+
+  function rect(x, y, width, height, className, radius = 0) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height +
+      '" rx="' + radius + '" class="' + className + '"/>';
+  }
+
+  function ground(x) {
+    return '<path class="fs-ground" d="M' + x + ' 546v10m-11 0h22m-16 5h10m-7 5h4"/>';
+  }
+
+  function componentSymbols(state, ids) {
+    const earthResistance = (x, label, value) => rect(x - 7, 497, 14, 26, "fs-device", 1) +
+      text(x + 13, 515, label + " " + number.format(value) + " Ω", "fs-small");
+    return [
+      rect(891, 228, 18, 31, "fs-device", 1),
+      text(882, 248, "Verbraucher", "fs-small", "end"),
+      ids.has("earthRA") ? earthResistance(545, "Rₐ", state.ra) : "",
+      ids.has("earthRB") ? earthResistance(190, "Rᵦ", state.rb) : "",
+      ids.has("coupling") ?
+        '<path class="fs-ground" d="M177 504h26m-26 12h26"/>' +
+        text(208, 515, "Cₑ · Netzkapazität gegen Erde", "fs-small") : "",
+    ].join("");
+  }
+
+  function background(state, ids) {
+    const housing = (x, label) => rect(x - 48, 414, 96, 49, "fs-device", 8) +
+      text(x, 432, label, "fs-copy", "middle");
+    return [
+      rect(0, 0, 1060, 620, "fs-bg"),
+      rect(26, 23, 343, 313, "fs-box", 14),
+      text(43, 53, "Transformator", "fs-heading"),
+      text(43, 73, "Zwei Stränge dargestellt · L3 ausgeblendet", "fs-small"),
+      text(70, 168, "Primär", "fs-small"),
+      text(173, 168, "Sekundär", "fs-small"),
+      text(197, 282, "Primär", "fs-small"),
+      text(252, 282, "Sekundär", "fs-small"),
+      primaryWindings(),
+      text(686, 53, "Abgang und Betriebsmittel", "fs-heading"),
+      housing(744, "Gehäuse A"),
+      ids.has("secondPE") || ids.has("fault2") ? housing(918, "Gehäuse B") : "",
+      '<path class="fs-switch" d="M744 93h52l47-20m31 20h26"/>' +
+        '<circle cx="796" cy="93" r="3.5" class="fs-dot"/><circle cx="874" cy="93" r="3.5" class="fs-dot"/>',
+      text(840, 120, "Schalter geöffnet", "fs-small", "middle"),
+      ground(190) + ground(545),
+      state.breakPE ?
+        '<path class="fs-gap" d="M545 442H630m28 0H744"/>' +
+        '<path class="fs-switch" d="M637 434l15 16m0-16l-15 16"/>' +
+        text(645, 469, "PE unterbrochen", "fs-small", "middle") : "",
+    ].join("");
+  }
+
+  function draw(svg, state, model, selection) {
+    const previous = svg.contains(svg.ownerDocument.activeElement)
+      ? svg.ownerDocument.activeElement.getAttribute("data-node")
+      : null;
+    const ids = new Set(model.edges.map((edge) => edge.id));
+    const active = new Set(state.power ? model.path : []);
+    // Draw normal conductors before red paths. Fault contact overlays come
+    // last so a crossing is visible as a crossing, without a junction dot.
+    const byLayer = (edge) => edge.id.startsWith("fault") ? 2 : active.has(edge.id) ? 1 : 0;
+    const edges = [...model.edges].sort((a, b) => byLayer(a) - byLayer(b));
+    svg.setAttribute("viewBox", "0 0 1060 620");
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", "Schaltbild mit auswählbaren Messpunkten");
+    svg.innerHTML =
+      '<desc>Primär- und Sekundärwicklungen sind elektrisch getrennt. Rote Leitungsabschnitte liegen im geschlossenen Fehlerstrompfad.</desc>' +
+      styles + background(state, ids) + componentSymbols(state, ids) +
+      edges.map((edge) => edgeMarkup(edge, active.has(edge.id), selection?.branch === edge.id, ids.has("fault2"))).join("") +
+      terminals(state, ids, selection);
+    if (previous) {
+      [...svg.querySelectorAll("[data-node]")].find((node) => node.getAttribute("data-node") === previous)
+        ?.focus({ preventScroll: true });
+    }
+  }
+
+  return { draw };
+})();
+
+
+const byId = (id) => document.getElementById(id);
+const labelOf = (entry) => typeof entry === "string" ? entry : entry?.label ?? "";
+const state = { net: "tn-s", fault: "body", power: true, breakPE: false, rf: 0.05, ra: 40, rb: 1, capacitance: 0.3 };
+const meter = { mode: "V", a: "caseA", b: "earthA", branch: "fault" };
+const descriptions = {
+  none: "Offener Verbraucherschalter. Du kannst die Spannungen zwischen den Klemmen vergleichen.",
+  ln: "Eine niederohmige Verbindung zwischen L1 und dem Rückleiter überbrückt den Verbraucher.",
+  ll: "Zwei Außenleiter sind niederohmig verbunden. Zwei Sekundärwicklungen gehören zur Fehlerschleife.",
+  body: "L1 berührt das leitfähige Gehäuse A. Wechsle das Netzsystem und vergleiche den Rückweg.",
+  earth: "L1 berührt direkt das Erdreich. Der Rückweg führt zur Quelle über deren Erdverbindung.",
+  conductor: "Ein Leiterschluss überbrückt den offenen Schalter. Der Verbraucher führt weiterhin den Strom.",
+  "it-double": "L1 berührt Gehäuse A; L2 berührt Gehäuse B. Der gemeinsame PE verbindet beide Fehlerstellen."
+};
+const parameters = ["rf", "ra", "rb", "capacitance"];
+const readings = [];
+const svg = byId("circuit");
+let model;
+let measurement;
+
+const format = (number, digits = 2) => new Intl.NumberFormat("de-DE", { maximumFractionDigits: digits }).format(number);
+function quantity(value, unit) {
+  if (value === Infinity) return "OL";
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  const size = Math.abs(value);
+  if (unit === "A" && size > 0 && size < 0.001) return format(value * 1e6, 2) + " µA";
+  if (unit === "A" && size > 0 && size < 1) return format(value * 1000, 2) + " mA";
+  if (unit === "Ω" && size >= 1000) return format(value / 1000, 2) + " kΩ";
+  return format(value, unit === "Ω" ? 3 : 2) + " " + unit;
+}
+function nodeLabel(id) {
+  if (id === "n") return state.net === "tn-c" ? "PEN am Verbraucher" : "N am Verbraucher";
+  return labelOf(FehlerModell.nodes[id]) || id;
+}
+function options(select, data, value, placeholder = null) {
+  const list = data.map(([id, title, disabled]) => {
+    const option = new Option(title, id);
+    option.disabled = disabled || false;
+    return option;
+  });
+  if (placeholder !== null) list.unshift(new Option(placeholder, ""));
+  select.replaceChildren(...list);
+  select.value = value ?? "";
+}
+function refreshControls() {
+  for (const button of byId("nets").querySelectorAll("button")) button.setAttribute("aria-pressed", button.dataset.net === state.net);
+  options(byId("fault"), Object.entries(FehlerModell.faults).map(([key, entry]) => [key, labelOf(entry), key === "it-double" && state.net !== "it"]), state.fault);
+  byId("fault-text").textContent = descriptions[state.fault];
+  const breaker = byId("break-pe");
+  breaker.checked = state.breakPE;
+  breaker.disabled = state.fault === "it-double";
+  byId("break-label").textContent = state.net === "tn-c" ? "Schutzzweig zu Gehäuse A unterbrechen" : "PE zu Gehäuse A unterbrechen";
+  byId("option-ra").hidden = state.net !== "it" && state.net !== "tt";
+  byId("option-rb").hidden = state.net === "it";
+  byId("option-capacitance").hidden = state.net !== "it" || state.fault === "it-double";
+  byId("power").setAttribute("aria-pressed", state.power);
+  byId("power").textContent = state.power ? "Versorgung ein" : "Versorgung aus";
+}
+function draw() {
+  FehlerDiagramm.draw(svg, state, model, meter.mode === "A" ? { branch: meter.branch } : { a: meter.a, b: meter.b });
+}
+function updateDiagram() {
+  const flow = model.path.length > 0;
+  byId("diagram-caption").textContent = labelOf(FehlerModell.nets[state.net]) + " · " + labelOf(FehlerModell.faults[state.fault]);
+  const loopLabel = byId("loop-label");
+  loopLabel.classList.toggle("flow", flow);
+  loopLabel.textContent = !state.power ? "Spannung aus" : state.fault === "none" ? "Fehlerfrei" : flow ? "Stromkreis geschlossen" : "Stromkreis offen";
+  byId("path-text").textContent = Array.isArray(model.pathText) ? model.pathText.join(" → ") : model.pathText;
+  byId("result-current").textContent = quantity(model.faultCurrent, "A");
+  byId("result-z").textContent = quantity(model.loopImpedance, "Ω");
+  byId("result-case").textContent = quantity(model.voltage("caseA", "earthA"), "V");
+  draw();
+}
+function updateMeter() {
+  const isCurrent = meter.mode === "A";
+  const isOhm = meter.mode === "Ω";
+  byId("meter-points").hidden = isCurrent;
+  byId("branch-field").hidden = !isCurrent;
+  for (const button of byId("meter-modes").querySelectorAll("button")) button.setAttribute("aria-pressed", button.dataset.mode === meter.mode);
+  const nodes = new Set(model.edges.flatMap(({ a, b }) => [a, b]));
+  nodes.add("caseA");
+  if (state.breakPE) nodes.add("pe");
+  if (!nodes.has(meter.a)) meter.a = "";
+  if (!nodes.has(meter.b)) meter.b = "";
+  const pairs = Object.keys(FehlerModell.nodes).filter((node) => nodes.has(node)).map((node) => [node, nodeLabel(node)]);
+  options(byId("probe-a"), pairs, meter.a, "Messpunkt wählen");
+  options(byId("probe-b"), pairs, meter.b, "Messpunkt wählen");
+  if (!model.edges.some(({ id }) => id === meter.branch)) meter.branch = "";
+  options(byId("branch"), model.edges.map(({ id, label }) => [id, label]), meter.branch, "Zweig wählen");
+  const ready = isCurrent ? !!meter.branch : !!(meter.a && meter.b && meter.a !== meter.b);
+  const caption = isCurrent ? model.edges.find((edge) => edge.id === meter.branch)?.label : ready ? nodeLabel(meter.a) + " ↔ " + nodeLabel(meter.b) : "";
+  let value = null;
+  if (ready) {
+    if (isCurrent) value = model.current(meter.branch);
+    else if (isOhm && !state.power) value = model.resistance(meter.a, meter.b) ?? Infinity;
+    else if (!isOhm) value = model.voltage(meter.a, meter.b);
+  }
+  measurement = { caption, value, display: quantity(value, meter.mode) };
+  byId("meter-value").textContent = measurement.display;
+  byId("meter-caption").textContent = caption || (isCurrent ? "Kein Messzweig gewählt" : "Zwei verschiedene Messpunkte wählen");
+  byId("meter-hint").textContent = isOhm && state.power
+    ? "Für die Widerstandsmessung die Versorgung ausschalten."
+    : isCurrent ? "Wähle einen Leiter oder Bauteilzweig für die virtuelle Strommessung."
+    : value === null && ready ? "Zwischen diesen Punkten gibt es im Modell keinen eindeutigen Spannungsbezug."
+    : isOhm ? "OL bedeutet unterbrochener Gleichstrompfad."
+    : "Zwei Klemmen im Schaltplan anklicken oder aus den Listen wählen.";
+  byId("record").disabled = value === null || value === undefined || Number.isNaN(value);
+}
+function refresh() {
+  model = FehlerModell.solve(state);
+  refreshControls();
+  updateMeter();
+  updateDiagram();
+}
+for (const [id, entry] of Object.entries(FehlerModell.nets)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = labelOf(entry);
+  button.dataset.net = id;
+  byId("nets").append(button);
+}
+for (const id of parameters) {
+  const input = byId(id);
+  input.value = state[id];
+  input.addEventListener("change", () => {
+    if (!Number.isFinite(input.valueAsNumber)) input.value = state[id];
+    state[id] = Math.min(Number(input.max), Math.max(Number(input.min), input.valueAsNumber));
+    input.value = state[id];
+    refresh();
+  });
+}
+byId("nets").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-net]");
+  if (!button) return;
+  state.net = button.dataset.net;
+  if (state.net !== "it" && state.fault === "it-double") state.fault = "body";
+  refresh();
+});
+byId("fault").addEventListener("change", (event) => {
+  state.fault = event.target.value;
+  if (state.fault === "it-double") state.breakPE = false;
+  refresh();
+});
+byId("power").addEventListener("click", () => { state.power = !state.power; refresh(); });
+byId("break-pe").addEventListener("change", (event) => { state.breakPE = event.target.checked; refresh(); });
+byId("meter-modes").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-mode]");
+  if (!button) return;
+  meter.mode = button.dataset.mode;
+  updateMeter();
+  draw();
+});
+for (const [id, key] of [["probe-a", "a"], ["probe-b", "b"], ["branch", "branch"]]) {
+  byId(id).addEventListener("change", (event) => {
+    meter[key] = event.target.value;
+    updateMeter();
+    draw();
+  });
+}
+function clearProbes() {
+  meter.a = "";
+  meter.b = "";
+  meter.branch = "";
+  updateMeter();
+  draw();
+}
+byId("clear-probes").addEventListener("click", clearProbes);
+window.addEventListener("keydown", (event) => { if (event.key === "Escape") clearProbes(); });
+function pickAt(target) {
+  const point = target.closest("[data-node]");
+  const branch = target.closest("[data-branch]");
+  if (meter.mode === "A" && branch) {
+    meter.branch = branch.dataset.branch;
+  } else if (meter.mode !== "A" && point) {
+    const node = point.dataset.node;
+    if (!meter.a || meter.b) { meter.a = node; meter.b = ""; }
+    else if (node !== meter.a) meter.b = node;
+    else return;
+  } else return;
+  updateMeter();
+  draw();
+  if (point && !branch) svg.querySelector(`[data-node="${point.dataset.node}"]`)?.focus();
+}
+svg.addEventListener("click", (event) => pickAt(event.target));
+svg.addEventListener("keydown", (event) => {
+  if ((event.key === "Enter" || event.key === " ") && event.target.closest("[data-node],[data-branch]")) {
+    event.preventDefault();
+    pickAt(event.target);
+  }
+});
+byId("record").addEventListener("click", () => {
+  if (byId("record").disabled) return;
+  const row = [labelOf(FehlerModell.nets[state.net]), labelOf(FehlerModell.faults[state.fault]), measurement.caption, measurement.display, state.power ? "ein" : "aus"];
+  readings.push(row);
+  const record = byId("protocol-rows").insertRow();
+  for (const value of row) record.insertCell().textContent = value;
+  byId("protocol-count").textContent = "(" + readings.length + ")";
+  byId("protocol-results").hidden = false;
+  byId("protocol-empty").hidden = true;
+  byId("protocol").open = true;
+});
+byId("csv").addEventListener("click", () => {
+  const rows = [["Netzsystem", "Fehlerart", "Messstelle", "Messwert", "Versorgung"], ...readings];
+  const data = rows.map((row) => row.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff", data], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "messprotokoll-fehlerstrompfade.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+refresh();
+</script>
+</body>
+</html>

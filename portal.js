@@ -38,6 +38,7 @@ try {
       return;
     } else if(electrical && year.value==="10") {
       link("Lichtschaltungen · Schaltlabor ohne Anmeldung","./lichtschaltungen.html");
+      link("Fehlerstrompfade · Simulation ohne Anmeldung","./fehlerstrompfade.html");
     } else if(electrical && year.value==="11") {
       link("Schutzmaßnahmen-Board · frei zugänglich","./schutzmassnahmen.html");
       link("TT-System",base+"/klassen/klasse-11/faecher/ie/tt-system");
