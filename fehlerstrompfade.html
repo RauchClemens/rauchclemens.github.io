@@ -164,6 +164,7 @@ th { color: var(--muted); }
           <label class="check"><input type="checkbox" id="device-on"> Gerät einschalten</label>
           <label class="check"><input type="checkbox" id="touch"> Person berührt das Gehäuse A</label>
           <label class="check"><input type="checkbox" id="break-pe"><span id="break-label">Schutzleiter zu Gehäuse A unterbrechen</span></label>
+          <label class="check"><input type="checkbox" id="rcd-enabled" aria-describedby="protection-hint" checked> RCD 30 mA einbauen</label>
           <label class="check"><input type="checkbox" id="auto-protection" checked> Schutzorgane automatisch auslösen</label>
           <p class="hint" id="protection-hint"></p>
           <details class="model-options">
@@ -203,7 +204,7 @@ th { color: var(--muted); }
     <summary>Messprotokoll <span id="protocol-count"></span></summary>
     <p class="hint" id="protocol-empty">Übernommene Messwerte erscheinen hier.</p>
     <div class="log-wrap" id="protocol-results" hidden>
-      <table><thead><tr><th>Netzsystem</th><th>Fehlerart</th><th>Messstelle</th><th>Messwert</th><th>Versorgung</th><th>Schutzorgan</th></tr></thead><tbody id="protocol-rows"></tbody></table>
+      <table><thead><tr><th>Netzsystem</th><th>Fehlerart</th><th>Messstelle</th><th>Messwert</th><th>Versorgung</th><th>RCD</th><th>Schutzorgan</th></tr></thead><tbody id="protocol-rows"></tbody></table>
       <div class="tools" style="margin-top:10px"><button type="button" id="csv">CSV herunterladen</button></div>
     </div>
   </details>
@@ -405,7 +406,8 @@ const FehlerModell = (() => {
     let fault = Object.hasOwn(faults, options.fault) ? options.fault : "none";
     if (fault === "it-double" && net !== "it") fault = "body";
     const power = Boolean(options.power);
-    const rcdAvailable = net !== "tn-c";
+    const rcdApplicable = net !== "tn-c";
+    const rcdAvailable = rcdApplicable && options.rcdEnabled !== false;
     const requestedTrip = options.trip ?? (options.tripped ? "LS" : null);
     const trip = requestedTrip === "LS" || (requestedTrip === "RCD" && rcdAvailable) ? requestedTrip : null;
     const neutralPole = net === "tn-c-s" ? "neutralSplit" : "neutral";
@@ -497,9 +499,10 @@ const FehlerModell = (() => {
     const canTrip = power && !trip && protectionCurrent >= protectionThreshold - 1e-6;
     // Alle aktiven Leiter sind von der Quelle zur Anlage orientiert.
     // Im Summenstromwandler werden die Zeiger addiert, nicht ihre Beträge.
-    const sumCurrent = [...phasePoles, neutralPole].reduce((sum, id) => add(sum, phasors.get(id) ?? noVoltage), noVoltage);
-    const residualCurrent = rcdAvailable ? cleanZero(magnitude(sumCurrent)) : null;
-    const rcdCanTrip = rcdAvailable && power && !trip && residualCurrent >= rcdThreshold - 1e-7;
+    const residualCurrent = rcdAvailable
+      ? cleanZero(magnitude([...phasePoles, neutralPole].reduce((sum, id) => add(sum, phasors.get(id) ?? noVoltage), noVoltage)))
+      : null;
+    const rcdCanTrip = residualCurrent !== null && power && !trip && residualCurrent >= rcdThreshold - 1e-7;
     const personCurrent = current("body");
 
     const faultBranch = currents.get("fault");
@@ -539,7 +542,7 @@ const FehlerModell = (() => {
     return {
       edges, path, faultCurrent, loopImpedance, pathText, sourceVoltage,
       openPoles, protectionCurrent, protectionThreshold, canTrip,
-      residualCurrent, rcdAvailable, rcdCanTrip, rcdThreshold, personCurrent,
+      residualCurrent, rcdApplicable, rcdAvailable, rcdCanTrip, rcdThreshold, personCurrent,
       voltage(a, b) {
         const u = delta(a, b);
         return u ? cleanZero(magnitude(u)) : null;
@@ -743,11 +746,10 @@ const FehlerDiagramm = (() => {
       '</g>';
   }
 
-  function supplyStages(state) {
-    const isTNc = state.net === "tn-c";
+  function supplyStages(rcdApplicable, rcdAvailable) {
     const housings = phaseY.map(y => rect(385, y - 10, 55, 20, "fs-symbol", 2)).join("");
     const sls = phaseY.map(y => rect(503, y - 13, 51, 26, "fs-symbol", 3)).join("");
-    const rcd = isTNc ? "" : [...phaseY, neutralY].map(y => (
+    const rcd = !rcdAvailable ? "" : [...phaseY, neutralY].map(y => (
       rect(724, y - 26, 70, 43, "fs-symbol", 4)
     )).join("");
     const ls = phaseY.map(y => rect(848, y - 26, 77, 43, "fs-symbol", 4)).join("");
@@ -759,18 +761,20 @@ const FehlerDiagramm = (() => {
       '<g data-component="meter">', rect(573, 66, 97, 257, "fs-meter-box", 7),
       svgText(622, 88, "Zähler", "fs-copy", "middle"), dot(622, 159, 19, "#fff", ' class="fs-meter-ring"'),
       svgText(622, 164, "kWh", "fs-small", "middle"), '</g></g>',
-      heading("rcd", 704, 24, 112, 385, "RCD", isTNc ? " fs-omitted" : ""),
-      svgText(760, 76, isTNc ? "entfällt im TN-C" : "30 mA", "fs-small", "middle"),
+      heading("rcd", 704, 24, 112, 385, rcdApplicable && !rcdAvailable ? "Ohne RCD" : "RCD",
+        rcdAvailable ? "" : " fs-omitted"),
+      rcdAvailable ? svgText(760, 76, "30 mA", "fs-small", "middle") : "",
+      !rcdApplicable ? svgText(760, 76, "entfällt im TN-C", "fs-small", "middle") : "",
       rcd, '</g>',
       heading("ls", 831, 24, 108, 305, "LS B16"),
       svgText(885, 77, "Leitungsschutz", "fs-small", "middle"), ls, '</g>',
     ].join("");
   }
 
-  function poles(state, openPoles, active, measured) {
+  function poles(state, openPoles, active, measured, rcdAvailable) {
     const rows = [];
     for (const device of ["RCD", "LS"]) {
-      if (device === "RCD" && state.net === "tn-c") continue;
+      if (device === "RCD" && !rcdAvailable) continue;
       const ids = device === "RCD" ? [...phases, state.net === "tn-c-s" ? "neutralSplit" : "neutral"] : phases;
       const [x1, x2] = poleX[device];
       for (const id of ids) {
@@ -838,12 +842,16 @@ const FehlerDiagramm = (() => {
     const hand = touching ? "L1317 413L1313 422" : "L1340 432L1336 442";
     const figure = '<path class="fs-person" d="M1380 435L1395 429L1411 437L1429 489L1421 494L1409 471L1404 548L1423 630L1410 638L1392 575L1379 638H1363L1377 551L1377 472L1369 466' +
       hand + 'L1371 452Z"/>';
-    return '<g data-component="person" data-touching="' + touching + '">' +
+    return '<g data-component="person" data-touching="' + touching +
+      '"><g data-person-touch="" class="fs-person-button" role="button" tabindex="0" focusable="true" ' +
+      'aria-label="Berührung von Gehäuse A durch die Person" aria-pressed="' + touching + '">' +
+      '<title>' + (touching ? "Kontakt zum Gehäuse lösen" : "Gehäuse A berühren") + '</title>' +
+      rect(1313, 389, 170, 299, "fs-person-hit", 10) +
       dot(1394, 411, 15, "#dce9ec", ' class="fs-person"') + figure +
       (touching || references.has("body") ? rect(1384, 475, 16, 31, "fs-symbol", 1) : "") +
       svgText(1430, 652, "Person", "fs-copy", "middle") +
-      svgText(1430, 673, touching ? "berührt" : "ohne Kontakt", "fs-small", "middle") +
-      '</g>';
+      svgText(1430, 673, touching ? "Kontakt lösen" : "Berühren", "fs-small fs-person-action", "middle") +
+      '</g></g>';
   }
 
   function earthElements(state, ids) {
@@ -912,6 +920,10 @@ const FehlerDiagramm = (() => {
     '.fs-switch-hit:hover .fs-switch-label,.fs-switch-hit:focus-visible .fs-switch-label{stroke:#205b96;stroke-width:3}',
     '.fs-trip-frame{fill:none;stroke:#c71f36;stroke-width:3.8}.fs-trip-title{font:750 14px system-ui,sans-serif;fill:#a72134}',
     '.fs-person{stroke:#5c7f8b;stroke-width:2.1;stroke-linejoin:round;fill:#dce9ec}',
+    '.fs-person-button{cursor:pointer;outline:none}.fs-person-hit{fill:transparent;stroke:transparent;pointer-events:all}',
+    '.fs-person-action{fill:#205b76;font-weight:650;text-decoration:underline}',
+    '.fs-person-button:hover .fs-person,.fs-person-button:focus-visible .fs-person{stroke:#205b76;fill:#c6e2ec}',
+    '.fs-person-button:focus-visible .fs-person-hit{stroke:#205b96;stroke-width:2;stroke-dasharray:6 4}',
     '.fs-node{cursor:pointer;outline:none}.fs-dot{fill:#fff;stroke:#233d4a;stroke-width:2.1}',
     '.fs-node:hover .fs-dot,.fs-node:focus-visible .fs-dot{stroke:#205b96;stroke-width:3.5}',
     '.fs-node:focus-visible .fs-hit{stroke:#205b96;stroke-width:2;fill:none}',
@@ -922,13 +934,18 @@ const FehlerDiagramm = (() => {
 
   function draw(svg, state, model, selection) {
     const focused = svg.ownerDocument.activeElement;
-    const previous = svg.contains(focused) ? focused.getAttribute("data-node") : null;
-    const switchFocused = svg.contains(focused) && focused.hasAttribute("data-device-switch");
+    const focusInDiagram = svg.contains(focused);
+    const previous = focusInDiagram ? focused.getAttribute("data-node") : null;
+    const focusedControl = focusInDiagram && ["data-device-switch", "data-person-touch"]
+      .find(attribute => focused.hasAttribute(attribute));
     const byId = new Map(model.edges.map(edge => [edge.id, edge]));
     const ids = new Set(byId.keys());
     const openPoles = new Set(model.openPoles ?? []);
     const active = new Set(state.power ? model.path : []);
-    const references = new Set(state.trip ? state.referencePath ?? [] : []);
+    const rcdApplicable = model.rcdApplicable ?? state.net !== "tn-c";
+    const rcdAvailable = rcdApplicable && model.rcdAvailable;
+    const trip = state.trip === "RCD" && !rcdAvailable ? null : state.trip;
+    const references = new Set(trip ? state.referencePath ?? [] : []);
     const layer = edge => edge.id.startsWith("fault") ? 2 : active.has(edge.id) ? 1 : 0;
     const edges = [...model.edges].sort((a, b) => layer(a) - layer(b));
     const measured = selection?.branch;
@@ -936,19 +953,20 @@ const FehlerDiagramm = (() => {
     svg.setAttribute("role", "group");
     svg.setAttribute("aria-label", "Schaltbild mit auswählbaren Messpunkten und Geräteschalter");
     svg.innerHTML =
-      '<desc>Drei Sekundärwicklungen speisen über HAK, Zählerschrank, RCD und Leitungsschutz den Verbraucher. Rot zeigt einen momentanen Fehlerstrompfad. Rot gestrichelt zeigt den Pfad vor Auslösung.</desc>' +
-      styles + rect(0, 0, width, height, "fs-bg") + transformer() + supplyStages(state) +
+      '<desc>Drei Sekundärwicklungen speisen über HAK, Zählerschrank, ' + (rcdAvailable ? 'RCD und ' : '') +
+      'Leitungsschutz den Verbraucher. Rot zeigt einen momentanen Fehlerstrompfad. Rot gestrichelt zeigt den Pfad vor Auslösung.</desc>' +
+      styles + rect(0, 0, width, height, "fs-bg") + transformer() + supplyStages(rcdApplicable, rcdAvailable) +
       housings(state, ids) + person(ids, references) + earthElements(state, ids) +
       edges.map(edge => edgeMarkup(edge, state, active.has(edge.id), measured === edge.id)).join("") +
       starBus(active, "fs-link fs-emphasis", colors.active) +
-      poles(state, openPoles, active, measured) + applianceSwitch(state, active, measured) +
-      beforeTripRoutes(state, references, openPoles, byId) + protectionFrame(state.trip) +
+      poles(state, openPoles, active, measured, rcdAvailable) + applianceSwitch(state, active, measured) +
+      beforeTripRoutes(state, references, openPoles, byId) + protectionFrame(trip) +
       terminals(state, edges, selection);
     if (previous) {
       [...svg.querySelectorAll("[data-node]")].find(node => node.getAttribute("data-node") === previous)
         ?.focus({ preventScroll: true });
-    } else if (switchFocused) {
-      svg.querySelector("[data-device-switch]")?.focus({ preventScroll: true });
+    } else if (focusedControl) {
+      svg.querySelector("[" + focusedControl + "]")?.focus({ preventScroll: true });
     }
   }
 
@@ -960,7 +978,7 @@ const byId = (id) => document.getElementById(id);
 const labelOf = (entry) => typeof entry === "string" ? entry : entry?.label ?? "";
 const state = {
   net: "tn-s", fault: "none", power: true, trip: null, referencePath: [],
-  device: "single", deviceOn: false, touch: false, automatic: true, breakPE: false,
+  device: "single", deviceOn: false, touch: false, rcdEnabled: true, automatic: true, breakPE: false,
   rf: 0.05, ra: 40, rb: 1, capacitance: 0.3
 };
 const meter = { mode: "V", a: "caseA", b: "earthA", branch: "fault" };
@@ -1018,16 +1036,20 @@ function refreshControls() {
   byId("device").value = state.device;
   byId("device-on").checked = state.deviceOn;
   byId("touch").checked = state.touch;
+  byId("rcd-enabled").checked = model.rcdAvailable;
+  byId("rcd-enabled").disabled = !model.rcdApplicable;
   byId("auto-protection").checked = state.automatic;
   byId("power").setAttribute("aria-pressed", state.power);
   byId("power").textContent = state.power ? "Versorgung ein" : "Versorgung aus";
   byId("check-protection").hidden = !!state.trip || state.automatic;
   byId("check-protection").disabled = !state.power;
   byId("reset-protection").hidden = !state.trip;
-  const measurementHint = state.trip
-    ? "Für Messungen vor der Auslösung die Automatik ausschalten und zurücksetzen."
-    : "Für Messungen vor der Auslösung die Automatik ausschalten.";
-  byId("protection-hint").textContent = model.rcdAvailable ? measurementHint
+  let measurementHint = "Für Messungen vor der Auslösung die Automatik ausschalten.";
+  if (state.automatic && state.trip) measurementHint = "Für Messungen vor der Auslösung die Automatik ausschalten und zurücksetzen.";
+  if (!state.automatic) measurementHint = state.trip
+    ? "Setze das Schutzorgan zurück, um vor der Auslösung zu messen."
+    : "Teste die Auslösung mit „Schutzreaktion prüfen“ im Schaltplan.";
+  byId("protection-hint").textContent = model.rcdApplicable ? measurementHint
     : "Im TN-C-Abschnitt prüft das Modell nur den B16. " + measurementHint;
 }
 function draw() {
@@ -1161,7 +1183,13 @@ byId("break-pe").addEventListener("change", (event) => { state.breakPE = event.t
 byId("device").addEventListener("change", (event) => { state.device = event.target.value; resetProtection(); });
 function switchDevice(on) { state.deviceOn = on; protectionChecked = false; refresh(); }
 byId("device-on").addEventListener("change", (event) => switchDevice(event.target.checked));
-byId("touch").addEventListener("change", (event) => { state.touch = event.target.checked; protectionChecked = false; refresh(); });
+function switchTouch(on) { state.touch = on; protectionChecked = false; refresh(); }
+byId("touch").addEventListener("change", (event) => switchTouch(event.target.checked));
+byId("rcd-enabled").addEventListener("change", (event) => {
+  if (!model.rcdApplicable) return;
+  state.rcdEnabled = event.target.checked;
+  resetProtection();
+});
 byId("auto-protection").addEventListener("change", (event) => { state.automatic = event.target.checked; refresh(); });
 byId("meter-modes").addEventListener("click", (event) => {
   const button = event.target.closest("[data-mode]");
@@ -1190,6 +1218,7 @@ function pickAt(target) {
   if (target.closest("[data-device-switch]")) { switchDevice(!state.deviceOn); return; }
   const point = target.closest("[data-node]");
   const branch = target.closest("[data-branch]");
+  if (!point && !branch && target.closest("[data-person-touch]")) { switchTouch(!state.touch); return; }
   if (meter.mode === "A" && branch) {
     meter.branch = branch.dataset.branch;
   } else if (meter.mode !== "A" && point) {
@@ -1204,14 +1233,14 @@ function pickAt(target) {
 }
 svg.addEventListener("click", (event) => pickAt(event.target));
 svg.addEventListener("keydown", (event) => {
-  if ((event.key === "Enter" || event.key === " ") && event.target.closest("[data-node],[data-branch],[data-device-switch]")) {
+  if ((event.key === "Enter" || event.key === " ") && event.target.closest("[data-node],[data-branch],[data-device-switch],[data-person-touch]")) {
     event.preventDefault();
     pickAt(event.target);
   }
 });
 byId("record").addEventListener("click", () => {
   if (byId("record").disabled) return;
-  const row = [labelOf(FehlerModell.nets[state.net]), labelOf(FehlerModell.faults[state.fault]), measurement.caption, measurement.display, state.power ? "ein" : "aus", state.trip ?? "geschlossen"];
+  const row = [labelOf(FehlerModell.nets[state.net]), labelOf(FehlerModell.faults[state.fault]), measurement.caption, measurement.display, state.power ? "ein" : "aus", model.rcdAvailable ? "eingebaut" : "ohne RCD", state.trip ?? "geschlossen"];
   readings.push(row);
   const record = byId("protocol-rows").insertRow();
   for (const value of row) record.insertCell().textContent = value;
@@ -1221,7 +1250,7 @@ byId("record").addEventListener("click", () => {
   byId("protocol").open = true;
 });
 byId("csv").addEventListener("click", () => {
-  const rows = [["Netzsystem", "Fehlerart", "Messstelle", "Messwert", "Versorgung", "Schutzorgan"], ...readings];
+  const rows = [[...document.querySelectorAll("#protocol th")].map(cell => cell.textContent), ...readings];
   const data = rows.map((row) => row.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["\ufeff", data], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
