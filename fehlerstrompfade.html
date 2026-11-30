@@ -34,7 +34,7 @@ h2 { font-size: 1.15rem; margin: 0; letter-spacing: -.02em; }
 p { margin: 0; }
 .subtitle { color: #ccdce2; max-width: 68ch; font-size: .95rem; }
 .workspace { padding: 18px clamp(12px, 3vw, 42px) 34px; }
-.bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(286px, 330px); gap: 16px; align-items: start; }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 286px); gap: 16px; align-items: start; }
 .card { background: white; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 2px 5px #16374707; overflow: hidden; }
 .head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 17px; }
 .head-meta { color: var(--muted); font-size: .82rem; margin-top: 4px; }
@@ -64,10 +64,11 @@ summary { cursor: pointer; font-weight: 650; }
 .power[aria-pressed=true] { background: #e5f2eb; border-color: #a4c8b3; color: #145136; }
 .power[aria-pressed=true]::before { background: #207644; }
 .diagram-scroll { overflow: auto; border-block: 1px solid var(--border); background-color: #fafdfe; background-image: radial-gradient(#c5d6df 0.7px, transparent 0.7px); background-size: 17px 17px; }
-.diagram-scroll svg { display: block; width: 100%; min-width: 790px; height: auto; color: var(--ink); }
+.diagram-scroll svg { display: block; width: 100%; min-width: 1030px; height: auto; color: var(--ink); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 21px; padding: 9px 17px; color: var(--muted); font-size: .8rem; border-bottom: 1px solid var(--border); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .stroke { display: inline-block; width: 24px; border-top: 4px solid var(--red); border-radius: 2px; }
+.stroke.reference { border-top-style: dashed; }
 .socket { width: 12px; height: 12px; border: 2px solid var(--teal); border-radius: 50%; background: #fff; }
 .path-block { padding: 12px 17px 14px; }
 .path-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; font-size: .79rem; font-weight: 750; }
@@ -75,7 +76,7 @@ summary { cursor: pointer; font-weight: 650; }
 .state-label.flow { background: #fbe9ea; color: #98202a; }
 .path-text { font-size: .93rem; line-height: 1.5; min-height: 2.8em; }
 .protection-note { margin-top: 6px; }
-.snapshots { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-top: 1px solid var(--border); background: var(--soft); }
+.snapshots { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); border-top: 1px solid var(--border); background: var(--soft); }
 .snapshot { min-width: 0; padding: 10px 17px 13px; }
 .snapshot + .snapshot { border-left: 1px solid var(--border); }
 .snapshot dt { color: var(--muted); font-size: .78rem; }
@@ -109,6 +110,8 @@ th { color: var(--muted); }
   .head, .snapshot, .path-block, .legend { padding-inline: 11px; }
   .masthead { padding-block: 18px; }
   .workspace { padding-top: 11px; }
+  .snapshots { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .snapshot { border-bottom: 1px solid var(--border); }
 }
 @media print { .masthead { color: #182c38; background: white; } .head-label, .subtitle { color: #526875; } .bench { display: block; } .setup { display: none; } .diagram-scroll svg { min-width: 0; } }
 </style>
@@ -129,14 +132,14 @@ th { color: var(--muted); }
         <div><h2 id="diagram-heading">Schaltplan</h2><p class="head-meta" id="diagram-caption"></p></div>
         <div class="tools">
           <button type="button" class="power" id="power" aria-pressed="true">Versorgung ein</button>
-          <button type="button" class="primary" id="check-protection">LS-Auslösung prüfen</button>
-          <button type="button" id="reset-protection" hidden>LS zurücksetzen</button>
+          <button type="button" class="primary" id="check-protection">Schutzreaktion prüfen</button>
+          <button type="button" id="reset-protection" hidden>Schutzorgane zurücksetzen</button>
         </div>
       </div>
       <div class="diagram-scroll" tabindex="0" aria-label="Schaltplan mit Messpunkten">
         <svg id="circuit" xmlns="http://www.w3.org/2000/svg" aria-label="Interaktiver Schaltplan"></svg>
       </div>
-      <div class="legend"><span><i class="stroke" aria-hidden="true"></i> Geschlossener Fehlerstrompfad</span><span><i class="socket" aria-hidden="true"></i> Messpunkt</span></div>
+      <div class="legend"><span><i class="stroke" aria-hidden="true"></i> Aktiver Fehlerstrompfad</span><span><i class="stroke reference" aria-hidden="true"></i> Fehlerpfad vor der Auslösung</span><span><i class="socket" aria-hidden="true"></i> Messpunkt</span></div>
       <div class="path-block" aria-live="polite">
         <div class="path-heading">Fehlerstrompfad <span class="state-label" id="loop-label"></span></div>
         <p class="path-text" id="path-text"></p>
@@ -146,6 +149,8 @@ th { color: var(--muted); }
         <div class="snapshot"><dt>Fehlerstrom I<sub>F</sub></dt><dd id="result-current"></dd></div>
         <div class="snapshot"><dt>Schleifenimpedanz |Z|</dt><dd id="result-z"></dd></div>
         <div class="snapshot"><dt>Gehäuse A gegen Erde</dt><dd id="result-case"></dd></div>
+        <div class="snapshot"><dt>RCD-Differenzstrom I<sub>Δ</sub></dt><dd id="result-residual"></dd></div>
+        <div class="snapshot"><dt>Körperstrom I<sub>K</sub></dt><dd id="result-person"></dd></div>
       </dl>
     </section>
     <aside class="setup">
@@ -155,7 +160,12 @@ th { color: var(--muted); }
           <fieldset><legend>Netzsystem</legend><div id="nets" class="seg"></div></fieldset>
           <label class="field"><span class="field-label">Fehlerart</span><select id="fault"></select></label>
           <p class="description" id="fault-text"></p>
+          <label class="field"><span class="field-label">Gerät</span><select id="device"><option value="single">Einphasiger Verbraucher</option><option value="three">Drehstromverbraucher mit Sternlast</option></select></label>
+          <label class="check"><input type="checkbox" id="device-on"> Gerät einschalten</label>
+          <label class="check"><input type="checkbox" id="touch"> Person berührt das Gehäuse A</label>
           <label class="check"><input type="checkbox" id="break-pe"><span id="break-label">Schutzleiter zu Gehäuse A unterbrechen</span></label>
+          <label class="check"><input type="checkbox" id="auto-protection" checked> Schutzorgane automatisch auslösen</label>
+          <p class="hint" id="protection-hint"></p>
           <details class="model-options">
             <summary>Widerstände und Netzkapazität</summary>
             <div class="parameter-grid">
@@ -200,13 +210,13 @@ th { color: var(--muted); }
   <details class="card aux">
     <summary>Modellannahmen und Quellen</summary>
     <ul class="description">
-      <li>Lehrmodell mit zwei Außenleitern eines 230/400-V-Drehstromnetzes. L3 ist ausgeblendet. Hausanschlusskasten und Zähler sind als ideale Durchgangsstationen dargestellt.</li>
-      <li>Mit „LS-Auslösung prüfen“ zeigst du die magnetische Schnellauslösung am oberen Referenzwert der B-Kennlinie (5 × 16 A = 80 A). Der modellierte B16 öffnet beide dargestellten Außenleiter. Vor der Prüfung bleibt der Fehlerstrompfad sichtbar.</li>
+      <li>Lehrmodell eines 230/400-V-Drehstromnetzes. NH-Sicherungen, SLS und Zähler sind im Leitungsweg als ideale Durchgangsstationen dargestellt.</li>
+      <li>Für die Auslöseprüfung nutzt das Modell 30 mA Differenzstrom am RCD und 80 A Leiterstrom am B16. Bei gleichzeitiger Erfüllung der Schwellen prüft die Automatik den RCD zuerst. Der RCD öffnet im Modell L1, L2, L3 und N. Der B16 öffnet L1, L2 und L3.</li>
       <li>Die Erde ist vereinfacht ein gemeinsamer Rückleiter. Im IT-Netz fasst ein Ersatzkondensator die Ableitkapazitäten bei 50 Hz zusammen. Beim IT-Doppelfehler zeigt das Modell die metallische Schleife über den gemeinsamen PE.</li>
-      <li>Der Schalter am Verbraucher ist offen. Beim Leiterschluss überbrückt der Fehler den offenen Schalter. Der Verbraucher bleibt im Stromkreis.</li>
+      <li>Der Geräteschalter liegt vor dem Verbraucher. Beim Leiterschluss überbrückt der Fehler den Schalter. Die Person ist bei Berührung durch einen Körperwiderstand von 1 kΩ zwischen Hand und Erde modelliert.</li>
       <li>Die Messungen sind idealisiert. Virtuelle Widerstandsmessungen sind bei ausgeschalteter Versorgung möglich. Die Anzeige ist ein Unterrichtsmodell für die Strompfade.</li>
     </ul>
-    <p class="description">Quellen <a href="https://webstore.iec.ch/en/publication/2723" target="_blank" rel="noopener">IEC 60617 · Trafosymbol S00842</a> · <a href="https://www.dke.de/de/arbeitsfelder/core-safety/normenhinweise/konzept-0100-410" target="_blank" rel="noopener">DKE · Schutzmaßnahmen in TN und TT</a> · <a href="https://www.bender.de/fachwissen/technologie/it-system/it-systeme-im-spiegel-der-normen/" target="_blank" rel="noopener">Bender · Fehlerfälle im IT-System</a> · <a href="https://library.e.abb.com/public/fe5f4e180d70c149c1256fb80047ec87/20225.pdf" target="_blank" rel="noopener">ABB · Auslösecharakteristik B</a></p>
+    <p class="description">Quellen <a href="https://webstore.iec.ch/en/publication/2723" target="_blank" rel="noopener">IEC 60617 · Schaltzeichen</a> · <a href="https://www.dke.de/de/arbeitsfelder/core-safety/normenhinweise/konzept-0100-410" target="_blank" rel="noopener">DKE · Schutzmaßnahmen in TN und TT</a> · <a href="https://support.industry.siemens.com/cs/attachments/109482301/SENTRON-FI-Fibel_DE_202411271544090075.pdf" target="_blank" rel="noopener">Siemens · RCD und Netzsysteme</a> · <a href="https://www.bender.de/fachwissen/technologie/it-system/it-systeme-im-spiegel-der-normen/" target="_blank" rel="noopener">Bender · Fehlerfälle im IT-System</a> · <a href="https://library.e.abb.com/public/fe5f4e180d70c149c1256fb80047ec87/20225.pdf" target="_blank" rel="noopener">ABB · Auslösecharakteristik B</a></p>
   </details>
 </main>
 <script>
@@ -231,21 +241,30 @@ const FehlerModell = (() => {
     star: "Sternpunkt",
     s1: "L1 an der Quelle",
     s2: "L2 an der Quelle",
+    s3: "L3 an der Quelle",
     l1: "L1",
     l2: "L2",
+    l3: "L3",
     n: "N/PEN am Verbraucher",
     split: "PEN / Aufteilung",
     pe: "Schutzleiter",
     caseA: "Gehäuse A",
     caseB: "Gehäuse B",
+    person: "Berührende Person",
     earthA: "Anlagenerde",
     earthB: "Erde an der Quelle",
-    sw: "Leiter nach dem offenen Schalter",
+    sw: "L1 nach dem Geräteschalter",
+    sw2: "L2 nach dem Geräteschalter",
+    sw3: "L3 nach dem Geräteschalter",
+    loadStar: "Sternpunkt des Drehstromgeräts",
   };
   const nominal = 230;
   const frequency = 50;
   // Obere magnetische Vergleichsschwelle des B16-Beispiels.
   const protectionThreshold = 5 * 16;
+  const rcdThreshold = 0.03;
+  const phasePoles = ["line1", "line2", "line3"];
+  const loadBranches = new Set(["switch1", "switch2", "switch3", "load", "load2", "load3"]);
   const noVoltage = [0, 0];
   const epsilon = 1e-8;
   const add = ([ar, ai], [br, bi]) => [ar + br, ai + bi];
@@ -361,6 +380,24 @@ const FehlerModell = (() => {
     return [];
   }
 
+  function sourcePaths(start, finish, edges, excluded) {
+    const paths = [];
+    function visit(node, seen, path) {
+      if (node === finish) {
+        if (path.some((edge) => edge.id.startsWith("winding"))) paths.push(path);
+        return;
+      }
+      for (const edge of edges) {
+        if (edge.id === excluded) continue;
+        const next = edge.a === node ? edge.b : edge.b === node ? edge.a : null;
+        if (next && !seen.includes(next)) visit(next, [...seen, next], [...path, edge]);
+      }
+    }
+    visit(start, [start], []);
+    const strength = (path) => Math.min(...path.map((edge) => edge.amps));
+    return paths.sort((a, b) => strength(b) - strength(a) || a.length - b.length);
+  }
+
   const nonnegative = (value, fallback) => Number.isFinite(value) && value >= 0 ? value : fallback;
   const cleanZero = (value) => value > epsilon ? value : 0;
   function solve(options = {}) {
@@ -368,9 +405,15 @@ const FehlerModell = (() => {
     let fault = Object.hasOwn(faults, options.fault) ? options.fault : "none";
     if (fault === "it-double" && net !== "it") fault = "body";
     const power = Boolean(options.power);
-    const tripped = Boolean(options.tripped);
-    const openPoles = tripped ? ["line1", "line2"] : [];
+    const rcdAvailable = net !== "tn-c";
+    const requestedTrip = options.trip ?? (options.tripped ? "LS" : null);
+    const trip = requestedTrip === "LS" || (requestedTrip === "RCD" && rcdAvailable) ? requestedTrip : null;
+    const neutralPole = net === "tn-c-s" ? "neutralSplit" : "neutral";
+    const openPoles = trip === "RCD" ? [...phasePoles, neutralPole] : trip ? [...phasePoles] : [];
     const openPE = Boolean(options.breakPE) && fault !== "it-double";
+    const threePhaseLoad = options.device === "three";
+    const deviceOn = Boolean(options.deviceOn);
+    const touch = Boolean(options.touch);
     const rf = nonnegative(options.rf, 0);
     const ra = nonnegative(options.ra, 100);
     const rb = nonnegative(options.rb, 2);
@@ -380,31 +423,34 @@ const FehlerModell = (() => {
       // Kleine endliche Modellimpedanz auch beim idealisierten Anschluss mit Anzeige 0 Ω.
       branches.push({ id, a, b, label, y: [1 / Math.max(1e-6, r), 0], emf });
     };
-    addResistor("winding1", "s1", "star", "Wicklung L1", 0.12, power ? [nominal, 0] : noVoltage);
-    addResistor("winding2", "s2", "star", "Wicklung L2", 0.12, power ? [-nominal / 2, -nominal * Math.sqrt(3) / 2] : noVoltage);
-    // HAK und Zähler liegen ideal in Reihe. Beim Öffnen des gekoppelten LS
-    // werden beide Außenleiter getrennt, Sternpunkt und PE bleiben verbunden.
-    if (!tripped) {
-      addResistor("line1", "s1", "l1", "Außenleiter L1", 0.35);
-      addResistor("line2", "s2", "l2", "Außenleiter L2", 0.35);
+    const phaseVolts = [
+      [nominal, 0],
+      [-nominal / 2, -nominal * Math.sqrt(3) / 2],
+      [-nominal / 2, nominal * Math.sqrt(3) / 2],
+    ];
+    for (const [index, source] of phaseVolts.entries()) {
+      const phase = index + 1;
+      addResistor("winding" + phase, "s" + phase, "star", "Wicklung L" + phase, 0.12, power ? source : noVoltage);
+      // HAK, SLS und Zähler sind idealisierte Stationen in Reihe.
+      if (!trip) addResistor("line" + phase, "s" + phase, "l" + phase, "Außenleiter L" + phase, 0.35);
     }
     if (net === "tn-c" || net === "tn-c-s") {
       addResistor("pen", "star", "split", "PEN", 0.35);
-    } else {
+    } else if (trip !== "RCD") {
       addResistor("neutral", "star", "n", "Neutralleiter N", 0.35);
     }
     if (net === "tn-c") {
       addResistor("penEnd", "split", "n", "PEN am Verbraucher", 0.10);
       addResistor("bondN", "n", "pe", "Gehäuseanschluss an PEN", 0.02);
     } else if (net === "tn-c-s") {
-      addResistor("neutralSplit", "split", "n", "Neutralleiter nach der Aufteilung", 0.35);
+      if (trip !== "RCD") addResistor("neutralSplit", "split", "n", "Neutralleiter nach der Aufteilung", 0.35);
       addResistor("peSplit", "split", "pe", "PE nach der Aufteilung", 0.25);
     } else if (net === "tn-s") {
       addResistor("peHead", "star", "pe", "Schutzleiter PE", 0.25);
     }
     if (!openPE) addResistor("bodyPE", "pe", "caseA", net === "tn-c" ? "Gehäuse A an PEN" : "PE zum Gehäuse A", 0.05);
     if (fault === "it-double") addResistor("secondPE", "pe", "caseB", "PE zum Gehäuse B", 0.05);
-    if (net === "tt" || net === "it") addResistor("earthRA", "pe", "earthA", "Anlagenerder Rₐ", ra);
+    addResistor("earthRA", "pe", "earthA", "Anlagenerder Rₐ", ra);
     if (net !== "it") addResistor("earthRB", "star", "earthB", "Betriebserder Rᵦ", rb);
     addResistor("earthLink", "earthA", "earthB", "Erdreich", 0.20);
     if (net === "it" && fault !== "it-double" && capacitance > 0) {
@@ -413,43 +459,87 @@ const FehlerModell = (() => {
         y: [0, 2 * Math.PI * frequency * capacitance * 1e-6], emf: noVoltage,
       });
     }
-    addResistor("load", "sw", "n", "Verbraucher", 46);
+    if (touch) {
+      addResistor("touchLink", "caseA", "person", "Berührung am Gehäuse A", 0);
+      addResistor("body", "person", "earthA", "Körper und Standort (Modell)", 1000);
+    }
+    if (deviceOn) addResistor("switch1", "l1", "sw", "Geräteschalter L1", 0);
+    if (threePhaseLoad) {
+      addResistor("load", "sw", "loadStar", "Verbraucherzweig L1", 46);
+      addResistor("load2", "sw2", "loadStar", "Verbraucherzweig L2", 46);
+      addResistor("load3", "sw3", "loadStar", "Verbraucherzweig L3", 46);
+      if (deviceOn) {
+        addResistor("switch2", "l2", "sw2", "Geräteschalter L2", 0);
+        addResistor("switch3", "l3", "sw3", "Geräteschalter L3", 0);
+      }
+    } else {
+      addResistor("load", "sw", "n", "Verbraucher", 46);
+    }
     const target = { ln: "n", ll: "l2", body: "caseA", earth: "earthA", conductor: "sw", "it-double": "caseA" }[fault];
     if (target) addResistor("fault", "l1", target, faults[fault], rf);
     if (fault === "it-double") addResistor("fault2", "l2", "caseB", "Zweiter Körperschluss L2–Gehäuse B", rf);
 
     const delta = makeNetwork(branches).potentials();
     const dc = power ? null : makeNetwork(branches.filter((branch) => branch.id !== "coupling"));
+    const phasors = new Map();
     const edges = branches.map(({ id, a, b, label, y, emf }) => {
       const u = delta(a, b);
       // In einem Stichzweig gibt es keinen Dauerstrom. Die Topologie vermeidet Rundungsströme bei R ≈ 0 Ω.
       const hasReturn = power && findPath(b, a, branches, id).length > 0;
-      const amps = hasReturn && u ? cleanZero(magnitude(multiply(y, subtract(u, emf)))) : 0;
+      const phasor = hasReturn && u ? multiply(y, subtract(u, emf)) : noVoltage;
+      const amps = cleanZero(magnitude(phasor));
+      phasors.set(id, phasor);
       return { id, a, b, label, amps, active: amps > 0 };
     });
     const currents = new Map(edges.map((edge) => [edge.id, edge]));
     const current = (id) => currents.get(id)?.amps ?? 0;
-    const protectionCurrent = Math.max(current("line1"), current("line2"));
-    const canTrip = power && !tripped && protectionCurrent >= protectionThreshold - 1e-6;
+    const protectionCurrent = Math.max(...phasePoles.map(current));
+    const canTrip = power && !trip && protectionCurrent >= protectionThreshold - 1e-6;
+    // Alle aktiven Leiter sind von der Quelle zur Anlage orientiert.
+    // Im Summenstromwandler werden die Zeiger addiert, nicht ihre Beträge.
+    const sumCurrent = [...phasePoles, neutralPole].reduce((sum, id) => add(sum, phasors.get(id) ?? noVoltage), noVoltage);
+    const residualCurrent = rcdAvailable ? cleanZero(magnitude(sumCurrent)) : null;
+    const rcdCanTrip = rcdAvailable && power && !trip && residualCurrent >= rcdThreshold - 1e-7;
+    const personCurrent = current("body");
+
     const faultBranch = currents.get("fault");
     const faultCurrent = faultBranch?.amps ?? 0;
-    const returnPath = faultBranch?.active ? findPath(faultBranch.b, faultBranch.a, edges.filter((edge) => edge.active), "fault") : [];
-    const path = returnPath.length ? ["fault", ...returnPath] : [];
+    const activeEdges = edges.filter((edge) => edge.active);
+    const faultEdges = activeEdges.filter((edge) => fault === "conductor" ? edge.id !== "switch1" : !loadBranches.has(edge.id));
+    const faultPaths = faultBranch?.active ? sourcePaths(faultBranch.b, faultBranch.a, faultEdges, "fault") : [];
+    const chosen = faultPaths[0] ? ["fault", ...faultPaths[0].map((edge) => edge.id)] : [];
+    const parallel = faultPaths.slice(1).flatMap((route) => route.map((edge) => edge.id));
+    const body = currents.get("body");
+    const touchPaths = personCurrent > 0 && ![...chosen, ...parallel].includes("body")
+      ? sourcePaths(body.b, body.a, activeEdges, "body")
+      : [];
+    const detectedTouch = touchPaths.length
+      ? ["body", ...touchPaths.flatMap((route) => route.map((edge) => edge.id)).filter((id) => fault === "conductor" || !loadBranches.has(id))]
+      : [];
+    const path = [...new Set([...chosen, ...parallel, ...detectedTouch])];
     const sourceVoltage = fault === "ll" || fault === "it-double" ? nominal * Math.sqrt(3) : nominal;
-    const loopImpedance = path.length ? sourceVoltage / faultCurrent : null;
-    let pathText = "Der Schalter zum Verbraucher ist offen. Im Modell fließt kein Betriebsstrom.";
+    const loopImpedance = chosen.length ? sourceVoltage / faultCurrent : null;
+    let pathText = deviceOn
+      ? "Das Gerät ist eingeschaltet. Der Betriebsstrom ist im Schaltbild nicht rot markiert."
+      : "Der Geräteschalter ist geöffnet. Es fließt kein Betriebsstrom.";
     if (!power) {
       pathText = "Die virtuelle Einspeisung ist ausgeschaltet.";
-    } else if (tripped) {
-      pathText = "Der Leitungsschutzschalter hat beide Außenleiter geöffnet. An der Quelle liegt weiterhin Spannung an.";
-    } else if (path.length) {
-      pathText = path.map((id) => currents.get(id).label).join(" → ");
+    } else if (trip === "LS") {
+      pathText = "Der Leitungsschutzschalter hat die drei Außenleiter geöffnet. An der Quelle liegt weiterhin Spannung an.";
+    } else if (trip === "RCD") {
+      pathText = "Der RCD hat die drei Außenleiter und den Neutralleiter geöffnet. An der Quelle liegt weiterhin Spannung an.";
+    } else if (chosen.length) {
+      pathText = chosen.map((id) => currents.get(id).label).join(" → ");
+      if (path.length > chosen.length) pathText += ". Weitere stromführende Fehlerzweige sind rot markiert.";
+    } else if (personCurrent > 0) {
+      pathText = "Über Gehäuse A und die Person fließt Strom zur Erde. Der Berührungsstrompfad ist rot markiert.";
     } else if (fault !== "none") {
       pathText = "Der Rückweg zur Quelle ist offen. Im Modell fließt kein Fehlerstrom.";
     }
     return {
       edges, path, faultCurrent, loopImpedance, pathText, sourceVoltage,
       openPoles, protectionCurrent, protectionThreshold, canTrip,
+      residualCurrent, rcdAvailable, rcdCanTrip, rcdThreshold, personCurrent,
       voltage(a, b) {
         const u = delta(a, b);
         return u ? cleanZero(magnitude(u)) : null;
@@ -463,276 +553,402 @@ const FehlerModell = (() => {
 })();
 
 const FehlerDiagramm = (() => {
+  const width = 1496;
+  const height = 754;
+  const phaseY = [117, 201, 285];
+  const phases = ["line1", "line2", "line3"];
+  const windings = ["winding1", "winding2", "winding3"];
+  const switches = ["switch1", "switch2", "switch3"];
+  const sourceX = 319;
+  const starX = 74;
+  const neutralY = 371;
+  const outletX = 964;
+  const deviceX = 1098;
+  const earthY = 676;
   const points = {
-    star: [190, 309],
-    s1: [347, 93],
-    s2: [347, 184],
-    l1: [758, 93],
-    l2: [758, 184],
-    split: [485, 309],
-    n: [758, 309],
-    pe: [545, 458],
-    caseA: [884, 425],
-    caseB: [696, 420],
-    earthA: [545, 554],
-    earthB: [190, 554],
-    sw: [930, 130],
+    star: [starX, neutralY],
+    s1: [sourceX, phaseY[0]], s2: [sourceX, phaseY[1]], s3: [sourceX, phaseY[2]],
+    l1: [outletX, phaseY[0]], l2: [outletX, phaseY[1]], l3: [outletX, phaseY[2]],
+    split: [450, neutralY], n: [outletX, neutralY], pe: [525, 538],
+    caseA: [1235, 536], caseB: [1029, 518],
+    earthA: [525, earthY], earthB: [starX, earthY],
+    sw: [deviceX, phaseY[0]], sw2: [deviceX, phaseY[1]], sw3: [deviceX, phaseY[2]],
+    loadStar: [1268, 388], person: [1317, 413],
   };
   const colors = {
-    normal1: "#85523a",
-    normal2: "#394651",
-    neutral: "#216798",
-    pe: "#227052",
-    earth: "#687881",
-    fault: "#a95119",
-    active: "#c71f36",
-    measured: "#6547a3",
+    phase: ["#86543a", "#394650", "#697884"],
+    neutral: "#216798", pe: "#227052", earth: "#677984", fault: "#a6511a",
+    active: "#c71f36", reference: "#ad2639", measured: "#6547a3",
   };
+  const poleX = { RCD: [735, 783], LS: [861, 913], device: [1009, 1059] };
   const penNets = new Set(["tn-c", "tn-c-s"]);
-  const number = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 4 });
-  const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+  const format = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 4 });
+  const esc = value => String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[c]);
+  })[char]);
+  const svgText = (x, y, value, className = "fs-copy", anchor = "start") =>
+    '<text x="' + x + '" y="' + y + '" class="' + className + '" text-anchor="' + anchor +
+      '" pointer-events="none">' + esc(value) + '</text>';
+  const rect = (x, y, w, h, className, r = 0, extra = "") =>
+    '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r +
+      '" class="' + className + '"' + extra + '/>';
+  const wire = (d, color, className = "fs-link") =>
+    '<path d="' + d + '" stroke="' + color + '" class="' + className + '"/>';
+  const dot = (x, y, radius, fill, extra = "") =>
+    '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" fill="' + fill + '"' + extra + '/>';
+  const windingShape = y => "M74 " + y + "H111 " + Array(4).fill("a16 16 0 0 1 32 0").join(" ") + " H319";
 
-  // The two facing rows of semicircles represent separate windings. The
-  // parallel core strokes connect them magnetically, without a conductor.
-  function turns(sweep) {
-    return "v4 " + Array(4).fill("a6 6 0 0 " + sweep + " 0 12").join(" ") + " v4";
+  // The device cases, components and earth return share the same fixed coordinates
+  // as their measuring points. A shape's optional base skips its component body.
+  const fixed = {
+    neutral: [colors.neutral, "M74 371H964"],
+    pen: [colors.pe, "M74 371H450", null, "pe"],
+    penEnd: [colors.pe, "M450 371H964", null, "pe"],
+    neutralSplit: [colors.neutral, "M450 371H964"],
+    peHead: [colors.pe, "M74 371L96 455H477L525 538", null, "pe"],
+    peSplit: [colors.pe, "M450 371V538H525", null, "pe"],
+    bondN: [colors.pe, "M964 371H944V472H608L525 538", null, "pe"],
+    bodyPE: [colors.pe, "M525 538L572 575H1235V536", null, "pe"],
+    secondPE: [colors.pe, "M525 538H895L924 552H1029V518", null, "pe"],
+    earthRA: [colors.earth, "M525 538V676", "M525 538V602m0 33v41"],
+    earthRB: [colors.earth, "M74 371V676", "M74 371V602m0 33v41"],
+    earthLink: [colors.earth, "M525 676H74", null, "earth"],
+    coupling: [colors.earth, "M74 371V676", "M74 371V612m0 13v51"],
+    load2: [colors.phase[1], "M1098 201H1229V388H1268", "M1098 201H1229V239m0 36v113h39"],
+    load3: [colors.phase[2], "M1098 285H1190V420H1268V388", "M1098 285H1190V331m0 36v53h78v-32"],
+    fault2: [colors.fault, "M964 201H985V496H1029V518", null, "fault"],
+    touchLink: [colors.earth, "M1235 536H1312V413H1317"],
+    body: [colors.earth, "M1317 413L1372 451L1392 442V556L1374 635V676H525",
+      "M1317 413L1372 451L1392 442V475m0 31v50l-18 79v41H525"],
+  };
+  const faultShape = {
+    n: "M964 117H978V371H964",
+    l2: "M964 117V201",
+    caseA: "M964 117H977V164H1145V505H1235V536",
+    earthA: "M964 117H977V651L946 676H525",
+    sw: "M964 117H1009Q1034 161 1059 117H1098",
+  };
+  const faultTargets = { ln: "n", ll: "l2", body: "caseA", earth: "earthA", conductor: "sw", "it-double": "caseA" };
+
+  function edgeShape(id, state, edge) {
+    const phase = phases.indexOf(id);
+    if (phase !== -1) return [colors.phase[phase], "M319 " + phaseY[phase] + "H964"];
+    const winding = windings.indexOf(id);
+    if (winding !== -1) return [colors.phase[winding], windingShape(phaseY[winding])];
+    const contact = switches.indexOf(id);
+    if (contact !== -1) return [colors.phase[contact], "M964 " + phaseY[contact] + "H1098"];
+    if (id === "fault") {
+      const target = edge ? (edge.a === "l1" ? edge.b : edge.a) : faultTargets[state.fault];
+      return faultShape[target] ? [colors.fault, faultShape[target], null, "fault"] : null;
+    }
+    if (id === "load") {
+      return state.device === "three"
+        ? [colors.phase[0], "M1098 117H1268V388", "M1098 117H1268V158m0 36v194"]
+        : [colors.phase[0], "M1098 117H1220V371H964", "M1098 117H1220V249"];
+    }
+    return fixed[id];
   }
 
-  function primaryWindings() {
-    return [[94, 93, 118], [208, 184, 232]].map(([x, y, core]) => (
-      '<path class="fs-primary" d="M' + (x - 22) + " " + y + "H" + x + " " + turns(1) + " h-22" + '"/>' +
-      '<path class="fs-core" d="M' + core + " " + (y + 4) + "v48m6 -48v48" + '"/>'
+  function edgeMarkup(edge, state, active, measured) {
+    const shape = edgeShape(edge.id, state, edge);
+    if (!shape) return "";
+    const [color, full, base, type] = shape;
+    const path = active || measured ? full : (base || full);
+    const stroke = active ? colors.active : measured ? colors.measured : color;
+    const css = "fs-link" + (active || measured ? " fs-emphasis" : "") +
+      (!active && !measured && type === "earth" ? " fs-earth-link" : "");
+    const crossing = type === "fault" ? '<path class="fs-underlay" d="' + path + '"/>' : "";
+    const stripe = !active && !measured && type === "pe" ? wire(path, "#f2cf5b", "fs-link fs-pe-stripe") : "";
+    const loadReturn = !active && !measured && edge.id === "load" && state.device !== "three"
+      ? wire("M1220 285V371H964", colors.neutral) : "";
+    return '<g data-edge="' + esc(edge.id) + '" data-active="' + active + '" data-measured="' + measured +
+      '" pointer-events="none">' + crossing + wire(path, stroke, css) + stripe + loadReturn + '</g>';
+  }
+
+  function starBus(path, className, color) {
+    const levels = windings.flatMap((id, index) => path.has(id) ? [phaseY[index]] : []);
+    if (["neutral", "pen", "earthRB", "coupling", "peHead"].some(id => path.has(id))) levels.push(neutralY);
+    if (levels.length < 2) return "";
+    return wire("M74 " + Math.min(...levels) + "V" + Math.max(...levels), color, className);
+  }
+
+  function contactParts(x1, x2, y, left, right) {
+    return {
+      leads: "M" + left + " " + y + "H" + x1 + " M" + x2 + " " + y + "H" + right,
+      blade: "M" + x1 + " " + y + "l" + (x2 - x1 - 14) + " -18",
+    };
+  }
+
+  function powerPole(id, trip) {
+    const phase = phases.indexOf(id);
+    if (phase !== -1) {
+      return { y: phaseY[phase], start: sourceX, color: colors.phase[phase], device: trip };
+    }
+    const neutral = id === "neutral" || id === "neutralSplit";
+    return neutral ? { y: neutralY, start: id === "neutralSplit" ? 450 : starX, color: colors.neutral, device: "RCD" } : null;
+  }
+
+  function terminal(id, label, shortLabel, dx, dy, align, selection) {
+    const [x, y] = points[id];
+    const mark = selection?.a === id ? "A" : selection?.b === id ? "B" : "";
+    const point = '<g class="fs-node" data-node="' + id + '" role="button" tabindex="0" focusable="true" aria-label="' +
+      esc(label) + '" aria-pressed="' + Boolean(mark) + '" transform="translate(' + x + " " + y + ')">' +
+      '<title>' + esc(label) + '</title><circle class="fs-hit" r="16" fill="transparent"/>' +
+      '<circle class="fs-dot" r="' + (mark ? 10 : 5) + '"/>' +
+      (mark ? svgText(0, 4, mark, "fs-probe", "middle") : "") + '</g>';
+    return point + (shortLabel ? svgText(x + dx, y + dy, shortLabel, "fs-small fs-terminal", align) : "");
+  }
+
+  function terminals(state, edges, selection) {
+    const drawn = new Set(edges.flatMap(edge => [edge.a, edge.b]));
+    ["s1", "s2", "s3", "l1", "l2", "l3", "n", "star", "pe", "caseA"].forEach(id => drawn.add(id));
+    const pen = state.net === "tn-c";
+    const definitions = [
+      ["star", "Sternpunkt des Transformators", "Sternpunkt", 14, -12, "start"],
+      ...phaseY.flatMap((_, index) => {
+        const n = index + 1;
+        return [
+          ["s" + n, "L" + n + " an der Quelle", "L" + n + "′", -10, -13, "end"],
+          ["l" + n, "L" + n + " nach den Schutzgeräten", "L" + n, 0, -13, "middle"],
+        ];
+      }),
+      ["split", state.net === "tn-c-s" ? "Aufteilung in PE und N" : "PEN-Zwischenpunkt",
+        state.net === "tn-c-s" ? "PEN-Aufteilung" : "PEN", -7, -12, "end"],
+      ["n", pen ? "PEN am Abgang" : "Neutralleiter am Abgang", pen ? "PEN" : "N", -12, -12, "end"],
+      ["sw", "L1 nach dem Geräteschalter", "", 0, 0, "middle"],
+      ["sw2", "L2 nach dem Geräteschalter", "", 0, 0, "middle"],
+      ["sw3", "L3 nach dem Geräteschalter", "", 0, 0, "middle"],
+      ["loadStar", "Sternpunkt der Drehstromlast", "", 0, 0, "middle"],
+      ["pe", pen ? "Schutzabzweig vom PEN" : "Schutzleiter PE und Anlagenerder", pen ? "Schutzabzweig" : "PE", -12, 25, "end"],
+      ["caseA", "Gehäuse A", "", 0, 0, "middle"],
+      ["caseB", "Gehäuse B", "", 0, 0, "middle"],
+      ["person", "Hand am Gehäuse A", "", 0, 0, "middle"],
+      ["earthA", "Erde an der Anlage", "Erde an der Anlage", 0, 37, "middle"],
+      ["earthB", "Erde an der Quelle", "Erde an der Quelle", 0, 37, "middle"],
+    ];
+    return definitions.filter(([id]) => drawn.has(id))
+      .map(definition => terminal(...definition, selection)).join("");
+  }
+
+  function heading(id, x, y, w, h, title, extra = "") {
+    return '<g data-component="' + id + '">' + rect(x, y, w, h, "fs-stage" + extra, 11) +
+      svgText(x + w / 2, y + 28, title, "fs-title", "middle");
+  }
+
+  function transformer() {
+    return heading("transformer", 21, 24, 321, 385, "Trafostation") +
+      svgText(181, 76, "Sekundärwicklungen in Sternschaltung", "fs-small", "middle") +
+      wire("M74 117V371", "#495d69") +
+      phaseY.map(y => dot(starX, y, 4, "#495d69")).join("") +
+      '</g>';
+  }
+
+  function supplyStages(state) {
+    const isTNc = state.net === "tn-c";
+    const housings = phaseY.map(y => rect(385, y - 10, 55, 20, "fs-symbol", 2)).join("");
+    const sls = phaseY.map(y => rect(503, y - 13, 51, 26, "fs-symbol", 3)).join("");
+    const rcd = isTNc ? "" : [...phaseY, neutralY].map(y => (
+      rect(724, y - 26, 70, 43, "fs-symbol", 4)
     )).join("");
+    const ls = phaseY.map(y => rect(848, y - 26, 77, 43, "fs-symbol", 4)).join("");
+    return [
+      heading("hak", 357, 24, 110, 385, "HAK"), svgText(412, 76, "NH-Sicherungen", "fs-small", "middle"),
+      housings, '</g>',
+      heading("meter-panel", 482, 24, 206, 385, "Zählerschrank"),
+      '<g data-component="sls">', svgText(528, 81, "SLS", "fs-copy", "middle"), sls, '</g>',
+      '<g data-component="meter">', rect(573, 66, 97, 257, "fs-meter-box", 7),
+      svgText(622, 88, "Zähler", "fs-copy", "middle"), dot(622, 159, 19, "#fff", ' class="fs-meter-ring"'),
+      svgText(622, 164, "kWh", "fs-small", "middle"), '</g></g>',
+      heading("rcd", 704, 24, 112, 385, "RCD", isTNc ? " fs-omitted" : ""),
+      svgText(760, 76, isTNc ? "entfällt im TN-C" : "30 mA", "fs-small", "middle"),
+      rcd, '</g>',
+      heading("ls", 831, 24, 108, 305, "LS B16"),
+      svgText(885, 77, "Leitungsschutz", "fs-small", "middle"), ls, '</g>',
+    ].join("");
   }
 
-  const geometry = {
-    winding1: [colors.normal1, "M347 93H141 " + turns(0) + " H162V309H190"],
-    winding2: [colors.normal2, "M347 184H255 " + turns(0) + " V260H190V309"],
-    line1: [colors.normal1, "M347 93H758"],
-    line2: [colors.normal2, "M347 184H758"],
-    neutral: [colors.neutral, "M190 309H758"],
-    pen: [colors.pe, "M190 309H485", null, "pen"],
-    penEnd: [colors.pe, "M485 309H758", null, "pen"],
-    neutralSplit: [colors.neutral, "M485 309H758"],
-    peHead: [colors.pe, "M190 309L214 351H454L545 458"],
-    peSplit: [colors.pe, "M485 309V458H545"],
-    bondN: [colors.pe, "M758 309H729V364H605L545 458"],
-    bodyPE: [colors.pe, "M545 458H884V425"],
-    secondPE: [colors.pe, "M545 458L580 438H696V420"],
-    earthRA: [colors.earth, "M545 458V554", "M545 458V497m0 26v31"],
-    earthRB: [colors.earth, "M190 309V554", "M190 309V497m0 26v31"],
-    earthLink: [colors.earth, "M545 554H190", null, "earth"],
-    coupling: [colors.earth, "M190 309V554", "M190 309V504m0 12v38"],
-    load: [colors.normal2, "M930 130V309H758", "M930 130V230m0 34v45h-172"],
-    fault2: [colors.fault, "M758 184H771V400H696V420", null, "fault"],
-  };
+  function poles(state, openPoles, active, measured) {
+    const rows = [];
+    for (const device of ["RCD", "LS"]) {
+      if (device === "RCD" && state.net === "tn-c") continue;
+      const ids = device === "RCD" ? [...phases, state.net === "tn-c-s" ? "neutralSplit" : "neutral"] : phases;
+      const [x1, x2] = poleX[device];
+      for (const id of ids) {
+        const { y, start, color } = powerPole(id, device);
+        const open = state.trip === device && openPoles.has(id);
+        const stroke = active.has(id) ? colors.active : measured === id ? colors.measured : color;
+        const part = contactParts(x1, x2, y, start, outletX);
+        const lead = open ? wire(part.leads + " " + part.blade, stroke) : "";
+        rows.push('<g data-device-pole="' + device + '" data-open="' + open + '"' +
+          (device === "LS" ? ' data-ls-pole="' + id + '"' : ' data-rcd-pole="' + id + '"') +
+          ' pointer-events="none">' + lead + dot(x1, y, 3.5, stroke) + dot(x2, y, 3.5, stroke) + '</g>');
+      }
+    }
+    return rows.join("");
+  }
 
-  const faultGeometry = {
-    n: "M758 93H772V309H758",
-    l2: "M758 93V184",
-    caseA: "M758 93H779V130H817V384H884V425",
-    earthA: "M758 93H779V530L751 554H545",
-    sw: "M758 93H779V130H842Q876 178 910 130H930",
-  };
+  function applianceSwitch(state, active, measured) {
+    const online = Boolean(state.deviceOn);
+    const rows = state.device === "three" ? switches : switches.slice(0, 1);
+    const [x1, x2] = poleX.device;
+    return [
+      '<g data-component="equipment-switch">',
+      '<g data-device-switch="" class="fs-switch-hit" role="button" tabindex="0" focusable="true" aria-label="Geräteschalter" aria-pressed="' +
+        online + '">',
+      rect(958, 29, 148, 53, "fs-switch-label", 8),
+      svgText(1032, 51, "Geräteschalter", "fs-title", "middle"),
+      svgText(1032, 70, online ? "Ein" : "Aus", "fs-small", "middle"), '</g>',
+      rows.map((id, index) => {
+        const y = phaseY[index];
+        const stroke = active.has(id) ? colors.active : measured === id ? colors.measured : colors.phase[index];
+        const part = contactParts(x1, x2, y, outletX, deviceX);
+        const open = online ? "" : wire(part.leads + " " + part.blade, stroke);
+        return '<g data-device-contact="' + id + '" data-open="' + !online + '" pointer-events="none">' +
+          open + dot(x1, y, 3.5, stroke) + dot(x2, y, 3.5, stroke) + '</g>';
+      }).join(""),
+      '</g>',
+    ].join("");
+  }
+
+  function loads(state) {
+    const three = state.device === "three";
+    const elements = three
+      ? rect(1258, 158, 20, 36, "fs-symbol", 2) + rect(1219, 239, 20, 36, "fs-symbol", 2) +
+        rect(1180, 331, 20, 36, "fs-symbol", 2) +
+        svgText(1289, 455, "Laststernpunkt", "fs-small", "end")
+      : rect(1210, 249, 20, 36, "fs-symbol", 2) + svgText(1239, 272, "230 V", "fs-small");
+    return '<g data-component="load">' + elements + '</g>';
+  }
+
+  function housings(state, edgeIds) {
+    return [
+      '<g data-component="housing-a">', rect(1118, 68, 194, 468, "fs-housing", 10),
+      svgText(1132, 94, "Gehäuse A", "fs-title"),
+      svgText(1160, 477, state.device === "three" ? "Drehstromlast" : "Einphasige Last", "fs-small"),
+      loads(state), '</g>',
+      edgeIds.has("fault2")
+        ? '<g data-component="housing-b">' + rect(979, 451, 102, 67, "fs-housing", 8) +
+          svgText(1030, 475, "Gehäuse B", "fs-copy", "middle") + '</g>'
+        : "",
+    ].join("");
+  }
+
+  function person(edgeIds, references) {
+    const touching = edgeIds.has("touchLink");
+    const hand = touching ? "L1317 413L1313 422" : "L1340 432L1336 442";
+    const figure = '<path class="fs-person" d="M1380 435L1395 429L1411 437L1429 489L1421 494L1409 471L1404 548L1423 630L1410 638L1392 575L1379 638H1363L1377 551L1377 472L1369 466' +
+      hand + 'L1371 452Z"/>';
+    return '<g data-component="person" data-touching="' + touching + '">' +
+      dot(1394, 411, 15, "#dce9ec", ' class="fs-person"') + figure +
+      (touching || references.has("body") ? rect(1384, 475, 16, 31, "fs-symbol", 1) : "") +
+      svgText(1430, 652, "Person", "fs-copy", "middle") +
+      svgText(1430, 673, touching ? "berührt" : "ohne Kontakt", "fs-small", "middle") +
+      '</g>';
+  }
+
+  function earthElements(state, ids) {
+    const resistor = (x, label, value) => rect(x - 8, 602, 16, 33, "fs-symbol", 1) +
+      svgText(x + 16, 624, label + " " + format.format(value) + " Ω", "fs-copy");
+    const ground = x => '<path d="M' + x + ' 676v10m-13 0h26m-19 6h12m-9 5h6" class="fs-ground"/>';
+    return [
+      ground(74), ground(525),
+      ids.has("earthRA") ? resistor(525, "Rₐ", state.ra) : "",
+      ids.has("earthRB") ? resistor(74, "Rᵦ", state.rb) : "",
+      ids.has("coupling") ? '<path d="M61 612h26m-26 13h26" class="fs-ground"/>' +
+        svgText(96, 623, "Cₑ · Netzkapazität gegen Erde", "fs-copy") : "",
+      state.breakPE && !ids.has("bodyPE") ?
+        '<path class="fs-gap" d="M525 538L572 575H706m36 0H1235V536"/>' +
+        '<path class="fs-ground" d="M716 567l15 16m0-16l-15 16"/>' +
+        svgText(724, 599, state.net === "tn-c" ? "Schutzabzweig unterbrochen" : "PE unterbrochen", "fs-small", "middle")
+        : "",
+    ].join("");
+  }
+
+  function beforeTripRoutes(state, references, openPoles, byId) {
+    const paths = [];
+    for (const id of references) {
+      const shape = edgeShape(id, state, byId.get(id));
+      if (!shape) continue;
+      // The remembered route stops at both sides of an open physical pole.
+      // It must not visually bridge a protective contact that has opened.
+      const pole = openPoles.has(id) ? powerPole(id, state.trip) : null;
+      const equipmentContact = state.deviceOn ? -1 : switches.indexOf(id);
+      let path = shape[1];
+      if (pole) {
+        path = contactParts(...poleX[pole.device], pole.y, pole.start, outletX).leads;
+      } else if (equipmentContact !== -1) {
+        path = contactParts(...poleX.device, phaseY[equipmentContact], outletX, deviceX).leads;
+      }
+      const crossover = shape[3] === "fault" ? '<path class="fs-underlay fs-reference-underlay" d="' + path + '"/>' : "";
+      paths.push('<g data-reference-edge="' + esc(id) + '" pointer-events="none">' + crossover +
+        wire(path, colors.reference, "fs-link fs-reference") + '</g>');
+    }
+    return paths.join("") + starBus(references, "fs-link fs-reference", colors.reference);
+  }
+
+  function protectionFrame(trip) {
+    if (trip !== "LS" && trip !== "RCD") return "";
+    const rcd = trip === "RCD";
+    const x = rcd ? 704 : 831;
+    const w = rcd ? 112 : 108;
+    const h = rcd ? 385 : 305;
+    return '<g data-trip-frame="' + trip + '" pointer-events="none">' +
+      rect(x, 24, w, h, "fs-trip-frame", 11) +
+      svgText(x + w / 2, rcd ? 398 : 316, "Ausgelöst", "fs-trip-title", "middle") + '</g>';
+  }
 
   const styles = '<style>' + [
-    '.fs-bg{fill:#fff}.fs-box{fill:#f8fafb;stroke:#cbd7dd;stroke-width:1.3}',
-    '.fs-device{fill:#edf2f4;stroke:#708491;stroke-width:1.6}',
-    '.fs-housing{fill:#f6f9fa;stroke:#536f7e;stroke-width:1.8}',
-    '.fs-fuse,.fs-meter{fill:#fff;stroke:#708491;stroke-width:1.5}',
-    '.fs-trip{font:700 12px system-ui,sans-serif;fill:#a43626}',
-    '.fs-copy{font:500 13px system-ui,sans-serif;fill:#334855}',
-    '.fs-small{font:500 12px system-ui,sans-serif;fill:#435865}',
-    '.fs-heading{font:700 16px system-ui,sans-serif;fill:#1a2d3b}',
-    '.fs-primary,.fs-core,.fs-switch,.fs-ground{fill:none;stroke:#526975;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
-    '.fs-core{stroke-width:1.7}.fs-link{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}',
-    '.fs-gap{fill:none;stroke:#697982;stroke-width:2.3;stroke-linecap:round;stroke-dasharray:5 4}',
-    '.fs-underline{fill:none;stroke:#fff;stroke-width:8;stroke-linejoin:round;stroke-linecap:round}',
+    '.fs-bg{fill:#fff}.fs-stage{fill:#f7fafb;stroke:#c8d5dc;stroke-width:1.4}',
+    '.fs-omitted{stroke-dasharray:6 5}.fs-housing{fill:#f6f9fa;stroke:#536f7e;stroke-width:1.8}',
+    '.fs-meter-box{fill:#edf4f8;stroke:#b3c9d3;stroke-width:1.3}.fs-symbol,.fs-meter-ring{fill:#fff;stroke:#708491;stroke-width:1.6}',
+    '.fs-copy{font:500 15px system-ui,sans-serif;fill:#334855}.fs-small{font:500 14px system-ui,sans-serif;fill:#435865}',
+    '.fs-title{font:700 17px system-ui,sans-serif;fill:#1a2d3b}',
+    '.fs-link,.fs-ground,.fs-gap{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}',
+    '.fs-ground{stroke:#596e7b;stroke-width:2.2}.fs-gap{stroke:#6e808a;stroke-dasharray:6 5}',
+    '.fs-earth-link{stroke-dasharray:6 6}.fs-pe-stripe{stroke-width:1.4;stroke-dasharray:8 7}',
+    '.fs-emphasis{stroke-width:4.8}.fs-underlay{fill:none;stroke:#fff;stroke-width:8;stroke-linejoin:round;stroke-linecap:round}',
+    '.fs-reference{stroke-width:4;stroke-dasharray:9 7}.fs-reference-underlay{stroke-dasharray:9 7;stroke-width:6}',
+    '.fs-switch-label{fill:#edf5f9;stroke:#718c9b;stroke-width:1.5}.fs-switch-hit{cursor:pointer}',
+    '.fs-switch-hit:hover .fs-switch-label,.fs-switch-hit:focus-visible .fs-switch-label{stroke:#205b96;stroke-width:3}',
+    '.fs-trip-frame{fill:none;stroke:#c71f36;stroke-width:3.8}.fs-trip-title{font:750 14px system-ui,sans-serif;fill:#a72134}',
+    '.fs-person{stroke:#5c7f8b;stroke-width:2.1;stroke-linejoin:round;fill:#dce9ec}',
     '.fs-node{cursor:pointer;outline:none}.fs-dot{fill:#fff;stroke:#233d4a;stroke-width:2.1}',
     '.fs-node:hover .fs-dot,.fs-node:focus-visible .fs-dot{stroke:#205b96;stroke-width:3.5}',
     '.fs-node:focus-visible .fs-hit{stroke:#205b96;stroke-width:2;fill:none}',
     '.fs-node[aria-pressed=true] .fs-dot{fill:#6547a3;stroke:#43297a}',
-    '.fs-point-note{font:700 11px system-ui,sans-serif;fill:#fff}',
-    '.fs-terminal-label{paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}',
+    '.fs-probe{font:700 11px system-ui,sans-serif;fill:#fff}',
+    '.fs-terminal{paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}',
   ].join("\n") + '</style>';
 
-  function text(x, y, value, className = "fs-copy", anchor = "start") {
-    return '<text x="' + x + '" y="' + y + '" class="' + className + '" text-anchor="' +
-      anchor + '" pointer-events="none">' + esc(value) + '</text>';
-  }
-
-  function terminal(id, label, shortLabel, dx, dy, anchor, selection) {
-    const [x, y] = points[id];
-    const mark = selection?.a === id ? "A" : selection?.b === id ? "B" : "";
-    const dot = '<g class="fs-node" data-node="' + id + '" role="button" tabindex="0" focusable="true" aria-label="' +
-      esc(label) + '" aria-pressed="' + Boolean(mark) + '" transform="translate(' + x + " " + y + ')">' +
-      '<title>' + esc(label) + '</title><circle class="fs-hit" r="16" fill="transparent"/>' +
-      '<circle class="fs-dot" r="' + (mark ? 10 : 5) + '"/>' +
-      (mark ? text(0, 4, mark, "fs-point-note", "middle") : "") + '</g>';
-    return dot + (shortLabel ? text(x + dx, y + dy, shortLabel, "fs-small fs-terminal-label", anchor) : "");
-  }
-
-  function terminals(state, activeIds, selection) {
-    const isPen = state.net === "tn-c";
-    const labels = [
-      ["s1", "Trafo, Sekundärklemme L1", "L1′", -9, -11, "end"],
-      ["s2", "Trafo, Sekundärklemme L2", "L2′", -9, -11, "end"],
-      ["star", "Sternpunkt des Transformators", "Sternpunkt", 12, -12, "start"],
-      ["l1", "L1 nach dem Leitungsschutzschalter", "L1", 0, -12, "middle"],
-      ["l2", "L2 nach dem Leitungsschutzschalter", "L2", 0, -12, "middle"],
-      ["n", isPen ? "PEN am Abgang" : "N am Abgang", isPen ? "PEN" : "N", -12, -11, "end"],
-      ["pe", isPen ? "Schutzabzweig vom PEN" : "Schutzleiter PE", isPen ? "Vom PEN" : "PE", -14, 25, "end"],
-      ["caseA", "Gehäuse A", "", 0, 0, "middle"],
-      ["sw", "Ausgang am offenen Schalter", "", 0, 0, "middle"],
-      ["earthA", "Erde an der Anlage", "Erde an der Anlage", 0, 35, "middle"],
-      ["earthB", "Erde an der Quelle", "Erde an der Quelle", 0, 35, "middle"],
-    ];
-    if (penNets.has(state.net)) {
-      labels.splice(6, 0, ["split", state.net === "tn-c-s" ? "Aufteilung PEN zu PE und N" : "PEN-Zwischenpunkt",
-        state.net === "tn-c-s" ? "PEN-Aufteilung" : "PEN", -8, -12, "end"]);
-    }
-    if (activeIds.has("secondPE") || activeIds.has("fault2")) {
-      labels.splice(9, 0, ["caseB", "Gehäuse B", "", 0, 0, "middle"]);
-    }
-    return labels.map(([id, label, shortLabel, dx, dy, anchor]) => (
-      terminal(id, label, shortLabel, dx, dy, anchor, selection)
-    )).join("");
-  }
-
-  function edgeGeometry(edge) {
-    if (edge.id !== "fault") return geometry[edge.id];
-    const endpoint = edge.a === "l1" ? edge.b : edge.a;
-    const path = faultGeometry[endpoint];
-    return path ? [colors.fault, path, null, "fault"] : null;
-  }
-
-  function edgeMarkup(edge, highlighted, measured) {
-    const shape = edgeGeometry(edge);
-    if (!shape) return "";
-    const [color, full, base, type] = shape;
-    const path = highlighted || measured ? full : (base || full);
-    const stroke = highlighted ? colors.active : measured ? colors.measured : color;
-    const dash = !highlighted && !measured && type === "earth" ? ' stroke-dasharray="5 6"' : "";
-    const jumps = type === "fault" ? '<path class="fs-underline" d="' + path + '"/>' : "";
-    const stripes = !highlighted && !measured && (type === "pen" || color === colors.pe)
-      ? '<path class="fs-link" d="' + path + '" stroke="#f3ce58" stroke-width="1.6" stroke-dasharray="8 7" style="stroke-width:1.6"/>' : "";
-    return '<g data-edge="' + esc(edge.id) + '" data-active="' + highlighted + '" data-measured="' + measured +
-      '" pointer-events="none">' + jumps + '<path class="fs-link" d="' + path + '" stroke="' + stroke + '"' +
-      (highlighted || measured ? ' style="stroke-width:4.5"' : "") + dash + '/>' + stripes + '</g>';
-  }
-
-  function rect(x, y, width, height, className, radius = 0) {
-    return '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height +
-      '" rx="' + radius + '" class="' + className + '"/>';
-  }
-
-  function ground(x) {
-    return '<path class="fs-ground" d="M' + x + ' 554v10m-11 0h22m-16 5h10m-7 5h4"/>';
-  }
-
-  function componentSymbols(state, ids) {
-    const earthResistance = (x, label, value) => rect(x - 7, 497, 14, 26, "fs-device", 1) +
-      text(x + 13, 515, label + " " + number.format(value) + " Ω", "fs-small");
-    return [
-      ids.has("earthRA") ? earthResistance(545, "Rₐ", state.ra) : "",
-      ids.has("earthRB") ? earthResistance(190, "Rᵦ", state.rb) : "",
-      ids.has("coupling") ?
-        '<path class="fs-ground" d="M177 504h26m-26 12h26"/>' +
-        text(208, 515, "Cₑ · Netzkapazität gegen Erde", "fs-small") : "",
-    ].join("");
-  }
-
-  function distributionStages(openPoles) {
-    const enclosure = (id, x, width, height, title) =>
-      '<g data-component="' + id + '">' + rect(x, 23, width, height, "fs-box", 12) +
-      text(x + width / 2, 53, title, "fs-heading", "middle");
-    const fuses = rect(420, 84, 45, 18, "fs-fuse", 1) + rect(420, 175, 45, 18, "fs-fuse", 1);
-    const meter = '<circle cx="574" cy="138" r="21" class="fs-meter"/>' +
-      text(574, 143, "kWh", "fs-copy", "middle");
-    return [
-      enclosure("hak", 382, 121, 313, "HAK"),
-      text(443, 72, "Hausanschlusskasten", "fs-small", "middle"), fuses, "</g>",
-      enclosure("meter", 515, 118, 313, "Zählerschrank"), meter, "</g>",
-      enclosure("ls", 645, 96, 210, "LS B16"),
-      rect(657, 70, 72, 38, "fs-fuse", 4), rect(657, 161, 72, 38, "fs-fuse", 4),
-      text(693, 220, openPoles.size ? "Ausgelöst" : "Geschlossen",
-        openPoles.size ? "fs-trip" : "fs-small", "middle"), "</g>",
-    ].join("");
-  }
-
-  function protectionPoles(openPoles, active) {
-    return [["line1", 93, colors.normal1], ["line2", 184, colors.normal2]].map(([id, y, color]) => {
-      const open = openPoles.has(id);
-      const contactsColor = active.has(id) ? colors.active : color;
-      const separated = open
-        ? '<path class="fs-link" stroke="' + color + '" d="M347 ' + y + 'H669l36 -18m13 18h40"/>'
-        : "";
-      return '<g data-ls-pole="' + id + '" data-open="' + open + '" pointer-events="none">' +
-        separated + '<circle cx="669" cy="' + y + '" r="3.2" fill="' + contactsColor + '"/>' +
-        '<circle cx="718" cy="' + y + '" r="3.2" fill="' + contactsColor + '"/></g>';
-    }).join("");
-  }
-
-  function housing(ids) {
-    return [
-      '<g data-component="housing-a">', rect(794, 58, 240, 367, "fs-housing", 10),
-      text(810, 84, "Gehäuse A", "fs-heading"),
-      '<g data-component="equipment-switch"><path class="fs-switch" d="M758 93H779V130H842l46 -19m22 19h20"/>' +
-        '<circle cx="842" cy="130" r="3.5" class="fs-dot"/><circle cx="910" cy="130" r="3.5" class="fs-dot"/>',
-      text(876, 185, "Schalter geöffnet", "fs-small", "middle"), "</g>",
-      '<g data-component="load">', rect(921, 230, 18, 34, "fs-device", 1),
-      text(908, 252, "Verbraucher", "fs-copy", "end"), "</g></g>",
-      ids.has("fault2") ? '<g data-component="housing-b">' + rect(643, 360, 106, 60, "fs-housing", 8) +
-        text(696, 384, "Gehäuse B", "fs-copy", "middle") + "</g>" : "",
-    ].join("");
-  }
-
-  function background(state, ids, openPoles) {
-    return [
-      rect(0, 0, 1060, 620, "fs-bg"),
-      '<g data-component="transformer">', rect(26, 23, 343, 313, "fs-box", 14),
-      text(43, 53, "Transformator", "fs-heading"),
-      text(43, 73, "Zwei Stränge dargestellt · L3 ausgeblendet", "fs-small"),
-      text(70, 168, "Primär", "fs-small"),
-      text(173, 168, "Sekundär", "fs-small"),
-      text(197, 282, "Primär", "fs-small"),
-      text(252, 282, "Sekundär", "fs-small"),
-      primaryWindings(), "</g>",
-      distributionStages(openPoles),
-      housing(ids),
-      ground(190) + ground(545),
-      state.breakPE && !ids.has("bodyPE") ?
-        '<path class="fs-gap" d="M545 458H630m28 0H884V425"/>' +
-        '<path class="fs-switch" d="M637 450l15 16m0-16l-15 16"/>' +
-        text(645, 482, state.net === "tn-c" ? "Schutzzweig unterbrochen" : "PE unterbrochen", "fs-small", "middle") : "",
-    ].join("");
-  }
-
   function draw(svg, state, model, selection) {
-    const previous = svg.contains(svg.ownerDocument.activeElement)
-      ? svg.ownerDocument.activeElement.getAttribute("data-node")
-      : null;
-    const ids = new Set(model.edges.map((edge) => edge.id));
-    const openPoles = new Set(model.openPoles ?? (state.tripped ? ["line1", "line2"] : []));
+    const focused = svg.ownerDocument.activeElement;
+    const previous = svg.contains(focused) ? focused.getAttribute("data-node") : null;
+    const switchFocused = svg.contains(focused) && focused.hasAttribute("data-device-switch");
+    const byId = new Map(model.edges.map(edge => [edge.id, edge]));
+    const ids = new Set(byId.keys());
+    const openPoles = new Set(model.openPoles ?? []);
     const active = new Set(state.power ? model.path : []);
-    // Draw normal conductors before red paths. Fault contact overlays come
-    // last so a crossing is visible as a crossing, without a junction dot.
-    const byLayer = (edge) => edge.id.startsWith("fault") ? 2 : active.has(edge.id) ? 1 : 0;
-    const edges = [...model.edges].sort((a, b) => byLayer(a) - byLayer(b));
-    svg.setAttribute("viewBox", "0 0 1060 620");
+    const references = new Set(state.trip ? state.referencePath ?? [] : []);
+    const layer = edge => edge.id.startsWith("fault") ? 2 : active.has(edge.id) ? 1 : 0;
+    const edges = [...model.edges].sort((a, b) => layer(a) - layer(b));
+    const measured = selection?.branch;
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
     svg.setAttribute("role", "group");
-    svg.setAttribute("aria-label", "Schaltbild mit auswählbaren Messpunkten");
+    svg.setAttribute("aria-label", "Schaltbild mit auswählbaren Messpunkten und Geräteschalter");
     svg.innerHTML =
-      '<desc>Vom Transformator führt die Anlage über Hausanschlusskasten, Zählerschrank und Leitungsschutzschalter zum Verbraucher im Gehäuse. Rote Leitungsabschnitte liegen im geschlossenen Fehlerstrompfad.</desc>' +
-      styles + background(state, ids, openPoles) + componentSymbols(state, ids) +
-      edges.map((edge) => edgeMarkup(edge, active.has(edge.id), selection?.branch === edge.id)).join("") +
-      protectionPoles(openPoles, active) +
-      terminals(state, ids, selection);
+      '<desc>Drei Sekundärwicklungen speisen über HAK, Zählerschrank, RCD und Leitungsschutz den Verbraucher. Rot zeigt einen momentanen Fehlerstrompfad. Rot gestrichelt zeigt den Pfad vor Auslösung.</desc>' +
+      styles + rect(0, 0, width, height, "fs-bg") + transformer() + supplyStages(state) +
+      housings(state, ids) + person(ids, references) + earthElements(state, ids) +
+      edges.map(edge => edgeMarkup(edge, state, active.has(edge.id), measured === edge.id)).join("") +
+      starBus(active, "fs-link fs-emphasis", colors.active) +
+      poles(state, openPoles, active, measured) + applianceSwitch(state, active, measured) +
+      beforeTripRoutes(state, references, openPoles, byId) + protectionFrame(state.trip) +
+      terminals(state, edges, selection);
     if (previous) {
-      [...svg.querySelectorAll("[data-node]")].find((node) => node.getAttribute("data-node") === previous)
+      [...svg.querySelectorAll("[data-node]")].find(node => node.getAttribute("data-node") === previous)
         ?.focus({ preventScroll: true });
+    } else if (switchFocused) {
+      svg.querySelector("[data-device-switch]")?.focus({ preventScroll: true });
     }
   }
 
@@ -742,15 +958,19 @@ const FehlerDiagramm = (() => {
 
 const byId = (id) => document.getElementById(id);
 const labelOf = (entry) => typeof entry === "string" ? entry : entry?.label ?? "";
-const state = { net: "tn-s", fault: "body", power: true, tripped: false, breakPE: false, rf: 0.05, ra: 40, rb: 1, capacitance: 0.3 };
+const state = {
+  net: "tn-s", fault: "none", power: true, trip: null, referencePath: [],
+  device: "single", deviceOn: false, touch: false, automatic: true, breakPE: false,
+  rf: 0.05, ra: 40, rb: 1, capacitance: 0.3
+};
 const meter = { mode: "V", a: "caseA", b: "earthA", branch: "fault" };
 const descriptions = {
-  none: "Offener Verbraucherschalter. Du kannst die Spannungen zwischen den Klemmen vergleichen.",
+  none: "Die Anlage ist fehlerfrei. Schalte das Gerät ein und vergleiche die Leiterströme.",
   ln: "Eine niederohmige Verbindung zwischen L1 und dem Rückleiter überbrückt den Verbraucher.",
   ll: "Zwei Außenleiter sind niederohmig verbunden. Zwei Sekundärwicklungen gehören zur Fehlerschleife.",
   body: "L1 berührt das leitfähige Gehäuse A. Wechsle das Netzsystem und vergleiche den Rückweg.",
   earth: "L1 berührt direkt das Erdreich. Der Rückweg führt zur Quelle über deren Erdverbindung.",
-  conductor: "Ein Leiterschluss überbrückt den offenen Schalter. Der Verbraucher führt weiterhin den Strom.",
+  conductor: "Ein Leiterschluss überbrückt den Schalter von L1. Damit kann der einphasige Verbraucher auch bei geöffnetem Schalter Strom führen.",
   "it-double": "L1 berührt Gehäuse A; L2 berührt Gehäuse B. Der gemeinsame PE verbindet beide Fehlerstellen."
 };
 const parameters = ["rf", "ra", "rb", "capacitance"];
@@ -758,7 +978,8 @@ const readings = [];
 const svg = byId("circuit");
 let model;
 let measurement;
-let protectionTestCurrent = null;
+let beforeTrip = null;
+let protectionChecked = false;
 
 const format = (number, digits = 2) => new Intl.NumberFormat("de-DE", { maximumFractionDigits: digits }).format(number);
 function quantity(value, unit) {
@@ -792,14 +1013,22 @@ function refreshControls() {
   breaker.checked = state.breakPE;
   breaker.disabled = state.fault === "it-double";
   byId("break-label").textContent = state.net === "tn-c" ? "Schutzzweig zu Gehäuse A unterbrechen" : "PE zu Gehäuse A unterbrechen";
-  byId("option-ra").hidden = state.net !== "it" && state.net !== "tt";
   byId("option-rb").hidden = state.net === "it";
   byId("option-capacitance").hidden = state.net !== "it" || state.fault === "it-double";
+  byId("device").value = state.device;
+  byId("device-on").checked = state.deviceOn;
+  byId("touch").checked = state.touch;
+  byId("auto-protection").checked = state.automatic;
   byId("power").setAttribute("aria-pressed", state.power);
   byId("power").textContent = state.power ? "Versorgung ein" : "Versorgung aus";
-  byId("check-protection").hidden = state.tripped;
+  byId("check-protection").hidden = !!state.trip || state.automatic;
   byId("check-protection").disabled = !state.power;
-  byId("reset-protection").hidden = !state.tripped;
+  byId("reset-protection").hidden = !state.trip;
+  const measurementHint = state.trip
+    ? "Für Messungen vor der Auslösung die Automatik ausschalten und zurücksetzen."
+    : "Für Messungen vor der Auslösung die Automatik ausschalten.";
+  byId("protection-hint").textContent = model.rcdAvailable ? measurementHint
+    : "Im TN-C-Abschnitt prüft das Modell nur den B16. " + measurementHint;
 }
 function draw() {
   FehlerDiagramm.draw(svg, state, model, meter.mode === "A" ? { branch: meter.branch } : { a: meter.a, b: meter.b });
@@ -808,18 +1037,22 @@ function updateDiagram() {
   const flow = model.path.length > 0;
   byId("diagram-caption").textContent = labelOf(FehlerModell.nets[state.net]) + " · " + labelOf(FehlerModell.faults[state.fault]);
   const loopLabel = byId("loop-label");
-  loopLabel.classList.toggle("flow", flow);
-  loopLabel.textContent = !state.power ? "Spannung aus" : state.tripped ? "LS geöffnet" : state.fault === "none" ? "Fehlerfrei" : flow ? "Stromkreis geschlossen" : "Stromkreis offen";
-  byId("path-text").textContent = Array.isArray(model.pathText) ? model.pathText.join(" → ") : model.pathText;
-  const threshold = quantity(model.protectionThreshold, "A");
-  byId("protection-text").textContent = state.tripped
-    ? "B16 bei " + quantity(protectionTestCurrent, "A") + " ausgelöst. L1 und L2 sind geöffnet."
-    : protectionTestCurrent === null
-      ? "B16 geschlossen. Referenzwert für die Schnellauslösung " + threshold + "."
-      : "Modellstrom " + quantity(protectionTestCurrent, "A") + " unter " + threshold + ". Der B16 bleibt bei dieser Prüfung geschlossen.";
+  loopLabel.classList.toggle("flow", flow || !!state.trip);
+  const organ = state.trip === "RCD" ? "RCD" : "B16";
+  loopLabel.textContent = state.trip ? organ + " ausgelöst" : !state.power ? "Spannung aus" : state.fault === "none" ? "Fehlerfrei" : flow ? "Stromkreis geschlossen" : "Stromkreis offen";
+  byId("path-text").textContent = beforeTrip && state.referencePath.length
+    ? "Vor dem Öffnen: " + beforeTrip.pathText : model.pathText;
+  byId("protection-text").textContent = beforeTrip
+    ? organ + " ausgelöst bei " + quantity(beforeTrip.triggerCurrent, "A") + "."
+      + (beforeTrip.personCurrent > 0 ? " Körperstrom vor der Auslösung " + quantity(beforeTrip.personCurrent, "A") + "." : "")
+      + " Aktueller Fehlerstrom " + quantity(model.faultCurrent, "A") + "."
+    : protectionChecked ? "Die gewählten Auslösewerte sind im Modell nicht erreicht."
+      : model.rcdAvailable ? "RCD 30 mA und LS B16 geschlossen." : "LS B16 geschlossen.";
   byId("result-current").textContent = quantity(model.faultCurrent, "A");
   byId("result-z").textContent = quantity(model.loopImpedance, "Ω");
   byId("result-case").textContent = quantity(model.voltage("caseA", "earthA"), "V");
+  byId("result-residual").textContent = model.rcdAvailable ? quantity(model.residualCurrent, "A") : "—";
+  byId("result-person").textContent = quantity(model.personCurrent, "A");
   draw();
 }
 function updateMeter() {
@@ -832,13 +1065,15 @@ function updateMeter() {
   nodes.add("caseA");
   nodes.add("l1");
   nodes.add("l2");
+  nodes.add("l3");
+  nodes.add("n");
   if (state.breakPE) nodes.add("pe");
   if (!nodes.has(meter.a)) meter.a = "";
   if (!nodes.has(meter.b)) meter.b = "";
   const pairs = Object.keys(FehlerModell.nodes).filter((node) => nodes.has(node)).map((node) => [node, nodeLabel(node)]);
   options(byId("probe-a"), pairs, meter.a, "Messpunkt wählen");
   options(byId("probe-b"), pairs, meter.b, "Messpunkt wählen");
-  const branches = [...model.edges, ...model.openPoles.map((id) => ({ id, label: "Außenleiter L" + id.slice(-1) + " am LS (offen)" }))];
+  const branches = [...model.edges, ...model.openPoles.map((id) => ({ id, label: id.startsWith("line") ? "Außenleiter L" + id.slice(-1) + " (offen)" : "Neutralleiter N (offen)" }))];
   if (!branches.some(({ id }) => id === meter.branch)) meter.branch = "";
   options(byId("branch"), branches.map(({ id, label }) => [id, label]), meter.branch, "Zweig wählen");
   const ready = isCurrent ? !!meter.branch : !!(meter.a && meter.b && meter.a !== meter.b);
@@ -860,15 +1095,30 @@ function updateMeter() {
     : "Zwei Klemmen im Schaltplan anklicken oder aus den Listen wählen.";
   byId("record").disabled = value === null || value === undefined || Number.isNaN(value);
 }
-function refresh() {
+function refresh(checkProtection = state.automatic) {
   model = FehlerModell.solve(state);
+  if (checkProtection && state.power && !state.trip) {
+    const protection = model.rcdCanTrip ? "RCD" : model.canTrip ? "LS" : null;
+    if (protection) {
+      state.trip = protection;
+      state.referencePath = [...model.path];
+      beforeTrip = {
+        pathText: model.pathText,
+        triggerCurrent: protection === "RCD" ? model.residualCurrent : model.protectionCurrent,
+        personCurrent: model.personCurrent
+      };
+      model = FehlerModell.solve(state);
+    }
+  }
   refreshControls();
   updateMeter();
   updateDiagram();
 }
 function resetProtection() {
-  state.tripped = false;
-  protectionTestCurrent = null;
+  state.trip = null;
+  state.referencePath = [];
+  beforeTrip = null;
+  protectionChecked = false;
   refresh();
 }
 for (const [id, entry] of Object.entries(FehlerModell.nets)) {
@@ -902,13 +1152,17 @@ byId("fault").addEventListener("change", (event) => {
 });
 byId("power").addEventListener("click", () => { state.power = !state.power; refresh(); });
 byId("check-protection").addEventListener("click", () => {
-  if (!state.power || state.tripped) return;
-  protectionTestCurrent = model.protectionCurrent;
-  state.tripped = model.canTrip;
-  refresh();
+  if (!state.power || state.trip) return;
+  protectionChecked = true;
+  refresh(true);
 });
 byId("reset-protection").addEventListener("click", resetProtection);
 byId("break-pe").addEventListener("change", (event) => { state.breakPE = event.target.checked; resetProtection(); });
+byId("device").addEventListener("change", (event) => { state.device = event.target.value; resetProtection(); });
+function switchDevice(on) { state.deviceOn = on; protectionChecked = false; refresh(); }
+byId("device-on").addEventListener("change", (event) => switchDevice(event.target.checked));
+byId("touch").addEventListener("change", (event) => { state.touch = event.target.checked; protectionChecked = false; refresh(); });
+byId("auto-protection").addEventListener("change", (event) => { state.automatic = event.target.checked; refresh(); });
 byId("meter-modes").addEventListener("click", (event) => {
   const button = event.target.closest("[data-mode]");
   if (!button) return;
@@ -933,6 +1187,7 @@ function clearProbes() {
 byId("clear-probes").addEventListener("click", clearProbes);
 window.addEventListener("keydown", (event) => { if (event.key === "Escape") clearProbes(); });
 function pickAt(target) {
+  if (target.closest("[data-device-switch]")) { switchDevice(!state.deviceOn); return; }
   const point = target.closest("[data-node]");
   const branch = target.closest("[data-branch]");
   if (meter.mode === "A" && branch) {
@@ -949,14 +1204,14 @@ function pickAt(target) {
 }
 svg.addEventListener("click", (event) => pickAt(event.target));
 svg.addEventListener("keydown", (event) => {
-  if ((event.key === "Enter" || event.key === " ") && event.target.closest("[data-node],[data-branch]")) {
+  if ((event.key === "Enter" || event.key === " ") && event.target.closest("[data-node],[data-branch],[data-device-switch]")) {
     event.preventDefault();
     pickAt(event.target);
   }
 });
 byId("record").addEventListener("click", () => {
   if (byId("record").disabled) return;
-  const row = [labelOf(FehlerModell.nets[state.net]), labelOf(FehlerModell.faults[state.fault]), measurement.caption, measurement.display, state.power ? "ein" : "aus", state.tripped ? "offen" : "geschlossen"];
+  const row = [labelOf(FehlerModell.nets[state.net]), labelOf(FehlerModell.faults[state.fault]), measurement.caption, measurement.display, state.power ? "ein" : "aus", state.trip ?? "geschlossen"];
   readings.push(row);
   const record = byId("protocol-rows").insertRow();
   for (const value of row) record.insertCell().textContent = value;
