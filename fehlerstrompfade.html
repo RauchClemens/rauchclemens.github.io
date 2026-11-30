@@ -214,7 +214,7 @@ th { color: var(--muted); }
       <li>Lehrmodell eines 230/400-V-Drehstromnetzes. NH-Sicherungen, SLS und Zähler sind im Leitungsweg als ideale Durchgangsstationen dargestellt.</li>
       <li>Für die Auslöseprüfung nutzt das Modell 30 mA Differenzstrom am RCD und 80 A Leiterstrom am B16. Bei gleichzeitiger Erfüllung der Schwellen prüft die Automatik den RCD zuerst. Der RCD öffnet im Modell L1, L2, L3 und N. Der B16 öffnet L1, L2 und L3.</li>
       <li>Die Erde ist vereinfacht ein gemeinsamer Rückleiter. Im IT-Netz fasst ein Ersatzkondensator die Ableitkapazitäten bei 50 Hz zusammen. Beim IT-Doppelfehler zeigt das Modell die metallische Schleife über den gemeinsamen PE.</li>
-      <li>Der Geräteschalter liegt vor dem Verbraucher. Beim Leiterschluss überbrückt der Fehler den Schalter. Die Person ist bei Berührung durch einen Körperwiderstand von 1 kΩ zwischen Hand und Erde modelliert.</li>
+      <li>Der Geräteschalter liegt vor dem Verbraucher. Beim Leiterschluss überbrückt der Fehler den Schalter. Für die Person nutzt das Modell einen Ersatzwiderstand von 1 kΩ zwischen Hand und Standort. Die Berührungsspannung wird über diesem Widerstand angezeigt.</li>
       <li>Die Messungen sind idealisiert. Virtuelle Widerstandsmessungen sind bei ausgeschalteter Versorgung möglich. Die Anzeige ist ein Unterrichtsmodell für die Strompfade.</li>
     </ul>
     <p class="description">Quellen <a href="https://webstore.iec.ch/en/publication/2723" target="_blank" rel="noopener">IEC 60617 · Schaltzeichen</a> · <a href="https://www.dke.de/de/arbeitsfelder/core-safety/normenhinweise/konzept-0100-410" target="_blank" rel="noopener">DKE · Schutzmaßnahmen in TN und TT</a> · <a href="https://support.industry.siemens.com/cs/attachments/109482301/SENTRON-FI-Fibel_DE_202411271544090075.pdf" target="_blank" rel="noopener">Siemens · RCD und Netzsysteme</a> · <a href="https://www.bender.de/fachwissen/technologie/it-system/it-systeme-im-spiegel-der-normen/" target="_blank" rel="noopener">Bender · Fehlerfälle im IT-System</a> · <a href="https://library.e.abb.com/public/fe5f4e180d70c149c1256fb80047ec87/20225.pdf" target="_blank" rel="noopener">ABB · Auslösecharakteristik B</a></p>
@@ -565,6 +565,7 @@ const FehlerDiagramm = (() => {
   const sourceX = 319;
   const starX = 74;
   const neutralY = 371;
+  const peY = 426;
   const outletX = 964;
   const deviceX = 1098;
   const earthY = 676;
@@ -572,8 +573,8 @@ const FehlerDiagramm = (() => {
     star: [starX, neutralY],
     s1: [sourceX, phaseY[0]], s2: [sourceX, phaseY[1]], s3: [sourceX, phaseY[2]],
     l1: [outletX, phaseY[0]], l2: [outletX, phaseY[1]], l3: [outletX, phaseY[2]],
-    split: [450, neutralY], n: [outletX, neutralY], pe: [525, 538],
-    caseA: [1235, 536], caseB: [1029, 518],
+    split: [450, neutralY], n: [outletX, neutralY], pe: [525, peY],
+    caseA: [1235, 536], caseB: [1029, 359],
     earthA: [525, earthY], earthB: [starX, earthY],
     sw: [deviceX, phaseY[0]], sw2: [deviceX, phaseY[1]], sw3: [deviceX, phaseY[2]],
     loadStar: [1268, 388], person: [1317, 413],
@@ -589,9 +590,9 @@ const FehlerDiagramm = (() => {
   const esc = value => String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[char]);
-  const svgText = (x, y, value, className = "fs-copy", anchor = "start") =>
+  const svgText = (x, y, value, className = "fs-copy", anchor = "start", extra = "") =>
     '<text x="' + x + '" y="' + y + '" class="' + className + '" text-anchor="' + anchor +
-      '" pointer-events="none">' + esc(value) + '</text>';
+      '" pointer-events="none"' + extra + '>' + esc(value) + '</text>';
   const rect = (x, y, w, h, className, r = 0, extra = "") =>
     '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r +
       '" class="' + className + '"' + extra + '/>';
@@ -608,18 +609,18 @@ const FehlerDiagramm = (() => {
     pen: [colors.pe, "M74 371H450", null, "pe"],
     penEnd: [colors.pe, "M450 371H964", null, "pe"],
     neutralSplit: [colors.neutral, "M450 371H964"],
-    peHead: [colors.pe, "M74 371L96 455H477L525 538", null, "pe"],
-    peSplit: [colors.pe, "M450 371V538H525", null, "pe"],
-    bondN: [colors.pe, "M964 371H944V472H608L525 538", null, "pe"],
-    bodyPE: [colors.pe, "M525 538L572 575H1235V536", null, "pe"],
-    secondPE: [colors.pe, "M525 538H895L924 552H1029V518", null, "pe"],
-    earthRA: [colors.earth, "M525 538V676", "M525 538V602m0 33v41"],
+    peHead: [colors.pe, "M74 371L102 426H525", null, "pe"],
+    peSplit: [colors.pe, "M450 371V426H525", null, "pe"],
+    bondN: [colors.pe, "M964 371V467H594L525 426", null, "pe"],
+    bodyPE: [colors.pe, "M1100 426V560H1235V536", null, "pe"],
+    secondPE: [colors.pe, "M1029 426V359", null, "pe"],
+    earthRA: [colors.earth, "M525 426V676", "M525 426V602m0 33v41"],
     earthRB: [colors.earth, "M74 371V676", "M74 371V602m0 33v41"],
     earthLink: [colors.earth, "M525 676H74", null, "earth"],
     coupling: [colors.earth, "M74 371V676", "M74 371V612m0 13v51"],
     load2: [colors.phase[1], "M1098 201H1229V388H1268", "M1098 201H1229V239m0 36v113h39"],
     load3: [colors.phase[2], "M1098 285H1190V420H1268V388", "M1098 285H1190V331m0 36v53h78v-32"],
-    fault2: [colors.fault, "M964 201H985V496H1029V518", null, "fault"],
+    fault2: [colors.fault, "M964 201H985V359H1029", null, "fault"],
     touchLink: [colors.earth, "M1235 536H1312V413H1317"],
     body: [colors.earth, "M1317 413L1372 451L1392 442V556L1374 635V676H525",
       "M1317 413L1372 451L1392 442V475m0 31v50l-18 79v41H525"],
@@ -649,6 +650,9 @@ const FehlerDiagramm = (() => {
         ? [colors.phase[0], "M1098 117H1268V388", "M1098 117H1268V158m0 36v194"]
         : [colors.phase[0], "M1098 117H1220V371H964", "M1098 117H1220V249"];
     }
+    if (id === "bodyPE" && state.net === "tn-c") {
+      return [colors.pe, "M525 426L557 560H1235V536", null, "pe"];
+    }
     return fixed[id];
   }
 
@@ -660,7 +664,8 @@ const FehlerDiagramm = (() => {
     const stroke = active ? colors.active : measured ? colors.measured : color;
     const css = "fs-link" + (active || measured ? " fs-emphasis" : "") +
       (!active && !measured && type === "earth" ? " fs-earth-link" : "");
-    const crossing = type === "fault" ? '<path class="fs-underlay" d="' + path + '"/>' : "";
+    const crossing = type === "fault" || edge.id === "secondPE"
+      ? '<path class="fs-underlay" d="' + path + '"/>' : "";
     const stripe = !active && !measured && type === "pe" ? wire(path, "#f2cf5b", "fs-link fs-pe-stripe") : "";
     const loadReturn = !active && !measured && edge.id === "load" && state.device !== "three"
       ? wire("M1220 285V371H964", colors.neutral) : "";
@@ -673,6 +678,25 @@ const FehlerDiagramm = (() => {
     if (["neutral", "pen", "earthRB", "coupling", "peHead"].some(id => path.has(id))) levels.push(neutralY);
     if (levels.length < 2) return "";
     return wire("M74 " + Math.min(...levels) + "V" + Math.max(...levels), color, className);
+  }
+
+  // The electrically common PE has separate connection points in the diagram.
+  // Only the span between current-carrying connections belongs to either trace.
+  const peContacts = { peHead: 525, peSplit: 525, earthRA: 525, bodyPE: 1100, secondPE: 1029 };
+
+  function peRail() {
+    const path = "M525 " + peY + "H1100";
+    return '<g data-pe-rail="" pointer-events="none">' + wire(path, colors.pe) +
+      wire(path, "#f2cf5b", "fs-link fs-pe-stripe") + '</g>';
+  }
+
+  function peTrace(ids, reference = false) {
+    const contacts = [...new Set([...ids].map(id => peContacts[id]).filter(Number.isFinite))];
+    if (contacts.length < 2) return "";
+    const path = "M" + Math.min(...contacts) + " " + peY + "H" + Math.max(...contacts);
+    return '<g data-pe-rail-trace="' + (reference ? "reference" : "active") + '" pointer-events="none">' +
+      wire(path, reference ? colors.reference : colors.active,
+        reference ? "fs-link fs-reference" : "fs-link fs-emphasis") + '</g>';
   }
 
   function contactParts(x1, x2, y, left, right) {
@@ -831,8 +855,8 @@ const FehlerDiagramm = (() => {
       svgText(1160, 477, state.device === "three" ? "Drehstromlast" : "Einphasige Last", "fs-small"),
       loads(state), '</g>',
       edgeIds.has("fault2")
-        ? '<g data-component="housing-b">' + rect(979, 451, 102, 67, "fs-housing", 8) +
-          svgText(1030, 475, "Gehäuse B", "fs-copy", "middle") + '</g>'
+        ? '<g data-component="housing-b">' + rect(979, 316, 102, 43, "fs-housing", 8) +
+          svgText(1036, 338, "Gehäuse B", "fs-copy", "middle") + '</g>'
         : "",
     ].join("");
   }
@@ -854,21 +878,36 @@ const FehlerDiagramm = (() => {
       '</g></g>';
   }
 
+  function touchReadout(ids, values) {
+    if (!ids.has("touchLink") || !values) return "";
+    return '<g data-touch-readings="" pointer-events="none" role="group" aria-label="Messwerte bei Berührung">' +
+      rect(1072, 592, 228, 62, "fs-touch-readings", 8) +
+      svgText(1085, 616, "Berührungsspannung", "fs-small") +
+      svgText(1287, 616, values.voltage, "fs-touch-value", "end", ' data-touch-voltage=""') +
+      svgText(1085, 640, "Körperstrom", "fs-small") +
+      svgText(1287, 640, values.current, "fs-touch-value", "end", ' data-touch-current=""') +
+      '</g>';
+  }
+
   function earthElements(state, ids) {
     const resistor = (x, label, value) => rect(x - 8, 602, 16, 33, "fs-symbol", 1) +
       svgText(x + 16, 624, label + " " + format.format(value) + " Ω", "fs-copy");
     const ground = x => '<path d="M' + x + ' 676v10m-13 0h26m-19 6h12m-9 5h6" class="fs-ground"/>';
+    const tnC = state.net === "tn-c";
+    const brokenPE = tnC
+      ? '<path class="fs-gap" d="M525 426L557 560H706m36 0H1235V536"/>' +
+        '<path class="fs-ground" d="M716 552l15 16m0-16l-15 16"/>' +
+        svgText(724, 584, "Schutzabzweig unterbrochen", "fs-small", "middle")
+      : '<path class="fs-gap" d="M1100 426V475m0 28v57H1235V536"/>' +
+        '<path class="fs-ground" d="M1093 481l14 16m0-16l-14 16"/>' +
+        svgText(1083, 494, "PE unterbrochen", "fs-small", "end");
     return [
       ground(74), ground(525),
       ids.has("earthRA") ? resistor(525, "Rₐ", state.ra) : "",
       ids.has("earthRB") ? resistor(74, "Rᵦ", state.rb) : "",
       ids.has("coupling") ? '<path d="M61 612h26m-26 13h26" class="fs-ground"/>' +
         svgText(96, 623, "Cₑ · Netzkapazität gegen Erde", "fs-copy") : "",
-      state.breakPE && !ids.has("bodyPE") ?
-        '<path class="fs-gap" d="M525 538L572 575H706m36 0H1235V536"/>' +
-        '<path class="fs-ground" d="M716 567l15 16m0-16l-15 16"/>' +
-        svgText(724, 599, state.net === "tn-c" ? "Schutzabzweig unterbrochen" : "PE unterbrochen", "fs-small", "middle")
-        : "",
+      state.breakPE && !ids.has("bodyPE") ? brokenPE : "",
     ].join("");
   }
 
@@ -922,6 +961,8 @@ const FehlerDiagramm = (() => {
     '.fs-person{stroke:#5c7f8b;stroke-width:2.1;stroke-linejoin:round;fill:#dce9ec}',
     '.fs-person-button{cursor:pointer;outline:none}.fs-person-hit{fill:transparent;stroke:transparent;pointer-events:all}',
     '.fs-person-action{fill:#205b76;font-weight:650;text-decoration:underline}',
+    '.fs-touch-readings{fill:#edf5f9;stroke:#87a8b9;stroke-width:1.5}',
+    '.fs-touch-value{font:700 15px system-ui,sans-serif;font-variant-numeric:tabular-nums;fill:#173e54}',
     '.fs-person-button:hover .fs-person,.fs-person-button:focus-visible .fs-person{stroke:#205b76;fill:#c6e2ec}',
     '.fs-person-button:focus-visible .fs-person-hit{stroke:#205b96;stroke-width:2;stroke-dasharray:6 4}',
     '.fs-node{cursor:pointer;outline:none}.fs-dot{fill:#fff;stroke:#233d4a;stroke-width:2.1}',
@@ -932,7 +973,7 @@ const FehlerDiagramm = (() => {
     '.fs-terminal{paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}',
   ].join("\n") + '</style>';
 
-  function draw(svg, state, model, selection) {
+  function draw(svg, state, model, selection, touchReadings) {
     const focused = svg.ownerDocument.activeElement;
     const focusInDiagram = svg.contains(focused);
     const previous = focusInDiagram ? focused.getAttribute("data-node") : null;
@@ -946,7 +987,8 @@ const FehlerDiagramm = (() => {
     const rcdAvailable = rcdApplicable && model.rcdAvailable;
     const trip = state.trip === "RCD" && !rcdAvailable ? null : state.trip;
     const references = new Set(trip ? state.referencePath ?? [] : []);
-    const layer = edge => edge.id.startsWith("fault") ? 2 : active.has(edge.id) ? 1 : 0;
+    const separatePE = state.net !== "tn-c";
+    const layer = edge => edge.id.startsWith("fault") ? 3 : edge.id === "secondPE" ? 2 : active.has(edge.id) ? 1 : 0;
     const edges = [...model.edges].sort((a, b) => layer(a) - layer(b));
     const measured = selection?.branch;
     svg.setAttribute("viewBox", "0 0 " + width + " " + height);
@@ -956,12 +998,14 @@ const FehlerDiagramm = (() => {
       '<desc>Drei Sekundärwicklungen speisen über HAK, Zählerschrank, ' + (rcdAvailable ? 'RCD und ' : '') +
       'Leitungsschutz den Verbraucher. Rot zeigt einen momentanen Fehlerstrompfad. Rot gestrichelt zeigt den Pfad vor Auslösung.</desc>' +
       styles + rect(0, 0, width, height, "fs-bg") + transformer() + supplyStages(rcdApplicable, rcdAvailable) +
-      housings(state, ids) + person(ids, references) + earthElements(state, ids) +
+      housings(state, ids) + person(ids, references) + earthElements(state, ids) + (separatePE ? peRail() : "") +
       edges.map(edge => edgeMarkup(edge, state, active.has(edge.id), measured === edge.id)).join("") +
-      starBus(active, "fs-link fs-emphasis", colors.active) +
+      starBus(active, "fs-link fs-emphasis", colors.active) + (separatePE ? peTrace(active) : "") +
       poles(state, openPoles, active, measured, rcdAvailable) + applianceSwitch(state, active, measured) +
       beforeTripRoutes(state, references, openPoles, byId) + protectionFrame(trip) +
-      terminals(state, edges, selection);
+      (separatePE ? peTrace(references, true) : "") +
+      (ids.has("secondPE") ? dot(peContacts.secondPE, peY, 4, active.has("secondPE") ? colors.active : colors.pe) : "") +
+      touchReadout(ids, touchReadings) + terminals(state, edges, selection);
     if (previous) {
       [...svg.querySelectorAll("[data-node]")].find(node => node.getAttribute("data-node") === previous)
         ?.focus({ preventScroll: true });
@@ -1053,7 +1097,12 @@ function refreshControls() {
     : "Im TN-C-Abschnitt prüft das Modell nur den B16. " + measurementHint;
 }
 function draw() {
-  FehlerDiagramm.draw(svg, state, model, meter.mode === "A" ? { branch: meter.branch } : { a: meter.a, b: meter.b });
+  const selection = meter.mode === "A" ? { branch: meter.branch } : { a: meter.a, b: meter.b };
+  const touchReadings = state.touch ? {
+    voltage: quantity(model.voltage("person", "earthA"), "V"),
+    current: quantity(model.personCurrent, "A")
+  } : null;
+  FehlerDiagramm.draw(svg, state, model, selection, touchReadings);
 }
 function updateDiagram() {
   const flow = model.path.length > 0;
@@ -1066,7 +1115,9 @@ function updateDiagram() {
     ? "Vor dem Öffnen: " + beforeTrip.pathText : model.pathText;
   byId("protection-text").textContent = beforeTrip
     ? organ + " ausgelöst bei " + quantity(beforeTrip.triggerCurrent, "A") + "."
-      + (beforeTrip.personCurrent > 0 ? " Körperstrom vor der Auslösung " + quantity(beforeTrip.personCurrent, "A") + "." : "")
+      + (beforeTrip.personCurrent > 0 ? " Berührungsspannung vor der Auslösung "
+        + quantity(beforeTrip.touchVoltage, "V") + ". Körperstrom vor der Auslösung "
+        + quantity(beforeTrip.personCurrent, "A") + "." : "")
       + " Aktueller Fehlerstrom " + quantity(model.faultCurrent, "A") + "."
     : protectionChecked ? "Die gewählten Auslösewerte sind im Modell nicht erreicht."
       : model.rcdAvailable ? "RCD 30 mA und LS B16 geschlossen." : "LS B16 geschlossen.";
@@ -1127,7 +1178,8 @@ function refresh(checkProtection = state.automatic) {
       beforeTrip = {
         pathText: model.pathText,
         triggerCurrent: protection === "RCD" ? model.residualCurrent : model.protectionCurrent,
-        personCurrent: model.personCurrent
+        personCurrent: model.personCurrent,
+        touchVoltage: state.touch ? model.voltage("person", "earthA") : null
       };
       model = FehlerModell.solve(state);
     }
