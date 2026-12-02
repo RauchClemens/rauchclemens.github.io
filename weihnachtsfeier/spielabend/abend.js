@@ -14,6 +14,8 @@ const panels = {
   battleAnswer: $('battle-answer'), battleNav: $('battle-nav'),
   scoreboard: $('scoreboard-table'),
   suno: $('suno-versions'),
+  sunoAdmin: $('suno-admin'),
+  submittedPlayer: $('submitted-player'),
 };
 const songForm = $('song-form');
 const stages = {
@@ -371,6 +373,35 @@ function renderSuno(state) {
   });
 }
 
+function renderSunoAdmin(state) {
+  const visible = state.host && ['lobby', 'write'].includes(state.phase) && state.sunoEnabled !== undefined;
+  panels.sunoAdmin.hidden = !visible;
+  if (!visible) return;
+  draw('sunoAdmin', [state.phase, state.sunoEnabled, state.sunoJobs, state.teams, state.songs.map((song) => song.id)], () => {
+    if (!state.sunoEnabled) {
+      return [node('h3', 'Songwerkstatt · Direkte Song-Erstellung nicht freigeschaltet'),
+        node('p', 'Die Gruppen dieser Runde können KI-Songtexte erzeugen, sehen aber keinen Button „Song mit Suno erstellen“. Sie können einen selbst erstellten Song per Suno-Link einreichen. Für die direkte Erstellung muss die Runden-ID auf dem Spielserver in SUNO_ROOM_IDS stehen:'),
+        node('code', room)];
+    }
+    const submitted = new Set(state.songs.map((song) => song.id));
+    const rows = state.teams.map((team) => {
+      const job = state.sunoJobs?.find((entry) => entry.id === team.id);
+      const status = !job?.started ? 'kein Auftrag' : !job.confirmed ? 'Auftrag vorbereitet, noch nicht bestätigt'
+        : job.pending ? 'Suno erstellt …' : job.ready + ' Version(en) fertig';
+      return [team.name, status, submitted.has(team.id) ? 'ja' : 'nein'];
+    });
+    return [node('h3', 'Songwerkstatt · Direkte Song-Erstellung freigeschaltet'),
+      node('p', 'Pro Gruppe ist ein Suno-Auftrag möglich. Ein Reset der Runde behält vorhandene Aufträge.'),
+      scoreTable(['Gruppe', 'Suno-Auftrag', 'Eingereicht'], rows)];
+  });
+}
+
+function renderSubmitted(state) {
+  const song = state.phase === 'write' ? state.team?.song : null;
+  panels.submittedPlayer.hidden = !song;
+  draw('submittedPlayer', [song], () => song ? [node('p', 'Eingereicht: ' + song.title + ' · ' + song.genre), songPlayer(song)] : []);
+}
+
 function renderQuiz(state) {
   const { quiz, team } = state;
   const group = quiz.kind === 'choice' ? 'Weihnachtliche Fragen' : quiz.kind === 'emoji' ? 'Emoji-Lieder' : 'Schätzfragen zur JPS';
@@ -705,8 +736,9 @@ function render(state) {
     submitted.hidden = !state.team.song;
     $('generate').hidden = !state.ai;
     $('chatgpt').hidden = state.ai;
-    $('suno-manual').hidden = Boolean(state.suno);
-    songForm.elements.namedItem('url').disabled = Boolean(state.suno);
+    $('suno-off').hidden = Boolean(state.suno);
+    $('suno-manual').hidden = false;
+    if (!state.suno && !paintKeys.studio) $('suno-manual').open = true;
     if (!paintKeys.studio) {
       const draft = JSON.parse(localStorage.getItem(draftKey()) || '{}');
       for (const [name, value] of Object.entries({ ...state.team.song, ...draft })) {
@@ -721,6 +753,8 @@ function render(state) {
   renderGame(state);
   renderBattle(state);
   renderSuno(state);
+  renderSunoAdmin(state);
+  renderSubmitted(state);
   renderResults(state);
   tick();
 }
@@ -846,16 +880,19 @@ $('print-group-qr').addEventListener('click', () => window.print());
 songForm.addEventListener('input', () => localStorage.setItem(draftKey(), JSON.stringify(formValues())));
 songForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (current.suno) {
-    if (!$('suno-create').hidden) $('suno-create').click();
-    return;
-  }
-  run(() => {
+  // Die Eingabetaste löst nie einen Suno-Auftrag aus; dafür gibt es nur den eigenen Button mit Rückfrage.
+  run(async () => {
     const data = formValues();
+    if (!data.url?.trim()) {
+      $('suno-manual').open = true;
+      throw new Error(current.suno ? 'Für die direkte Erstellung den Button „Song mit Suno erstellen“ nutzen. Zum Einreichen per Link den Suno-Songlink eintragen.'
+        : 'Tragt den vollständigen Suno-Songlink ein, um euren Song einzureichen.');
+    }
     if (!sunoSongId(data.url)) {
       throw new Error('Gebt den vollständigen Suno-Songlink ein, damit der Song hier abgespielt werden kann.');
     }
-    return action('song', data);
+    await action('song', { url: data.url, title: data.title, genre: data.genre });
+    message('Euer Song ist für die Abstimmung eingereicht.');
   });
 });
 const songValue = (name) => songForm.elements.namedItem(name).value;

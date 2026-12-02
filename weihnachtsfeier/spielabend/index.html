@@ -7,9 +7,9 @@
   <meta name="robots" content="noindex">
   <title>Weihnachtsfeier · Spielabend fürs Kollegium</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="./abend.css?v=battle3">
+  <link rel="stylesheet" href="./abend.css?v=suno4">
   <link rel="stylesheet" href="./hero-photo.css">
-  <script type="module" src="./abend.js?v=battle3"></script>
+  <script type="module" src="./abend.js?v=suno4"></script>
 </head>
 <body>
   <header class="top">
@@ -48,6 +48,7 @@
     <section id="moderation" class="panel" hidden aria-labelledby="moderation-title">
       <h2 id="moderation-title">Spielleitung</h2>
       <div id="moderation-controls"></div>
+      <div id="suno-admin" class="subpanel" hidden></div>
       <form id="jump" class="actions" hidden>
         <label>Zu anderer Spielseite<select name="target" required></select></label>
         <button>Springen</button>
@@ -115,6 +116,7 @@
         </div>
         <label id="prompt-field" hidden>KI-Prompt<textarea id="prompt-text" rows="4" readonly></textarea></label>
         <label>Songtext<textarea name="lyrics" maxlength="5000" rows="7"></textarea></label>
+        <p id="suno-off" class="subpanel" role="note" hidden>Die direkte Song-Erstellung mit Suno ist für diese Spielrunde nicht freigeschaltet. Den KI-Songtext könnt ihr trotzdem erstellen. Erzeugt den Song dann selbst bei Suno und reicht unten den vollständigen Songlink ein oder sprecht die Spielleitung an.</p>
         <div id="suno-direct" class="subpanel" hidden>
           <h3>Song direkt erstellen</h3>
           <p>Erstellt euren Song hier, hört euch die Versionen an und reicht eine davon ein. Pro Gruppe ist ein Auftrag über das Suno-Guthaben der Spielleitung möglich.</p>
@@ -125,12 +127,13 @@
           <div id="suno-versions" class="stack" aria-live="polite"></div>
         </div>
         <details id="suno-manual" class="subpanel" hidden>
-          <summary>Vorhandenen Song einreichen</summary>
-          <p>Die direkte Song-Erstellung ist für diese Runde nicht freigeschaltet. Mit einem vollständigen Suno-Songlink lässt sich ein vorhandener Song hier abspielen und einreichen.</p>
-          <label>Suno-Songlink<input type="url" name="url" maxlength="300" placeholder="https://suno.com/song/…" disabled></label>
-          <button class="primary">Song einreichen</button>
+          <summary>Vorhandenen Song per Link einreichen</summary>
+          <p>Mit einem vollständigen Suno-Songlink (https://suno.com/song/…) lässt sich ein vorhandener Song hier abspielen und einreichen. Songtitel und Genre oben müssen ausgefüllt sein.</p>
+          <label>Suno-Songlink<input type="url" name="url" maxlength="300" placeholder="https://suno.com/song/…"></label>
+          <button class="primary" id="suno-manual-submit">Song einreichen</button>
         </details>
         <p id="submitted" role="status" hidden></p>
+        <div id="submitted-player"></div>
       </form>
     </section>
     <section id="standings" class="panel" hidden aria-labelledby="standing-title">
