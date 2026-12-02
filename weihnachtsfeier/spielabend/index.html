@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./abend.css?v=abc2">
   <link rel="stylesheet" href="./hero-photo.css">
-  <script type="module" src="./abend.js?v=abc2"></script>
+  <script type="module" src="./abend.js?v=suno1"></script>
 </head>
 <body>
   <header class="top">
@@ -99,6 +99,15 @@
         </div>
         <label id="prompt-field" hidden>KI-Prompt<textarea id="prompt-text" rows="4" readonly></textarea></label>
         <label>Songtext<textarea name="lyrics" maxlength="5000" rows="7"></textarea></label>
+        <div id="suno-direct" class="subpanel" hidden>
+          <h3>Song direkt erstellen</h3>
+          <p>Tragt Songtitel, Genre und Liedtext ein. Pro Gruppe ist ein Suno-Auftrag möglich. Suno verwendet dafür die Credits der Spielleitung.</p>
+          <div class="actions">
+            <button type="button" class="primary" id="suno-create">Song mit Suno erstellen</button>
+            <button type="button" id="suno-status" hidden>Status aktualisieren</button>
+          </div>
+          <div id="suno-versions" class="stack" aria-live="polite"></div>
+        </div>
         <div class="subpanel">
           <h3>In Suno produzieren</h3>
           <p>Wählt in Suno <strong>Custom</strong> und fügt Songtext und Stil in die Felder <strong>Lyrics</strong> und <strong>Styles</strong> ein.</p>
