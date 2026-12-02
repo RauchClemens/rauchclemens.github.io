@@ -40,6 +40,7 @@ summary{cursor:pointer;color:var(--accent);font-weight:750;margin:.7rem 0}
 .rank{width:100%;border-collapse:collapse;text-align:left;margin-bottom:.7rem}
 .rank td,.rank th{padding:.4rem;border-bottom:1px solid var(--line)}
 .rank td:last-child,.rank th:last-child{text-align:right}
+#scoreboard-table{overflow-x:auto}
 .panel .gold{color:var(--gold)}
 .actions input[type="number"]{max-width:8rem}
 .battle-placement,.battle-grid{display:grid;gap:.65rem}
@@ -50,6 +51,12 @@ summary{cursor:pointer;color:var(--accent);font-weight:750;margin:.7rem 0}
 .battle-timer{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(6.5rem,auto) minmax(0,1fr);align-items:center;gap:.65rem;padding:.75rem 0;border-bottom:1px solid var(--line)}
 .battle-timer strong{overflow-wrap:anywhere}
 .battle-time{color:var(--gold);font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25rem}
+#battle-nav{margin:.65rem 0 1.15rem}
+#battle-nav [aria-current]{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+.battle-projector{background:#30243a;border:1px solid var(--line);border-radius:.7rem;margin:1rem 0;padding:clamp(.65rem,3vw,2rem);text-align:center}
+.battle-projector strong{font-size:clamp(1.25rem,4vw,2.4rem);overflow-wrap:anywhere}
+#battle-projector-clock{color:var(--gold);font-size:clamp(3.2rem,11vw,8rem);font-variant-numeric:tabular-nums;font-weight:800;line-height:1.15}
+.battle-projector p{margin:0}
 #battle-player{margin:0 0 1.3rem;align-items:end}
 .suno-player{width:100%;height:220px;border:0;border-radius:.65rem;margin-top:.7rem;background:#fff}
 #toggle-group-qr{margin-top:.9rem}

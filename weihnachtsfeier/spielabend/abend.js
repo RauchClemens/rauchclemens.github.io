@@ -11,7 +11,7 @@ const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const panels = {
   mod: $('moderation-controls'), game: $('game-content'), results: $('results'),
   battle0: $('battle-rank-0'), battle1: $('battle-rank-1'), battleClock: $('battle-clock-list'),
-  battleAnswer: $('battle-answer'),
+  battleAnswer: $('battle-answer'), battleNav: $('battle-nav'),
   scoreboard: $('scoreboard-table'),
   suno: $('suno-versions'),
 };
@@ -23,6 +23,11 @@ const stages = {
 const battleStatus = {
   expired: 'Zeit abgelaufen', pending: 'Antwort wird geprüft', incorrect: 'Falsche Antwort', correct: 'Richtige Antwort',
 };
+const battleRules = [
+  'Pustet die Schneekugel über den Tisch. Die Spielleitung erfasst eure Platzierung.',
+  'Rollt das Plätzchen. Die Spielleitung erfasst eure Platzierung.',
+  'Die Gruppen spielen nacheinander. Ihr habt 10 Sekunden für eure Antwort. Die schnellste richtige Antwort gewinnt.',
+];
 const paintKeys = {};
 let current;
 let clockEnds;
@@ -167,7 +172,7 @@ function renderMod(state) {
   const expired = abc?.ends && !abc.review && clockEnds <= Date.now();
   draw('mod', [phase, state.canChangeCount, phase === 'lobby' ? links : null, quiz?.index, quiz?.revealed, quiz?.received,
     abc?.round, Boolean(abc?.category), expired, abc?.review, abc?.entries, state.submitted, state.voted,
-    state.battle?.active?.id, state.battle?.places, state.battle?.times], () => {
+    state.battle?.discipline, state.battle?.active?.id, state.battle?.places, state.battle?.times], () => {
     const actions = node('div', '', 'actions');
     const output = [actions];
     if (phase === 'lobby') {
@@ -241,7 +246,7 @@ function renderMod(state) {
       next.disabled = state.voted < 1;
       actions.append(next, node('span', state.voted + ' von ' + state.count + ' Stimmen'));
     }
-    if (phase === 'battle') {
+    if (phase === 'battle' && (state.battle.discipline ?? 0) === 2) {
       const next = advance('Weihnachtsbattle abschließen und Siegerpodest anzeigen');
       const { places, times, active } = state.battle;
       next.disabled = Boolean(active) || state.teams.some(({ id }) =>
@@ -487,13 +492,36 @@ function renderBattle(state) {
   const { battle, teams, host, team } = state;
   $('battle').hidden = !battle;
   if (!battle) return;
+  const discipline = battle.discipline ?? 0;
+  $('battle-discipline-title').textContent = (discipline + 1) + '. ' + battle.titles[discipline];
+  $('battle-rules').textContent = battleRules[discipline];
+  panels.battleNav.hidden = !host;
+  draw('battleNav', [discipline, host], () => host ? battle.titles.map((title, index) => {
+    const link = button((index + 1) + '. ' + title, () => action('battle-page', { from: discipline, discipline: index }));
+    if (discipline === index) {
+      link.setAttribute('aria-current', 'step');
+      link.disabled = true;
+    }
+    return link;
+  }) : []);
   const playerForm = $('battle-player');
   playerForm.hidden = !team;
-  $('battle-places').hidden = !host;
   if (team) {
     const name = playerForm.elements.namedItem('name');
-    if (name !== document.activeElement) name.value = battle.player;
+    if (playerForm.dataset.discipline !== String(discipline) || name !== document.activeElement) {
+      name.value = battle.player;
+      playerForm.dataset.discipline = discipline;
+    }
   }
+  for (const index of [0, 1]) panels['battle' + index].hidden = !host || discipline !== index;
+  $('battle-time-page').hidden = discipline !== 2;
+  if (discipline !== 2) {
+    if (host) renderBattlePlacement(battle, teams, discipline);
+    return;
+  }
+  $('battle-projector').hidden = host || Boolean(team);
+  const timedTeam = teams.find(({ id }) => id === battle.timer?.id);
+  $('battle-projector-team').textContent = timedTeam?.name || 'Bereit für die nächste Gruppe';
   const attempt = battle.active?.id === team?.id ? battle.active?.started : null;
   panels.battleAnswer.hidden = !team;
   draw('battleAnswer', [team?.id, attempt, battle.answerStatus, battle.times[team?.id]], () => {
@@ -507,33 +535,6 @@ function renderBattle(state) {
     const status = battleStatus[battle.answerStatus];
     return [node('p', status || (battle.times[team?.id] === undefined ? 'Wartet, bis die Spielleitung euren Timer startet.' : 'Eure Runde ist beendet.'))];
   });
-  if (host) {
-    for (const [discipline, saved] of battle.places.entries()) {
-      draw('battle' + discipline, [teams, saved], () => {
-        const placement = node('form', '', 'battle-placement');
-        placement.append(node('p', 'Gebt den Platz jeder Gruppe ein. 0 bedeutet „nicht angetreten“.'));
-        const fields = node('div', '', 'battle-grid');
-        const ranks = [];
-        for (const group of teams) {
-          const label = node('label', group.name);
-          const field = node('input');
-          Object.assign(field, { type: 'number', min: 0, max: teams.length, placeholder: 'Platz', value: saved[group.id] ?? '' });
-          label.append(field);
-          fields.append(label);
-          ranks.push(field);
-        }
-        placement.append(fields, node('button', 'Plätze speichern'));
-        placement.addEventListener('submit', (event) => {
-          event.preventDefault();
-          run(async () => {
-            await action('battle-places', { discipline, ranks: ranks.map((field) => field.value === '' ? null : Number(field.value)) });
-            message('Plätze für „' + battle.titles[discipline] + '“ gespeichert.');
-          });
-        });
-        return [placement];
-      });
-    }
-  }
   draw('battleClock', [teams, host, battle.active, battle.times, battle.players, battle.answers], () => {
     return teams.map((group) => {
       const id = group.id;
@@ -554,7 +555,7 @@ function renderBattle(state) {
         const tools = node('div', '', 'actions');
         if (isActive) {
           const attempt = battle.active.started;
-          const stop = button('Mündlich richtig', () => action('battle-stop', { id, attempt }), 'primary');
+          const stop = button('Stopp · mündlich richtig', () => action('battle-stop', { id, attempt }), 'primary');
           stop.dataset.battleDeadline = battle.active.ends;
           tools.append(stop);
         } else if (answer?.status === 'pending') {
@@ -579,6 +580,40 @@ function renderBattle(state) {
       return row;
     });
   });
+}
+
+function renderBattlePlacement(battle, teams, discipline) {
+  const saved = battle.places[discipline];
+  const key = 'battle' + discipline;
+  draw(key, [teams, saved], () => {
+    const placement = node('form', '', 'battle-placement');
+    placement.append(node('p', 'Gebt den Platz jeder Gruppe ein. 0 bedeutet „nicht angetreten“.'));
+    const fields = node('div', '', 'battle-grid');
+    const ranks = [];
+    for (const group of teams) {
+      const label = node('label');
+      const name = node('span');
+      name.dataset.battleTeam = group.id;
+      const field = node('input');
+      Object.assign(field, { type: 'number', min: 0, max: teams.length, placeholder: 'Platz', value: saved[group.id] ?? '' });
+      label.append(name, field);
+      fields.append(label);
+      ranks.push(field);
+    }
+    placement.append(fields, node('button', 'Plätze speichern'));
+    placement.addEventListener('submit', (event) => {
+      event.preventDefault();
+      run(async () => {
+        await action('battle-places', { discipline, ranks: ranks.map((field) => field.value === '' ? null : Number(field.value)) });
+        message('Plätze für „' + battle.titles[discipline] + '“ gespeichert.');
+      });
+    });
+    return [placement];
+  });
+  for (const [index, name] of panels[key].querySelectorAll('[data-battle-team]').entries()) {
+    const player = battle.players?.[teams[index].id];
+    name.textContent = teams[index].name + (player ? ' · ' + player : '');
+  }
 }
 
 function scoreTable(headers, rows) {
@@ -691,6 +726,16 @@ function render(state) {
 }
 
 function tick() {
+  const timerState = current?.battle?.timer;
+  if (current?.battle?.discipline === 2 && !$('battle-projector').hidden) {
+    const now = Date.now() + battleClockOffset;
+    const running = timerState?.ends != null;
+    const remaining = running ? timerState.ends - now : 0;
+    const duration = running ? Math.min(now, timerState.ends) - timerState.started : timerState?.duration || 0;
+    $('battle-projector-clock').textContent = elapsed(duration);
+    $('battle-projector-status').textContent = running && remaining > 0 ? Math.ceil(remaining / 1000) + ' s verbleiben'
+      : (running || timerState?.expired) ? 'Zeit abgelaufen' : timerState ? 'Gestoppt' : '10 Sekunden Antwortzeit';
+  }
   for (const element of $('battle').querySelectorAll('[data-battle-deadline]')) {
     const remaining = Number(element.dataset.battleDeadline) - (Date.now() + battleClockOffset);
     const label = remaining > 0 ? Math.ceil(remaining / 1000) + ' s' : 'Zeit abgelaufen';
@@ -762,9 +807,10 @@ $('reset-round').addEventListener('click', () => {
 $('battle-player').addEventListener('submit', (event) => {
   event.preventDefault();
   const name = new FormData(event.target).get('name');
+  const discipline = current.battle.discipline;
   run(async () => {
-    await action('battle-player', { name });
-    message('Person für das Weihnachtsbattle gespeichert.');
+    await action('battle-player', { name, discipline });
+    message('Person für diese Disziplin gespeichert.');
   });
 });
 
@@ -864,7 +910,7 @@ if (room) {
       }
     } catch {} finally { polling = false; }
   }, 500);
-  setInterval(tick, 250);
+  setInterval(tick, 100);
 } else {
   $('landing').hidden = false;
   if (!server) message('Die Spielseite ist vorbereitet. Der Spielserver für Gruppenlinks ist noch nicht verbunden.');

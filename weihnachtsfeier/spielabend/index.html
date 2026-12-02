@@ -7,9 +7,9 @@
   <meta name="robots" content="noindex">
   <title>Weihnachtsfeier · Spielabend fürs Kollegium</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="./abend.css?v=abc2">
+  <link rel="stylesheet" href="./abend.css?v=battle3">
   <link rel="stylesheet" href="./hero-photo.css">
-  <script type="module" src="./abend.js?v=admin-suno3"></script>
+  <script type="module" src="./abend.js?v=battle3"></script>
 </head>
 <body>
   <header class="top">
@@ -60,7 +60,7 @@
     <section id="scoreboard" class="panel" hidden aria-labelledby="scoreboard-title">
       <h2 id="scoreboard-title">Aktuelle Punkteübersicht</h2>
       <p>Für die Gesamtwertung bringen die Plätze 1, 2 und 3 pro Spiel 3, 2 und 1 Punkte. Es zählen bereits gewertete Antworten, Buchstaben, Stimmen und Plätze.</p>
-      <div id="scoreboard-table" style="overflow-x:auto" tabindex="0" aria-label="Punkte je Gruppe"></div>
+      <div id="scoreboard-table" tabindex="0" aria-label="Punkte je Gruppe"></div>
     </section>
     <section id="group-qr" class="panel" hidden aria-labelledby="group-qr-title">
       <div class="qr-heading">
@@ -84,20 +84,24 @@
     </section>
     <section id="battle" class="panel" hidden aria-labelledby="battle-title">
       <h2 id="battle-title">Weihnachtsbattle</h2>
-      <p>Eine Person pro Gruppe tritt in allen drei Disziplinen an. Die Spielleitung erfasst die Plätze und startet den Timer für die letzte Disziplin.</p>
-      <p>Pro Disziplin bekommt Platz 1 so viele Punkte, wie Gruppen dabei sind. Jeder weitere Platz bringt einen Punkt weniger. Bei Gleichstand teilen sich die Gruppen den Platz.</p>
+      <nav id="battle-nav" class="actions" aria-label="Weihnachtsbattle-Disziplinen" hidden></nav>
+      <h3 id="battle-discipline-title"></h3>
+      <p id="battle-rules"></p>
       <form id="battle-player" class="actions" hidden>
-        <label>Tretet an mit<input name="name" maxlength="45" placeholder="Vorname oder Kürzel" required></label>
+        <label>Wer tritt in dieser Disziplin an?<input name="name" maxlength="45" placeholder="Vorname oder Kürzel" required></label>
         <button>Person speichern</button>
       </form>
-      <div id="battle-places">
-        <details open><summary>1. Schneekugeln pusten</summary><div id="battle-rank-0"></div></details>
-        <details open><summary>2. Plätzchen rollen</summary><div id="battle-rank-1"></div></details>
+      <div id="battle-rank-0" hidden></div>
+      <div id="battle-rank-1" hidden></div>
+      <div id="battle-time-page" hidden>
+        <div id="battle-projector" class="battle-projector" hidden>
+          <strong id="battle-projector-team"></strong>
+          <div id="battle-projector-clock" role="timer" aria-label="Vergangene Zeit"></div>
+          <p id="battle-projector-status"></p>
+        </div>
+        <div id="battle-answer" hidden></div>
+        <div id="battle-clock-list"></div>
       </div>
-      <h3>3. Lehrerposition erraten</h3>
-      <p>Die Gruppen spielen nacheinander. Ihr habt 10 Sekunden für eure Antwort. Die schnellste richtige Antwort gewinnt.</p>
-      <div id="battle-answer" hidden></div>
-      <div id="battle-clock-list"></div>
     </section>
     <section id="studio" class="panel" hidden>
       <h2>Songwerkstatt</h2>
