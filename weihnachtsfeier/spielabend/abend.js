@@ -12,6 +12,7 @@ const panels = {
   mod: $('moderation-controls'), game: $('game-content'), results: $('results'),
   battle0: $('battle-rank-0'), battle1: $('battle-rank-1'), battleClock: $('battle-clock-list'),
   battleAnswer: $('battle-answer'),
+  scoreboard: $('scoreboard-table'),
   suno: $('suno-versions'),
 };
 const songForm = $('song-form');
@@ -99,7 +100,7 @@ async function api(path, body) {
 
 const roomPath = () => 'rooms/' + encodeURIComponent(room);
 const action = async (name, data) => {
-  await api(roomPath() + '/' + name, data);
+  await api(roomPath() + '/' + name, { ...data, resetCount: current.resetCount });
   await refresh();
 };
 
@@ -148,30 +149,39 @@ function renderMod(state) {
   if ((!state.host || !links.length) && !$('group-qr').hidden) setGroupQrVisible(false);
   if (!state.host) return;
   const jump = $('jump');
-  jump.hidden = phase === 'results';
+  jump.hidden = false;
   if (jump.dataset.phase !== phase) {
     jump.dataset.phase = phase;
-    const remaining = Object.keys(stages).slice(Object.keys(stages).indexOf(phase) + 1);
+    const pages = Object.keys(stages);
+    const index = pages.indexOf(phase);
     const select = jump.elements.namedItem('target');
-    select.replaceChildren(new Option('Ziel auswählen', ''), ...remaining.map((id) => new Option(stages[id], id)));
+    const groups = [['Zurück', pages.slice(0, index)], ['Weiter', pages.slice(index + 1)]];
+    select.replaceChildren(new Option('Ziel auswählen', ''), ...groups.filter(([, items]) => items.length).map(([label, items]) => {
+      const group = node('optgroup');
+      group.label = label;
+      group.append(...items.map((id) => new Option(stages[id], id)));
+      return group;
+    }));
   }
   if (!$('group-qr').hidden) renderGroupQr(links);
   const expired = abc?.ends && !abc.review && clockEnds <= Date.now();
-  draw('mod', [phase, phase === 'lobby' ? links : null, quiz?.index, quiz?.revealed, quiz?.received,
+  draw('mod', [phase, state.canChangeCount, phase === 'lobby' ? links : null, quiz?.index, quiz?.revealed, quiz?.received,
     abc?.round, Boolean(abc?.category), expired, abc?.review, abc?.entries, state.submitted, state.voted,
     state.battle?.active?.id, state.battle?.places, state.battle?.times], () => {
     const actions = node('div', '', 'actions');
     const output = [actions];
     if (phase === 'lobby') {
       actions.append(advance('Quiz starten'));
-      const source = form('Gruppenanzahl ändern', { type: 'number', min: 2, value: links.length },
-        'Speichern', (value) => action('count', { count: Number(value) }));
       const list = node('div', '', 'team-list');
       list.append(button('Beamerlink kopieren', () => copy(link(room), 'Beamerlink kopiert.')));
       for (const team of links) {
         list.append(button('Link für ' + team.name, () => copy(link(room, team.token), 'Gruppenlink kopiert.')));
       }
-      output.push(list, source);
+      output.push(list);
+      if (state.canChangeCount) {
+        output.push(form('Gruppenanzahl ändern', { type: 'number', min: 2, value: links.length },
+          'Speichern', (value) => action('count', { count: Number(value) })));
+      }
     }
     if (phase === 'quiz') {
       const title = !quiz.revealed ? 'Antwort auflösen' : quiz.index === quiz.total ? 'Quiz beenden und zum Weihnachtsduell' : 'Nächste Frage';
@@ -283,42 +293,41 @@ function songCards(state) {
   for (const song of state.songs) {
     const card = node('article', '', 'song');
     const controls = node('div', '', 'actions');
-    if (song.audio) card.append(musicAudio(song.audio));
-    const listen = !song.audio && sunoPlayback(card, song);
-    if (listen) controls.append(listen);
-    controls.append(anchor('In Suno öffnen', song.url, true));
     if (state.phase === 'vote' && state.team && !state.team.vote && state.team.id !== song.id) {
       controls.append(button('Stimme abgeben', () => {
         if (window.confirm('Für „' + song.title + '“ abstimmen?')) return action('vote', { id: song.id });
       }, 'primary'));
     }
     if (state.team?.vote === song.id) controls.append(node('span', 'Eure Wahl', 'gold'));
-    card.append(node('h3', song.title), node('p', song.name + ' · ' + song.genre), controls);
+    card.append(node('h3', song.title), node('p', song.name + ' · ' + song.genre), songPlayer(song), controls);
     grid.append(card);
   }
   return grid;
 }
 
-function sunoPlayback(container, song) {
-  const songId = /^https:\/\/(?:www\.)?suno\.com\/song\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?=[/?#]|$)/i.exec(song.url)?.[1];
-  if (!songId) return null;
-  const listen = button('Hier anhören', () => {
-    const player = node('iframe', '', 'suno-player');
-    player.src = 'https://suno.com/embed/' + songId;
-    player.title = 'Suno-Player für ' + song.title;
-    player.referrerPolicy = 'no-referrer';
-    player.allow = 'encrypted-media';
-    container.append(player);
-    listen.remove();
-  });
-  return listen;
+const sunoSongId = (url) => /^https:\/\/(?:www\.)?suno\.com\/song\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?=[/?#]|$)/i.exec(url)?.[1];
+
+function sunoPlayback(song) {
+  const songId = sunoSongId(song.url);
+  if (!songId) return node('p', 'Für die Wiedergabe wird ein vollständiger Suno-Songlink benötigt.');
+  const player = node('iframe', '', 'suno-player');
+  player.src = 'https://suno.com/embed/' + songId;
+  player.title = 'Suno-Player für ' + song.title;
+  player.referrerPolicy = 'no-referrer';
+  player.loading = 'lazy';
+  player.allow = 'encrypted-media';
+  player.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  return player;
 }
 
-function musicAudio(source) {
+function songPlayer(song) {
+  if (!song.audio) return sunoPlayback(song);
   const player = node('audio');
   player.controls = true;
   player.preload = 'none';
-  player.src = source;
+  player.src = song.audio;
+  player.setAttribute('aria-label', song.title + ' anhören');
+  player.addEventListener('error', () => player.replaceWith(sunoPlayback(song)), { once: true });
   player.style.maxWidth = '100%';
   return player;
 }
@@ -341,11 +350,8 @@ function renderSuno(state) {
       if (clip.status === 'pending') card.append(node('p', 'Wird erstellt …'));
       else if (clip.status === 'failed') card.append(node('p', 'Diese Version konnte nicht erstellt werden.'));
       else {
-        if (clip.audio) card.append(musicAudio(clip.audio));
+        card.append(songPlayer(clip));
         const row = node('div', '', 'actions');
-        const listen = !clip.audio && sunoPlayback(card, clip);
-        if (listen) row.append(listen);
-        row.append(anchor('In Suno öffnen', clip.url, true));
         const selected = clip.url === state.team?.song?.url;
         const submit = button(selected ? 'Eingereicht' : 'Diese Version einreichen', async () => {
           await action('suno-select', { id: clip.id });
@@ -575,24 +581,38 @@ function renderBattle(state) {
   });
 }
 
-function rankTable(rows, header, showTime = false) {
+function scoreTable(headers, rows) {
   const table = node('table', '', 'rank');
   const head = node('tr');
-  for (const title of ['Platz', 'Gruppe', ...(showTime ? ['Zeit'] : []), header]) {
+  for (const title of headers) {
     const cell = node('th', title);
     cell.scope = 'col';
     head.append(cell);
   }
   table.createTHead().append(head);
   const body = table.createTBody();
-  for (const row of rows) {
+  for (const values of rows) {
     const tr = body.insertRow();
-    const time = row.duration > 0 ? elapsed(row.duration) : battleStatus[row.status] || 'Ausgesetzt';
-    for (const value of [row.place ?? '–', row.name, ...(showTime ? [time] : []), row.score]) {
-      tr.insertCell().textContent = value;
-    }
+    for (const value of values) tr.insertCell().textContent = value;
   }
   return table;
+}
+
+function rankTable(rows, header, showTime = false) {
+  return scoreTable(['Platz', 'Gruppe', ...(showTime ? ['Zeit'] : []), header], rows.map((row) => {
+    const time = row.duration > 0 ? elapsed(row.duration) : battleStatus[row.status] || 'Ausgesetzt';
+    return [row.place ?? '–', row.name, ...(showTime ? [time] : []), row.score];
+  }));
+}
+
+function renderScoreboard(state) {
+  const { scoreboard, results } = state;
+  $('scoreboard').hidden = !state.host || !scoreboard;
+  if (!scoreboard) return;
+  draw('scoreboard', [scoreboard, Boolean(results)], () => [scoreTable(
+    ['Platz', 'Gruppe', 'Quizpunkte', 'ABC-Buchstaben', 'Songstimmen', 'Battle-Punkte', results ? 'Gesamtpunkte' : 'Gesamt (vorläufig)'],
+    scoreboard.map(({ place, name, quiz, abc, song, battle, score }) => [score > 0 ? place : '–', name, quiz, abc, song, battle, score]),
+  )]);
 }
 
 function renderResults(state) {
@@ -628,7 +648,10 @@ function renderResults(state) {
   });
 }
 
-function draftKey() { return 'spielabend.draft.' + room + '.' + current.team.id; }
+function draftKey() {
+  const key = 'spielabend.draft.' + room + '.' + current.team.id;
+  return current.resetCount ? key + '.' + current.resetCount : key;
+}
 function formValues() { return Object.fromEntries(new FormData(songForm)); }
 
 function render(state) {
@@ -642,8 +665,13 @@ function render(state) {
   if (state.team && teamName !== document.activeElement) teamName.value = state.team.name;
   $('studio').hidden = state.phase !== 'write' || !state.team;
   if (!$('studio').hidden) {
-    $('submitted').textContent = state.team.song ? 'Song eingereicht.' : '';
+    const submitted = $('submitted');
+    submitted.textContent = state.team.song ? 'Song eingereicht.' : '';
+    submitted.hidden = !state.team.song;
     $('generate').hidden = !state.ai;
+    $('chatgpt').hidden = state.ai;
+    $('suno-manual').hidden = Boolean(state.suno);
+    songForm.elements.namedItem('url').disabled = Boolean(state.suno);
     if (!paintKeys.studio) {
       const draft = JSON.parse(localStorage.getItem(draftKey()) || '{}');
       for (const [name, value] of Object.entries({ ...state.team.song, ...draft })) {
@@ -654,6 +682,7 @@ function render(state) {
     }
   }
   renderMod(state);
+  renderScoreboard(state);
   renderGame(state);
   renderBattle(state);
   renderSuno(state);
@@ -685,6 +714,13 @@ async function refresh() {
   const seq = ++refreshId;
   const state = await api(roomPath());
   if (seq !== refreshId) return;
+  if (current && state.resetCount !== current.resetCount) {
+    for (const key of Object.keys(paintKeys)) delete paintKeys[key];
+    songForm.reset();
+    $('battle-player').reset();
+    $('prompt-field').hidden = true;
+    $('open-chat').hidden = true;
+  }
   current = state;
   battleClockOffset = state.battle ? state.battle.now - Date.now() : 0;
   clockEnds = Date.now() + (state.abc?.remaining || 0);
@@ -712,10 +748,15 @@ $('jump').addEventListener('submit', (event) => {
   event.preventDefault();
   const phase = current.phase;
   const target = new FormData(event.target).get('target');
-  const warning = phase === 'battle' ? ' Das Weihnachtsbattle geht dabei ohne Wertung zu Ende.' : '';
-  if (target && window.confirm('Zu „' + stages[target] + '“ springen?' + warning)) {
-    run(() => action('jump', { phase, target }));
-  }
+  if (target) run(() => action('jump', { phase, target }));
+});
+
+$('reset-round').addEventListener('click', () => {
+  if (!window.confirm('Spielrunde wirklich zurücksetzen? Alle Antworten, Wertungen und Song-Einreichungen dieser Runde werden gelöscht. Gruppenlinks und Gruppennamen bleiben gültig.')) return;
+  run(async () => {
+    await action('reset', {});
+    message('Die Spielrunde wurde zurückgesetzt.');
+  });
 });
 
 $('battle-player').addEventListener('submit', (event) => {
@@ -759,7 +800,17 @@ $('print-group-qr').addEventListener('click', () => window.print());
 songForm.addEventListener('input', () => localStorage.setItem(draftKey(), JSON.stringify(formValues())));
 songForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  run(() => action('song', formValues()));
+  if (current.suno) {
+    if (!$('suno-create').hidden) $('suno-create').click();
+    return;
+  }
+  run(() => {
+    const data = formValues();
+    if (!sunoSongId(data.url)) {
+      throw new Error('Gebt den vollständigen Suno-Songlink ein, damit der Song hier abgespielt werden kann.');
+    }
+    return action('song', data);
+  });
 });
 const songValue = (name) => songForm.elements.namedItem(name).value;
 $('generate').addEventListener('click', () => run(async () => {
@@ -773,7 +824,10 @@ $('generate').addEventListener('click', () => run(async () => {
   control.disabled = true;
   control.textContent = 'Songtext wird geschrieben …';
   try {
-    const result = await api(roomPath() + '/generate', { idea, genre });
+    const resetCount = current.resetCount;
+    const result = await api(roomPath() + '/generate', { idea, genre, resetCount });
+    await refresh();
+    if (current.resetCount !== resetCount) return;
     if (lyrics.value !== initial && !window.confirm('Den inzwischen bearbeiteten Text durch den KI-Entwurf ersetzen?')) return;
     lyrics.value = result.lyrics;
     localStorage.setItem(draftKey(), JSON.stringify(formValues()));
@@ -783,8 +837,6 @@ $('generate').addEventListener('click', () => run(async () => {
     control.textContent = 'KI-Songtext erstellen';
   }
 }));
-$('copy-lyrics').addEventListener('click', () => run(() => copy(songValue('lyrics'), 'Songtext kopiert.')));
-$('copy-genre').addEventListener('click', () => run(() => copy(songValue('genre'), 'Genre kopiert.')));
 $('chatgpt').addEventListener('click', () => run(() => {
   const idea = songValue('idea').trim();
   const genre = songValue('genre').trim();

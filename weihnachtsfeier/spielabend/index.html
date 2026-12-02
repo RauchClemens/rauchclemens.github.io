@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./abend.css?v=abc2">
   <link rel="stylesheet" href="./hero-photo.css">
-  <script type="module" src="./abend.js?v=battle10"></script>
+  <script type="module" src="./abend.js?v=admin-suno3"></script>
 </head>
 <body>
   <header class="top">
@@ -44,16 +44,23 @@
         </form>
         <p id="resume"></p>
       </details>
-      <p><a href="../">Songduell am gemeinsamen Gerät öffnen</a></p>
     </section>
     <section id="moderation" class="panel" hidden aria-labelledby="moderation-title">
       <h2 id="moderation-title">Spielleitung</h2>
       <div id="moderation-controls"></div>
       <form id="jump" class="actions" hidden>
-        <label>Zu späterer Spielseite<select name="target" required></select></label>
+        <label>Zu anderer Spielseite<select name="target" required></select></label>
         <button>Springen</button>
       </form>
-      <button id="toggle-group-qr" type="button" aria-controls="group-qr" aria-expanded="false">Gruppen-QR-Codes anzeigen</button>
+      <div class="actions">
+        <button id="toggle-group-qr" type="button" aria-controls="group-qr" aria-expanded="false">Gruppen-QR-Codes anzeigen</button>
+        <button id="reset-round" type="button">Spielrunde zurücksetzen</button>
+      </div>
+    </section>
+    <section id="scoreboard" class="panel" hidden aria-labelledby="scoreboard-title">
+      <h2 id="scoreboard-title">Aktuelle Punkteübersicht</h2>
+      <p>Für die Gesamtwertung bringen die Plätze 1, 2 und 3 pro Spiel 3, 2 und 1 Punkte. Es zählen bereits gewertete Antworten, Buchstaben, Stimmen und Plätze.</p>
+      <div id="scoreboard-table" style="overflow-x:auto" tabindex="0" aria-label="Punkte je Gruppe"></div>
     </section>
     <section id="group-qr" class="panel" hidden aria-labelledby="group-qr-title">
       <div class="qr-heading">
@@ -99,32 +106,27 @@
         <label>Eure Idee<textarea name="idea" maxlength="1600" rows="3" placeholder="Ein Plätzchen verschwindet aus dem Lehrerzimmer …"></textarea></label>
         <div class="actions">
           <button type="button" class="primary" id="generate" hidden>KI-Songtext erstellen</button>
-          <button type="button" id="chatgpt">Prompt für ChatGPT</button>
+          <button type="button" id="chatgpt" hidden>Prompt für ChatGPT</button>
           <a id="open-chat" href="https://chatgpt.com/" target="_blank" rel="noopener" hidden>ChatGPT öffnen</a>
         </div>
         <label id="prompt-field" hidden>KI-Prompt<textarea id="prompt-text" rows="4" readonly></textarea></label>
         <label>Songtext<textarea name="lyrics" maxlength="5000" rows="7"></textarea></label>
         <div id="suno-direct" class="subpanel" hidden>
           <h3>Song direkt erstellen</h3>
-          <p>Tragt Songtitel, Genre und Liedtext ein. Pro Gruppe ist ein Suno-Auftrag möglich. Suno verwendet dafür die Credits der Spielleitung.</p>
+          <p>Erstellt euren Song hier, hört euch die Versionen an und reicht eine davon ein. Pro Gruppe ist ein Auftrag über das Suno-Guthaben der Spielleitung möglich.</p>
           <div class="actions">
             <button type="button" class="primary" id="suno-create">Song mit Suno erstellen</button>
             <button type="button" id="suno-status" hidden>Status aktualisieren</button>
           </div>
           <div id="suno-versions" class="stack" aria-live="polite"></div>
         </div>
-        <div class="subpanel">
-          <h3>In Suno produzieren</h3>
-          <p>Wählt in Suno <strong>Custom</strong> und fügt Songtext und Stil in die Felder <strong>Lyrics</strong> und <strong>Styles</strong> ein.</p>
-          <div class="actions">
-            <button type="button" id="copy-lyrics">Songtext kopieren</button>
-            <button type="button" id="copy-genre">Genre kopieren</button>
-            <a class="button" href="https://suno.com/create" target="_blank" rel="noopener">Suno öffnen</a>
-          </div>
-        </div>
-        <label>Suno-Freigabelink<input type="url" name="url" maxlength="300" placeholder="https://suno.com/song/…" required></label>
-        <p>Für den Player auf dieser Seite kopiert den Link zur geöffneten Songseite. Suno-Kurzlinks öffnen den Song in Suno.</p>
-        <div class="actions"><button class="primary">Song einreichen</button><span id="submitted" role="status"></span></div>
+        <details id="suno-manual" class="subpanel" hidden>
+          <summary>Vorhandenen Song einreichen</summary>
+          <p>Die direkte Song-Erstellung ist für diese Runde nicht freigeschaltet. Mit einem vollständigen Suno-Songlink lässt sich ein vorhandener Song hier abspielen und einreichen.</p>
+          <label>Suno-Songlink<input type="url" name="url" maxlength="300" placeholder="https://suno.com/song/…" disabled></label>
+          <button class="primary">Song einreichen</button>
+        </details>
+        <p id="submitted" role="status" hidden></p>
       </form>
     </section>
     <section id="standings" class="panel" hidden aria-labelledby="standing-title">
