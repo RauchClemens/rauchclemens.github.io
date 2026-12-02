@@ -313,6 +313,7 @@ function songCards(state) {
 }
 
 const sunoSongId = (url) => /^https:\/\/(?:www\.)?suno\.com\/song\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?=[/?#]|$)/i.exec(url)?.[1];
+const sunoApprovalKey = 'spielabend.sunoApproval';
 
 function sunoPlayback(song) {
   const songId = sunoSongId(song.url);
@@ -373,15 +374,55 @@ function renderSuno(state) {
   });
 }
 
+function sunoApproval(value) {
+  let url;
+  try { url = new URL(value.trim()); } catch {}
+  const approvalRoom = url?.searchParams.get('runde');
+  const approvalToken = new URLSearchParams(url?.hash.slice(1)).get('zugang');
+  const layout = new URL('./', page);
+  if (url?.origin !== layout.origin || url?.pathname !== layout.pathname || !approvalRoom || !approvalToken) {
+    throw new Error('Füge den vollständigen Admin-Link einer bereits für Suno freigegebenen Runde ein.');
+  }
+  return { approvalRoom, approvalToken };
+}
+
+function sunoEnableControls() {
+  const approve = async (proof) => {
+    if (!window.confirm('Song-Erstellung für diese Runde freigeben? Pro Gruppe ist ein Auftrag über dein Suno-Guthaben möglich.')) return;
+    await action('suno-enable', proof);
+    localStorage.setItem(sunoApprovalKey, JSON.stringify(proof));
+    message('Die direkte Song-Erstellung ist jetzt freigeschaltet.');
+  };
+  const approval = form('Admin-Link einer bereits freigegebenen Runde', { type: 'password', autocomplete: 'off' },
+    'Freigabe bestätigen', (value) => approve(sunoApproval(value)));
+  approval.hidden = true;
+  const showApproval = () => {
+    approval.hidden = false;
+    approval.querySelector('input').focus();
+  };
+  const enable = button('Song-Erstellung freigeben', async () => {
+    const saved = localStorage.getItem(sunoApprovalKey);
+    if (!saved) return showApproval();
+    try { await approve(JSON.parse(saved)); }
+    catch (error) { showApproval(); throw error; }
+  }, 'primary');
+  return [enable, approval];
+}
+
 function renderSunoAdmin(state) {
+  if (state.host && state.sunoCanApprove && !paintKeys.sunoApproval) {
+    localStorage.setItem(sunoApprovalKey, JSON.stringify({ approvalRoom: room, approvalToken: access }));
+    paintKeys.sunoApproval = true;
+  }
   const visible = state.host && ['lobby', 'write'].includes(state.phase) && state.sunoEnabled !== undefined;
   panels.sunoAdmin.hidden = !visible;
   if (!visible) return;
-  draw('sunoAdmin', [state.phase, state.sunoEnabled, state.sunoJobs, state.teams, state.songs.map((song) => song.id)], () => {
+  const signature = state.sunoEnabled ? [state.phase, state.sunoJobs, state.teams, state.songs.map((song) => song.id)] : [state.phase, false];
+  draw('sunoAdmin', signature, () => {
     if (!state.sunoEnabled) {
       return [node('h3', 'Songwerkstatt · Direkte Song-Erstellung nicht freigeschaltet'),
-        node('p', 'Die Gruppen dieser Runde können KI-Songtexte erzeugen, sehen aber keinen Button „Song mit Suno erstellen“. Sie können einen selbst erstellten Song per Suno-Link einreichen. Für die direkte Erstellung muss die Runden-ID auf dem Spielserver in SUNO_ROOM_IDS stehen:'),
-        node('code', room)];
+        node('p', 'Gib Suno für diese Runde frei, damit jede Gruppe ihren Song direkt auf der Seite erstellen kann.'),
+        ...sunoEnableControls()];
     }
     const submitted = new Set(state.songs.map((song) => song.id));
     const rows = state.teams.map((team) => {
