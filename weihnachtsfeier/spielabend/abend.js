@@ -169,8 +169,15 @@ function renderMod(state) {
           timing.append(option);
         }
         label.append(timing);
-        actions.append(label, button('Kategorie ziehen und Zeit starten',
-          () => action('abc-start', { seconds: Number(timing.value) }), 'primary'));
+        const skip = node('input');
+        skip.type = 'checkbox';
+        if (abc.round === 0) {
+          const option = node('label', '', 'abc-option');
+          option.append(skip, node('span', 'Q, X und Y auslassen'));
+          actions.append(label, option);
+        } else actions.append(label);
+        actions.append(button(abc.round ? 'Nächste Kategorie starten' : 'Kategorie ziehen und Zeit starten',
+          () => action('abc-start', { seconds: Number(timing.value), skip: skip.checked }), 'primary'));
         if (abc.round > 0) actions.append(advance('Weihnachtsduell beenden und zum Songduell'));
       } else if (abc.review) {
         output.push(node('p', 'Wählt die Begriffe aus, die ihr streichen wollt. Alle anderen Buchstaben zählen.'));
@@ -328,7 +335,7 @@ function renderAbc(state) {
       timer.id = 'timer';
       timer.setAttribute('role', 'timer');
       output.push(timer);
-      if (team && clockEnds > Date.now()) {
+      if (team && !abc.full && !abc.finished && clockEnds > Date.now()) {
         output.push(form('Begriff zur Kategorie', { type: 'text', maxLength: 60, autocomplete: 'off' },
           'Eintragen', async (value) => {
             await action('word', { round: abc.round, word: value });
@@ -338,16 +345,29 @@ function renderAbc(state) {
     }
   }
   if (team) {
+    if (abc.finished || abc.full) {
+      output.push(node('p', 'Merry Merry Christmas!', 'abc-complete'));
+      if (!abc.finished) output.push(node('p', 'Alle Buchstaben sind belegt. Die Spielleitung prüft eure Begriffe.'));
+    }
     const provisional = new Set(abc.words.map((word) => word.letter));
     const letters = node('div', '', 'letters');
     for (const letter of alphabet) {
+      const skipped = abc.skip && ['Q', 'X', 'Y'].includes(letter);
       const used = abc.letters.includes(letter) || provisional.has(letter);
       const badge = node('span', letter, used ? 'letter used' : 'letter');
-      badge.title = used ? 'Belegt' : 'Frei';
+      badge.title = skipped ? 'Ausgenommen' : used ? 'Belegt' : 'Frei';
+      if (skipped) badge.classList.add('skipped');
       letters.append(badge);
     }
-    output.push(node('p', abc.letters.length + ' von 26 Buchstaben gewertet'), letters);
-    if (abc.words.length) output.push(node('p', 'Eure Begriffe · ' + abc.words.map((word) => word.word).join(' · ')));
+    output.push(node('p', abc.letters.length + ' von ' + abc.goal + ' Buchstaben gewertet'), letters);
+    if (abc.words.length) {
+      const words = node('div', '', 'abc-words');
+      for (const word of abc.words) {
+        words.append(button(word.word + ' ×', () => action('word-remove', { round: abc.round, letter: word.letter })));
+        words.lastElementChild.setAttribute('aria-label', word.word + ' streichen');
+      }
+      output.push(node('p', 'Eure Begriffe für diese Kategorie'), words);
+    }
   } else {
     output.push(node('p', abc.counts.map((entry) => entry.name + ' · ' + entry.count).join(' | ')));
   }
@@ -365,7 +385,7 @@ function renderGame(state) {
   $('game-title').textContent = labels[phase];
   if (phase === 'quiz') draw('game', [phase, quiz.index, quiz.revealed, quiz.given, team?.id], () => renderQuiz(state));
   else if (phase === 'abc') draw('game', [phase, abc.round, Boolean(abc.category), abc.review, abc.letters,
-    abc.words, !team && abc.counts, clockEnds > Date.now()], () => renderAbc(state));
+    abc.words, abc.skip, abc.finished, !team && abc.counts, clockEnds > Date.now()], () => renderAbc(state));
   else if (phase === 'lobby') draw('game', [phase, state.teams], () => {
     const list = node('div', '', 'team-list');
     list.append(...state.teams.map((entry) => node('span', entry.name, 'team-tag')));

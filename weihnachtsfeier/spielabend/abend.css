@@ -17,6 +17,11 @@ summary{cursor:pointer;color:var(--accent);font-weight:750;margin:.7rem 0}
 .letters{display:flex;flex-wrap:wrap;gap:.35rem}
 .letter{appearance:none;min-width:2.1rem;text-align:center;padding:.15rem .4rem}
 .letter.used{background:var(--gold);color:var(--deep);font-weight:800}
+.letter.skipped{opacity:.55;text-decoration:line-through}
+.abc-option{display:flex;align-items:center;gap:.45rem}
+.abc-option input{width:auto}
+.abc-words{display:flex;flex-wrap:wrap;gap:.45rem}
+#game .abc-complete{color:var(--gold);font-size:clamp(1.3rem,4vw,2.1rem);font-weight:800}
 .quiz-question{font-size:clamp(1.25rem,3vw,2.1rem);max-width:38ch;line-height:1.28}
 .emoji{display:block;width:min(100%,34rem);height:auto;margin:1rem 0;border-radius:.6rem}
 .quiz-options{display:grid;gap:.5rem}
