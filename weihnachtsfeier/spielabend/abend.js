@@ -8,11 +8,15 @@ const access = new URLSearchParams(page.hash.slice(1)).get('zugang') || '';
 const local = page.protocol === 'http:' || ['127.0.0.1', 'localhost'].includes(page.hostname);
 const server = local ? page.origin : gameServer;
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const panels = { mod: $('moderation-controls'), game: $('game-content'), results: $('results') };
+const panels = {
+  mod: $('moderation-controls'), game: $('game-content'), results: $('results'),
+  battle0: $('battle-rank-0'), battle1: $('battle-rank-1'), battleClock: $('battle-clock-list'),
+};
 const songForm = $('song-form');
 const paintKeys = {};
 let current;
 let clockEnds;
+let battleClockOffset = 0;
 let requestInFlight = false;
 let qrFactory;
 
@@ -136,12 +140,13 @@ function renderMod(state) {
   if (!$('group-qr').hidden) renderGroupQr(links);
   const expired = abc?.ends && !abc.review && clockEnds <= Date.now();
   draw('mod', [phase, phase === 'lobby' ? links : null, quiz?.index, quiz?.revealed, quiz?.received,
-    abc?.round, Boolean(abc?.category), expired, abc?.review, abc?.entries, state.submitted, state.voted], () => {
+    abc?.round, Boolean(abc?.category), expired, abc?.review, abc?.entries, state.submitted, state.voted,
+    state.battle?.active?.id, state.battle?.places, state.battle?.times], () => {
     const actions = node('div', '', 'actions');
     const output = [actions];
     if (phase === 'lobby') {
       actions.append(advance('Quiz starten'));
-      const source = form('Gruppenanzahl ändern', { type: 'number', min: 6, max: 10, value: links.length },
+      const source = form('Gruppenanzahl ändern', { type: 'number', min: 2, value: links.length },
         'Speichern', (value) => action('count', { count: Number(value) }));
       const list = node('div', '', 'team-list');
       list.append(button('Beamerlink kopieren', () => copy(link(room), 'Beamerlink kopiert.')));
@@ -197,9 +202,16 @@ function renderMod(state) {
       actions.append(next, node('span', state.submitted + ' von ' + state.count + ' Songs eingereicht'));
     }
     if (phase === 'vote') {
-      const next = advance('Abstimmung schließen und Siegerpodest anzeigen');
+      const next = advance('Abstimmung schließen und Weihnachtbattle öffnen');
       next.disabled = state.voted < 1;
       actions.append(next, node('span', state.voted + ' von ' + state.count + ' Stimmen'));
+    }
+    if (phase === 'battle') {
+      const next = advance('Weihnachtbattle abschließen und Siegerpodest anzeigen');
+      const { places, times, active } = state.battle;
+      next.disabled = Boolean(active) || state.teams.some(({ id }) =>
+        times[id] === undefined || places.some((column) => column[id] == null));
+      actions.append(next);
     }
     if (phase === 'results') actions.append(anchor('Neue Runde', './'));
     if (phase !== 'lobby') output.push(button('Links anzeigen', () => {
@@ -246,7 +258,19 @@ function songCards(state) {
   for (const song of state.songs) {
     const card = node('article', '', 'song');
     const controls = node('div', '', 'actions');
-    controls.append(anchor('In Suno anhören', song.url, true));
+    const songId = /^https:\/\/(?:www\.)?suno\.com\/song\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?=[/?#]|$)/i.exec(song.url)?.[1];
+    if (songId) {
+      controls.append(button('Hier anhören', () => {
+        const player = node('iframe', '', 'suno-player');
+        player.src = 'https://suno.com/embed/' + songId;
+        player.title = 'Suno-Player für ' + song.title;
+        player.referrerPolicy = 'no-referrer';
+        player.allow = 'encrypted-media';
+        card.append(player);
+        controls.querySelector('button').remove();
+      }));
+    }
+    controls.append(anchor('In Suno öffnen', song.url, true));
     if (state.phase === 'vote' && state.team && !state.team.vote && state.team.id !== song.id) {
       controls.append(button('Stimme abgeben', () => {
         if (window.confirm('Für „' + song.title + '“ abstimmen?')) return action('vote', { id: song.id });
@@ -336,8 +360,9 @@ function renderGame(state) {
     lobby: 'Die Gruppen', quiz: 'Weihnachtsquiz', abc: 'Weihnachtsduell · Weihnachts-ABC',
     write: 'Eingereichte Songs', vote: 'Hören & wählen', results: 'Die Songs',
   };
+  $('game').hidden = phase === 'battle' || (phase === 'write' && Boolean(team));
+  if (phase === 'battle') return;
   $('game-title').textContent = labels[phase];
-  $('game').hidden = phase === 'write' && Boolean(team);
   if (phase === 'quiz') draw('game', [phase, quiz.index, quiz.revealed, quiz.given, team?.id], () => renderQuiz(state));
   else if (phase === 'abc') draw('game', [phase, abc.round, Boolean(abc.category), abc.review, abc.letters,
     abc.words, !team && abc.counts, clockEnds > Date.now()], () => renderAbc(state));
@@ -356,10 +381,90 @@ function renderGame(state) {
   });
 }
 
-function rankTable(rows, header) {
+function elapsed(ms) {
+  const tenths = Math.floor(Math.max(0, ms) / 100);
+  return String(Math.floor(tenths / 600)).padStart(2, '0') + ':'
+    + String(Math.floor(tenths / 10) % 60).padStart(2, '0') + ',' + (tenths % 10);
+}
+
+function renderBattle(state) {
+  const { battle, teams, host, team } = state;
+  $('battle').hidden = !battle;
+  if (!battle) return;
+  const playerForm = $('battle-player');
+  playerForm.hidden = !team;
+  $('battle-places').hidden = !host;
+  if (team) {
+    const name = playerForm.elements.namedItem('name');
+    if (name !== document.activeElement) name.value = battle.player;
+  }
+  if (host) {
+    for (const [discipline, saved] of battle.places.entries()) {
+      draw('battle' + discipline, [teams, saved], () => {
+        const placement = node('form', '', 'battle-placement');
+        placement.append(node('p', 'Gebt den Platz jeder Gruppe ein. 0 bedeutet „nicht angetreten“.'));
+        const fields = node('div', '', 'battle-grid');
+        const ranks = [];
+        for (const group of teams) {
+          const label = node('label', group.name);
+          const field = node('input');
+          Object.assign(field, { type: 'number', min: 0, max: teams.length, placeholder: 'Platz', value: saved[group.id] ?? '' });
+          label.append(field);
+          fields.append(label);
+          ranks.push(field);
+        }
+        placement.append(fields, node('button', 'Plätze speichern'));
+        placement.addEventListener('submit', (event) => {
+          event.preventDefault();
+          run(async () => {
+            await action('battle-places', { discipline, ranks: ranks.map((field) => field.value === '' ? null : Number(field.value)) });
+            message('Plätze für „' + battle.titles[discipline] + '“ gespeichert.');
+          });
+        });
+        return [placement];
+      });
+    }
+  }
+  draw('battleClock', [teams, host, battle.active, battle.times, battle.players], () => {
+    return teams.map((group) => {
+      const id = group.id;
+      const isActive = battle.active?.id === id;
+      const duration = battle.times[id];
+      const row = node('div', '', 'battle-timer');
+      const player = battle.players?.[id];
+      const label = node('strong', group.name + (player ? ' · ' + player : ''));
+      const clock = node('span', duration === 0 ? 'Ausgesetzt' : elapsed(duration || 0), 'battle-time');
+      if (isActive) {
+        clock.dataset.runningSince = battle.active.started;
+        clock.setAttribute('role', 'timer');
+      }
+      row.append(label, clock);
+      if (host) {
+        const tools = node('div', '', 'actions');
+        if (isActive) tools.append(button('Stopp', () => action('battle-stop', { id }), 'primary'));
+        else if (duration !== undefined) {
+          const reset = button('Zurücksetzen', () => {
+            if (window.confirm('Ergebnis für „' + group.name + '“ zurücksetzen?')) return action('battle-clear', { id });
+          });
+          reset.disabled = Boolean(battle.active);
+          tools.append(reset);
+        } else {
+          const start = button('Start', () => action('battle-start', { id }), 'primary');
+          const skip = button('Aussetzen', () => action('battle-skip', { id }));
+          start.disabled = skip.disabled = Boolean(battle.active);
+          tools.append(start, skip);
+        }
+        row.append(tools);
+      }
+      return row;
+    });
+  });
+}
+
+function rankTable(rows, header, showTime = false) {
   const table = node('table', '', 'rank');
   const head = node('tr');
-  for (const title of ['Platz', 'Gruppe', header]) {
+  for (const title of ['Platz', 'Gruppe', ...(showTime ? ['Zeit'] : []), header]) {
     const cell = node('th', title);
     cell.scope = 'col';
     head.append(cell);
@@ -368,7 +473,10 @@ function rankTable(rows, header) {
   const body = table.createTBody();
   for (const row of rows) {
     const tr = body.insertRow();
-    for (const value of [row.place, row.name, row.score]) tr.insertCell().textContent = value;
+    const time = row.duration > 0 ? elapsed(row.duration) : 'Ausgesetzt';
+    for (const value of [row.place ?? '–', row.name, ...(showTime ? [time] : []), row.score]) {
+      tr.insertCell().textContent = value;
+    }
   }
   return table;
 }
@@ -392,11 +500,14 @@ function renderResults(state) {
       }
       output.push(podium, rankTable(state.results, 'Gesamtpunkte'));
     }
-    for (const [i, game] of state.games.entries()) {
+    for (const game of state.games) {
       const block = node('details');
       const winners = game.rows.filter((row) => row.place === 1 && row.score > 0).map((row) => row.name);
       block.append(node('summary', game.name + ' · ' + (winners.length ? winners.join(' & ') : 'keine gewerteten Punkte')),
-        rankTable(game.rows, ['Punkte', 'Buchstaben', 'Stimmen'][i]));
+        rankTable(game.rows, game.label));
+      for (const [index, discipline] of (game.disciplines || []).entries()) {
+        block.append(node('h3', discipline.title), rankTable(discipline.rows, 'Punkte', index === 2));
+      }
       output.push(block);
     }
     return output;
@@ -430,11 +541,16 @@ function render(state) {
   }
   renderMod(state);
   renderGame(state);
+  renderBattle(state);
   renderResults(state);
   tick();
 }
 
 function tick() {
+  const battleClock = $('battle').querySelector('[data-running-since]');
+  if (battleClock) {
+    battleClock.textContent = elapsed(Date.now() + battleClockOffset - Number(battleClock.dataset.runningSince));
+  }
   const timer = $('timer');
   if (!timer) return;
   const seconds = Math.max(0, Math.ceil((clockEnds - Date.now()) / 1000));
@@ -451,6 +567,7 @@ async function refresh() {
   const state = await api(roomPath());
   if (seq !== refreshId) return;
   current = state;
+  battleClockOffset = state.battle ? state.battle.now - Date.now() : 0;
   clockEnds = Date.now() + (state.abc?.remaining || 0);
   render(state);
 }
@@ -470,6 +587,15 @@ $('team').addEventListener('submit', (event) => {
   event.preventDefault();
   const name = new FormData(event.target).get('name');
   run(async () => { await action('name', { name }); message('Gruppenname gespeichert.'); });
+});
+
+$('battle-player').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = new FormData(event.target).get('name');
+  run(async () => {
+    await action('battle-player', { name });
+    message('Person für das Weihnachtbattle gespeichert.');
+  });
 });
 
 $('toggle-group-qr').addEventListener('click', () => run(async () => {
