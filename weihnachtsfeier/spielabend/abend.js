@@ -11,9 +11,17 @@ const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const panels = {
   mod: $('moderation-controls'), game: $('game-content'), results: $('results'),
   battle0: $('battle-rank-0'), battle1: $('battle-rank-1'), battleClock: $('battle-clock-list'),
+  battleAnswer: $('battle-answer'),
   suno: $('suno-versions'),
 };
 const songForm = $('song-form');
+const stages = {
+  lobby: 'Vorbereitung', quiz: 'Weihnachtsquiz', abc: 'Weihnachts-ABC', write: 'Songwerkstatt',
+  vote: 'Song-Abstimmung', battle: 'Weihnachtsbattle', results: 'Siegerehrung',
+};
+const battleStatus = {
+  expired: 'Zeit abgelaufen', pending: 'Antwort wird geprüft', incorrect: 'Falsche Antwort', correct: 'Richtige Antwort',
+};
 const paintKeys = {};
 let current;
 let clockEnds;
@@ -139,6 +147,14 @@ function renderMod(state) {
   $('moderation').hidden = !state.host;
   if ((!state.host || !links.length) && !$('group-qr').hidden) setGroupQrVisible(false);
   if (!state.host) return;
+  const jump = $('jump');
+  jump.hidden = phase === 'results';
+  if (jump.dataset.phase !== phase) {
+    jump.dataset.phase = phase;
+    const remaining = Object.keys(stages).slice(Object.keys(stages).indexOf(phase) + 1);
+    const select = jump.elements.namedItem('target');
+    select.replaceChildren(new Option('Ziel auswählen', ''), ...remaining.map((id) => new Option(stages[id], id)));
+  }
   if (!$('group-qr').hidden) renderGroupQr(links);
   const expired = abc?.ends && !abc.review && clockEnds <= Date.now();
   draw('mod', [phase, phase === 'lobby' ? links : null, quiz?.index, quiz?.revealed, quiz?.received,
@@ -211,12 +227,12 @@ function renderMod(state) {
       actions.append(next, node('span', state.submitted + ' von ' + state.count + ' Songs eingereicht'));
     }
     if (phase === 'vote') {
-      const next = advance('Abstimmung schließen und Weihnachtbattle öffnen');
+      const next = advance('Abstimmung schließen und Weihnachtsbattle öffnen');
       next.disabled = state.voted < 1;
       actions.append(next, node('span', state.voted + ' von ' + state.count + ' Stimmen'));
     }
     if (phase === 'battle') {
-      const next = advance('Weihnachtbattle abschließen und Siegerpodest anzeigen');
+      const next = advance('Weihnachtsbattle abschließen und Siegerpodest anzeigen');
       const { places, times, active } = state.battle;
       next.disabled = Boolean(active) || state.teams.some(({ id }) =>
         times[id] === undefined || places.some((column) => column[id] == null));
@@ -472,6 +488,19 @@ function renderBattle(state) {
     const name = playerForm.elements.namedItem('name');
     if (name !== document.activeElement) name.value = battle.player;
   }
+  const attempt = battle.active?.id === team?.id ? battle.active?.started : null;
+  panels.battleAnswer.hidden = !team;
+  draw('battleAnswer', [team?.id, attempt, battle.answerStatus, battle.times[team?.id]], () => {
+    if (!team) return [];
+    if (attempt != null) {
+      const answerForm = form('Eure Antwort', { maxLength: 120, autocomplete: 'off' }, 'Antwort abschicken',
+        (answer) => action('battle-answer', { answer, attempt }));
+      answerForm.dataset.battleDeadline = battle.active.ends;
+      return [answerForm];
+    }
+    const status = battleStatus[battle.answerStatus];
+    return [node('p', status || (battle.times[team?.id] === undefined ? 'Wartet, bis die Spielleitung euren Timer startet.' : 'Eure Runde ist beendet.'))];
+  });
   if (host) {
     for (const [discipline, saved] of battle.places.entries()) {
       draw('battle' + discipline, [teams, saved], () => {
@@ -499,24 +528,35 @@ function renderBattle(state) {
       });
     }
   }
-  draw('battleClock', [teams, host, battle.active, battle.times, battle.players], () => {
+  draw('battleClock', [teams, host, battle.active, battle.times, battle.players, battle.answers], () => {
     return teams.map((group) => {
       const id = group.id;
       const isActive = battle.active?.id === id;
       const duration = battle.times[id];
+      const answer = battle.answers[id];
       const row = node('div', '', 'battle-timer');
       const player = battle.players?.[id];
       const label = node('strong', group.name + (player ? ' · ' + player : ''));
-      const clock = node('span', duration === 0 ? 'Ausgesetzt' : elapsed(duration || 0), 'battle-time');
+      const clock = node('span', duration > 0 ? elapsed(duration)
+        : battleStatus[answer?.status] || (duration === 0 ? 'Ausgesetzt' : '–'), 'battle-time');
       if (isActive) {
-        clock.dataset.runningSince = battle.active.started;
+        clock.dataset.battleDeadline = battle.active.ends;
         clock.setAttribute('role', 'timer');
       }
       row.append(label, clock);
       if (host) {
         const tools = node('div', '', 'actions');
-        if (isActive) tools.append(button('Stopp', () => action('battle-stop', { id }), 'primary'));
-        else if (duration !== undefined) {
+        if (isActive) {
+          const attempt = battle.active.started;
+          const stop = button('Mündlich richtig', () => action('battle-stop', { id, attempt }), 'primary');
+          stop.dataset.battleDeadline = battle.active.ends;
+          tools.append(stop);
+        } else if (answer?.status === 'pending') {
+          tools.append(node('span', answer.text));
+          for (const correct of [true, false]) {
+            tools.append(button(correct ? 'Richtig' : 'Falsch', () => action('battle-score', { id, attempt: answer.attempt, correct })));
+          }
+        } else if (duration !== undefined) {
           const reset = button('Zurücksetzen', () => {
             if (window.confirm('Ergebnis für „' + group.name + '“ zurücksetzen?')) return action('battle-clear', { id });
           });
@@ -547,7 +587,7 @@ function rankTable(rows, header, showTime = false) {
   const body = table.createTBody();
   for (const row of rows) {
     const tr = body.insertRow();
-    const time = row.duration > 0 ? elapsed(row.duration) : 'Ausgesetzt';
+    const time = row.duration > 0 ? elapsed(row.duration) : battleStatus[row.status] || 'Ausgesetzt';
     for (const value of [row.place ?? '–', row.name, ...(showTime ? [time] : []), row.score]) {
       tr.insertCell().textContent = value;
     }
@@ -622,9 +662,13 @@ function render(state) {
 }
 
 function tick() {
-  const battleClock = $('battle').querySelector('[data-running-since]');
-  if (battleClock) {
-    battleClock.textContent = elapsed(Date.now() + battleClockOffset - Number(battleClock.dataset.runningSince));
+  for (const element of $('battle').querySelectorAll('[data-battle-deadline]')) {
+    const remaining = Number(element.dataset.battleDeadline) - (Date.now() + battleClockOffset);
+    const label = remaining > 0 ? Math.ceil(remaining / 1000) + ' s' : 'Zeit abgelaufen';
+    if (element.matches('form')) {
+      for (const field of element.elements) field.disabled = remaining <= 0;
+    } else if (element.matches('button')) element.disabled = remaining <= 0;
+    else element.textContent = label;
   }
   const timer = $('timer');
   if (!timer) return;
@@ -664,12 +708,22 @@ $('team').addEventListener('submit', (event) => {
   run(async () => { await action('name', { name }); message('Gruppenname gespeichert.'); });
 });
 
+$('jump').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const phase = current.phase;
+  const target = new FormData(event.target).get('target');
+  const warning = phase === 'battle' ? ' Das Weihnachtsbattle geht dabei ohne Wertung zu Ende.' : '';
+  if (target && window.confirm('Zu „' + stages[target] + '“ springen?' + warning)) {
+    run(() => action('jump', { phase, target }));
+  }
+});
+
 $('battle-player').addEventListener('submit', (event) => {
   event.preventDefault();
   const name = new FormData(event.target).get('name');
   run(async () => {
     await action('battle-player', { name });
-    message('Person für das Weihnachtbattle gespeichert.');
+    message('Person für das Weihnachtsbattle gespeichert.');
   });
 });
 
@@ -744,16 +798,20 @@ $('chatgpt').addEventListener('click', () => run(() => {
 
 if (room) {
   await run(refresh);
+  let nextPoll = 0;
+  let polling = false;
   setInterval(async () => {
-    if (document.hidden || requestInFlight) return;
+    if (document.hidden || requestInFlight || polling || Date.now() < nextPoll) return;
+    nextPoll = Date.now() + (current?.phase === 'battle' ? 500 : 2000);
+    polling = true;
     try {
       await refresh();
       if (!$('suno-status').hidden && !$('suno-direct').hidden && Date.now() >= sunoPollAfter) {
         sunoPollAfter = Date.now() + 12000;
         await action('suno-status', {});
       }
-    } catch {}
-  }, 2000);
+    } catch {} finally { polling = false; }
+  }, 500);
   setInterval(tick, 250);
 } else {
   $('landing').hidden = false;

@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./abend.css?v=abc2">
   <link rel="stylesheet" href="./hero-photo.css">
-  <script type="module" src="./abend.js?v=suno2"></script>
+  <script type="module" src="./abend.js?v=battle10"></script>
 </head>
 <body>
   <header class="top">
@@ -28,7 +28,7 @@
       <span data-stage="quiz">Weihnachtsquiz</span>
       <span data-stage="abc">Weihnachts-ABC</span>
       <span data-stage="write">Songduell</span>
-      <span data-stage="battle">Weihnachtbattle</span>
+      <span data-stage="battle">Weihnachtsbattle</span>
       <span data-stage="results">Siegerehrung</span>
     </nav>
     <p id="notice" role="status" hidden></p>
@@ -49,6 +49,10 @@
     <section id="moderation" class="panel" hidden aria-labelledby="moderation-title">
       <h2 id="moderation-title">Spielleitung</h2>
       <div id="moderation-controls"></div>
+      <form id="jump" class="actions" hidden>
+        <label>Zu späterer Spielseite<select name="target" required></select></label>
+        <button>Springen</button>
+      </form>
       <button id="toggle-group-qr" type="button" aria-controls="group-qr" aria-expanded="false">Gruppen-QR-Codes anzeigen</button>
     </section>
     <section id="group-qr" class="panel" hidden aria-labelledby="group-qr-title">
@@ -72,8 +76,8 @@
       <div id="game-content"></div>
     </section>
     <section id="battle" class="panel" hidden aria-labelledby="battle-title">
-      <h2 id="battle-title">Weihnachtbattle</h2>
-      <p>Eine Person pro Gruppe tritt in allen drei Disziplinen an. Die Spielleitung erfasst die Plätze und stoppt die Zeit für die letzte Disziplin.</p>
+      <h2 id="battle-title">Weihnachtsbattle</h2>
+      <p>Eine Person pro Gruppe tritt in allen drei Disziplinen an. Die Spielleitung erfasst die Plätze und startet den Timer für die letzte Disziplin.</p>
       <p>Pro Disziplin bekommt Platz 1 so viele Punkte, wie Gruppen dabei sind. Jeder weitere Platz bringt einen Punkt weniger. Bei Gleichstand teilen sich die Gruppen den Platz.</p>
       <form id="battle-player" class="actions" hidden>
         <label>Tretet an mit<input name="name" maxlength="45" placeholder="Vorname oder Kürzel" required></label>
@@ -84,7 +88,8 @@
         <details open><summary>2. Plätzchen rollen</summary><div id="battle-rank-1"></div></details>
       </div>
       <h3>3. Lehrerposition erraten</h3>
-      <p>Die Gruppen spielen nacheinander. Die kürzeste Zeit gewinnt.</p>
+      <p>Die Gruppen spielen nacheinander. Ihr habt 10 Sekunden für eure Antwort. Die schnellste richtige Antwort gewinnt.</p>
+      <div id="battle-answer" hidden></div>
       <div id="battle-clock-list"></div>
     </section>
     <section id="studio" class="panel" hidden>
