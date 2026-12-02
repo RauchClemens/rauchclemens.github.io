@@ -14,6 +14,7 @@ const paintKeys = {};
 let current;
 let clockEnds;
 let requestInFlight = false;
+let qrFactory;
 
 function link(id, token) {
   const url = new URL('./', page);
@@ -130,7 +131,9 @@ function advance(title) {
 function renderMod(state) {
   const { phase, quiz, abc, links } = state;
   $('moderation').hidden = !state.host;
+  if ((!state.host || !links.length) && !$('group-qr').hidden) setGroupQrVisible(false);
   if (!state.host) return;
+  if (!$('group-qr').hidden) renderGroupQr(links);
   const expired = abc?.ends && !abc.review && clockEnds <= Date.now();
   draw('mod', [phase, phase === 'lobby' ? links : null, quiz?.index, quiz?.revealed, quiz?.received,
     abc?.round, Boolean(abc?.category), expired, abc?.review, abc?.entries, state.submitted, state.voted], () => {
@@ -208,6 +211,34 @@ function renderMod(state) {
     }));
     return output;
   });
+}
+
+function renderGroupQr(links) {
+  const signature = JSON.stringify(links);
+  if (paintKeys.groupQr === signature) return;
+  const cards = links.map((team) => {
+    const qr = qrFactory(0, 'M');
+    qr.addData(link(room, team.token), 'Byte');
+    qr.make();
+    const photo = node('img');
+    photo.src = qr.createDataURL(6, 24);
+    photo.alt = 'QR-Code für ' + team.name;
+    const card = node('figure', '', 'qr-card');
+    card.append(photo, node('figcaption', team.name));
+    return card;
+  });
+  $('group-qr-cards').replaceChildren(...cards);
+  paintKeys.groupQr = signature;
+}
+
+function setGroupQrVisible(visible) {
+  $('group-qr').hidden = !visible;
+  $('toggle-group-qr').textContent = visible ? 'Gruppen-QR-Codes ausblenden' : 'Gruppen-QR-Codes anzeigen';
+  $('toggle-group-qr').setAttribute('aria-expanded', String(visible));
+  if (!visible) {
+    $('group-qr-cards').replaceChildren();
+    delete paintKeys.groupQr;
+  }
 }
 
 function songCards(state) {
@@ -440,6 +471,16 @@ $('team').addEventListener('submit', (event) => {
   const name = new FormData(event.target).get('name');
   run(async () => { await action('name', { name }); message('Gruppenname gespeichert.'); });
 });
+
+$('toggle-group-qr').addEventListener('click', () => run(async () => {
+  if (!$('group-qr').hidden) return setGroupQrVisible(false);
+  if (!current?.host || !current.links.length) return;
+  qrFactory ||= (await import('./qrcode-vendor.js')).qrcode;
+  renderGroupQr(current.links);
+  setGroupQrVisible(true);
+  $('group-qr').scrollIntoView({ block: 'nearest' });
+}));
+$('print-group-qr').addEventListener('click', () => window.print());
 
 songForm.addEventListener('input', () => localStorage.setItem(draftKey(), JSON.stringify(formValues())));
 songForm.addEventListener('submit', (event) => {
