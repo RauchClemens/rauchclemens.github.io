@@ -447,6 +447,27 @@ songForm.addEventListener('submit', (event) => {
   run(() => action('song', formValues()));
 });
 const songValue = (name) => songForm.elements.namedItem(name).value;
+$('generate').addEventListener('click', () => run(async () => {
+  const idea = songValue('idea').trim();
+  const genre = songValue('genre').trim();
+  const lyrics = songForm.elements.namedItem('lyrics');
+  const initial = lyrics.value;
+  if (!idea || !genre) throw new Error('Tragt zuerst eine Idee und ein Genre ein.');
+  if (initial.trim() && !window.confirm('Den Songtext durch einen neuen KI-Entwurf ersetzen?')) return;
+  const control = $('generate');
+  control.disabled = true;
+  control.textContent = 'Songtext wird geschrieben …';
+  try {
+    const result = await api(roomPath() + '/generate', { idea, genre });
+    if (lyrics.value !== initial && !window.confirm('Den inzwischen bearbeiteten Text durch den KI-Entwurf ersetzen?')) return;
+    lyrics.value = result.lyrics;
+    localStorage.setItem(draftKey(), JSON.stringify(formValues()));
+    message('KI-Entwurf erstellt. Ihr könnt den Songtext jetzt bearbeiten.');
+  } finally {
+    control.disabled = false;
+    control.textContent = 'KI-Songtext erstellen';
+  }
+}));
 $('copy-lyrics').addEventListener('click', () => run(() => copy(songValue('lyrics'), 'Songtext kopiert.')));
 $('copy-genre').addEventListener('click', () => run(() => copy(songValue('genre'), 'Genre kopiert.')));
 $('chatgpt').addEventListener('click', () => run(() => {
