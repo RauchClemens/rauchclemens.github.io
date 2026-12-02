@@ -7,8 +7,8 @@
   <meta name="robots" content="noindex">
   <title>Weihnachtsfeier · Spielabend fürs Kollegium</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="./abend.css">
-  <script type="module" src="./abend.js"></script>
+  <link rel="stylesheet" href="./abend.css?v=qr1">
+  <script type="module" src="./abend.js?v=qr1"></script>
 </head>
 <body>
   <header class="top">
@@ -48,6 +48,17 @@
     <section id="moderation" class="panel" hidden aria-labelledby="moderation-title">
       <h2 id="moderation-title">Spielleitung</h2>
       <div id="moderation-controls"></div>
+      <button id="toggle-group-qr" type="button" aria-controls="group-qr" aria-expanded="false">Gruppen-QR-Codes anzeigen</button>
+    </section>
+    <section id="group-qr" class="panel" hidden aria-labelledby="group-qr-title">
+      <div class="qr-heading">
+        <div>
+          <h2 id="group-qr-title">QR-Codes für die Gruppen</h2>
+          <p>Jeder Code öffnet den Zugang der beschrifteten Gruppe. Gib ihn nur an diese Gruppe weiter.</p>
+        </div>
+        <button id="print-group-qr" type="button">QR-Codes drucken</button>
+      </div>
+      <div id="group-qr-cards" class="qr-grid"></div>
     </section>
     <section id="team-panel" class="panel" hidden>
       <form id="team" class="actions">
