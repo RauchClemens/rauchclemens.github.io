@@ -138,7 +138,7 @@ function renderMod(state) {
     const output = [actions];
     if (phase === 'lobby') {
       actions.append(advance('Quiz starten'));
-      const source = form('Gruppenanzahl ändern', { type: 'number', min: 2, max: 10, value: links.length },
+      const source = form('Gruppenanzahl ändern', { type: 'number', min: 6, max: 10, value: links.length },
         'Speichern', (value) => action('count', { count: Number(value) }));
       const list = node('div', '', 'team-list');
       list.append(button('Beamerlink kopieren', () => copy(link(room), 'Beamerlink kopiert.')));
