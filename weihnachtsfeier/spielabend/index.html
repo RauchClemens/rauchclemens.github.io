@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Weihnachtsfeier · Spielabend fürs Kollegium</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./abend.css">
+  <script type="module" src="./abend.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><span aria-hidden="true">✦</span> Weihnachtsfeier</a>
+    <a class="back" href="https://rauchclemens.github.io/">Zum Lernportal</a>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">Jakob-Preh-Schule</p>
+        <h1 id="headline">Weihnachts<span>­</span>duell<span>.</span></h1>
+        <p class="intro">Der Spielabend fürs Kollegium</p>
+      </div>
+      <div class="art" aria-hidden="true"><div class="record"><span>✦</span></div><b>♪</b><i>✧</i></div>
+    </section>
+    <nav id="timeline" class="steps" aria-label="Spielverlauf">
+      <span data-stage="quiz">Weihnachtsquiz</span>
+      <span data-stage="abc">Weihnachts-ABC</span>
+      <span data-stage="write">Songduell</span>
+      <span data-stage="results">Siegerehrung</span>
+    </nav>
+    <p id="notice" role="status" hidden></p>
+    <section id="landing" class="panel" hidden>
+      <h2>Spielrunde eröffnen</h2>
+      <p>Wer mitspielt, erhält von der Spielleitung einen eigenen Gruppenlink fürs Handy.</p>
+      <details>
+        <summary>Adminbereich</summary>
+        <form id="create" class="actions">
+          <label>Gruppenanzahl<input name="count" type="number" min="6" max="10" value="6" required></label>
+          <label>Adminpasswort<input name="host" type="password" maxlength="160" required autocomplete="off"></label>
+          <button class="primary">Runde anlegen</button>
+        </form>
+        <p id="resume"></p>
+      </details>
+      <p><a href="../">Songduell am gemeinsamen Gerät öffnen</a></p>
+    </section>
+    <section id="moderation" class="panel" hidden aria-labelledby="moderation-title">
+      <h2 id="moderation-title">Spielleitung</h2>
+      <div id="moderation-controls"></div>
+    </section>
+    <section id="team-panel" class="panel" hidden>
+      <form id="team" class="actions">
+        <label>Gruppenname<input name="name" maxlength="45" required></label>
+        <button>Speichern</button>
+      </form>
+    </section>
+    <section id="game" class="panel" hidden aria-labelledby="game-title">
+      <h2 id="game-title"></h2>
+      <div id="game-content"></div>
+    </section>
+    <section id="studio" class="panel" hidden>
+      <h2>Songwerkstatt</h2>
+      <form id="song-form">
+        <div class="row"><label>Genre oder Stil<input name="genre" maxlength="120" placeholder="z. B. Disco-Funk" required></label><label>Songtitel<input name="title" maxlength="120" required></label></div>
+        <label>Eure Idee<textarea name="idea" maxlength="1600" rows="3" placeholder="Ein Plätzchen verschwindet aus dem Lehrerzimmer …"></textarea></label>
+        <div class="actions">
+          <button type="button" class="primary" id="generate" hidden>KI-Songtext erstellen</button>
+          <button type="button" id="chatgpt">Prompt für ChatGPT</button>
+          <a id="open-chat" href="https://chatgpt.com/" target="_blank" rel="noopener" hidden>ChatGPT öffnen</a>
+        </div>
+        <label id="prompt-field" hidden>KI-Prompt<textarea id="prompt-text" rows="4" readonly></textarea></label>
+        <label>Songtext<textarea name="lyrics" maxlength="5000" rows="7"></textarea></label>
+        <div class="subpanel">
+          <h3>In Suno produzieren</h3>
+          <p>Wählt in Suno <strong>Custom</strong> und fügt Songtext und Stil in die Felder <strong>Lyrics</strong> und <strong>Styles</strong> ein.</p>
+          <div class="actions">
+            <button type="button" id="copy-lyrics">Songtext kopieren</button>
+            <button type="button" id="copy-genre">Genre kopieren</button>
+            <a class="button" href="https://suno.com/create" target="_blank" rel="noopener">Suno öffnen</a>
+          </div>
+        </div>
+        <label>Suno-Freigabelink<input type="url" name="url" maxlength="300" placeholder="https://suno.com/s/…" required></label>
+        <div class="actions"><button class="primary">Song einreichen</button><span id="submitted" role="status"></span></div>
+      </form>
+    </section>
+    <section id="standings" class="panel" hidden aria-labelledby="standing-title">
+      <h2 id="standing-title">Spielwertung</h2>
+      <div id="results"></div>
+    </section>
+    <noscript>Für den Spielabend muss JavaScript aktiviert sein.</noscript>
+  </main>
+  <footer>Weihnachtsfeier des Kollegiums <span aria-hidden="true">✦</span> Jakob-Preh-Schule</footer>
+</body>
+</html>
