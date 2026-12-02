@@ -387,24 +387,31 @@ function sunoApproval(value) {
 }
 
 function sunoEnableControls() {
-  const approve = async (proof) => {
-    if (!window.confirm('Song-Erstellung für diese Runde freigeben? Pro Gruppe ist ein Auftrag über dein Suno-Guthaben möglich.')) return;
-    await action('suno-enable', proof);
+  const remembered = () => {
+    try { return JSON.parse(localStorage.getItem(sunoApprovalKey)); } catch { return null; }
+  };
+  const source = node('input');
+  Object.assign(source, { type: 'password', autocomplete: 'off', maxLength: 400 });
+  const sourceLabel = node('label', 'Einmalig auf diesem Gerät: Admin-Link einer freigegebenen Runde');
+  sourceLabel.append(source);
+  const showSource = (show) => { sourceLabel.hidden = !show; source.required = show; };
+  const approval = form('Adminpasswort', { type: 'password', inputMode: 'numeric', autocomplete: 'off', maxLength: 160 }, 'Freigeben', async (pin, input) => {
+    const proof = source.value.trim() ? sunoApproval(source.value) : remembered();
+    input.value = '';
+    try { await action('suno-enable', { ...proof, pin }); }
+    catch (error) {
+      if (error.message.startsWith('Verwende den Admin-Link')) showSource(true);
+      throw error;
+    }
     localStorage.setItem(sunoApprovalKey, JSON.stringify(proof));
     message('Die direkte Song-Erstellung ist jetzt freigeschaltet.');
-  };
-  const approval = form('Admin-Link einer bereits freigegebenen Runde', { type: 'password', autocomplete: 'off' },
-    'Freigabe bestätigen', (value) => approve(sunoApproval(value)));
+  });
+  approval.insertBefore(sourceLabel, approval.lastElementChild);
   approval.hidden = true;
-  const showApproval = () => {
+  const enable = button('Song-Erstellung freigeben', () => {
+    showSource(!remembered());
     approval.hidden = false;
     approval.querySelector('input').focus();
-  };
-  const enable = button('Song-Erstellung freigeben', async () => {
-    const saved = localStorage.getItem(sunoApprovalKey);
-    if (!saved) return showApproval();
-    try { await approve(JSON.parse(saved)); }
-    catch (error) { showApproval(); throw error; }
   }, 'primary');
   return [enable, approval];
 }
@@ -421,7 +428,7 @@ function renderSunoAdmin(state) {
   draw('sunoAdmin', signature, () => {
     if (!state.sunoEnabled) {
       return [node('h3', 'Songwerkstatt · Direkte Song-Erstellung nicht freigeschaltet'),
-        node('p', 'Gib Suno für diese Runde frei, damit jede Gruppe ihren Song direkt auf der Seite erstellen kann.'),
+        node('p', 'Nach der Freigabe kann jede Gruppe einen Songauftrag über dein Suno-Guthaben starten.'),
         ...sunoEnableControls()];
     }
     const submitted = new Set(state.songs.map((song) => song.id));
