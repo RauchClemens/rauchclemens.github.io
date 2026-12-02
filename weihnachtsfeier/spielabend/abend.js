@@ -11,6 +11,7 @@ const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const panels = {
   mod: $('moderation-controls'), game: $('game-content'), results: $('results'),
   battle0: $('battle-rank-0'), battle1: $('battle-rank-1'), battleClock: $('battle-clock-list'),
+  suno: $('suno-versions'),
 };
 const songForm = $('song-form');
 const paintKeys = {};
@@ -19,6 +20,7 @@ let clockEnds;
 let battleClockOffset = 0;
 let requestInFlight = false;
 let qrFactory;
+let sunoPollAfter = 0;
 
 function link(id, token) {
   const url = new URL('./', page);
@@ -266,7 +268,8 @@ function songCards(state) {
     const card = node('article', '', 'song');
     const controls = node('div', '', 'actions');
     const songId = /^https:\/\/(?:www\.)?suno\.com\/song\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?=[/?#]|$)/i.exec(song.url)?.[1];
-    if (songId) {
+    if (song.audio) card.append(musicAudio(song.audio));
+    if (songId && !song.audio) {
       controls.append(button('Hier anhören', () => {
         const player = node('iframe', '', 'suno-player');
         player.src = 'https://suno.com/embed/' + songId;
@@ -288,6 +291,50 @@ function songCards(state) {
     grid.append(card);
   }
   return grid;
+}
+
+function musicAudio(source) {
+  const player = node('audio');
+  player.controls = true;
+  player.preload = 'none';
+  player.src = source;
+  player.style.maxWidth = '100%';
+  return player;
+}
+
+function renderSuno(state) {
+  const job = state.suno;
+  $('suno-direct').hidden = !job || state.phase !== 'write';
+  if ($('suno-direct').hidden) return;
+  const pending = job.confirmed && (!job.clips.length || job.clips.some((clip) => clip.status === 'pending'));
+  $('suno-create').hidden = job.confirmed;
+  $('suno-create').textContent = job.started ? 'Suno-Auftrag erneut prüfen' : 'Song mit Suno erstellen';
+  $('suno-status').hidden = !pending;
+  draw('suno', [job, state.team?.song?.url], () => {
+    if (!job.started) return [];
+    if (!job.confirmed) return [node('p', 'Der Auftrag wurde vorbereitet. Bei einem Verbindungsfehler könnt ihr ihn erneut prüfen.')];
+    if (!job.clips.length) return [node('p', 'Suno erstellt euren Song …')];
+    return job.clips.map((clip, index) => {
+      const card = node('div', '', 'subpanel');
+      card.append(node('h4', 'Version ' + (index + 1) + ' · ' + clip.title));
+      if (clip.status === 'pending') card.append(node('p', 'Wird erstellt …'));
+      else if (clip.status === 'failed') card.append(node('p', 'Diese Version konnte nicht erstellt werden.'));
+      else {
+        if (clip.audio) card.append(musicAudio(clip.audio));
+        const row = node('div', '', 'actions');
+        row.append(anchor('In Suno anhören', clip.url, true));
+        const selected = clip.url === state.team?.song?.url;
+        const submit = button(selected ? 'Eingereicht' : 'Diese Version einreichen', async () => {
+          await action('suno-select', { id: clip.id });
+          message('Diese Version ist für die Abstimmung eingereicht.');
+        }, 'primary');
+        submit.disabled = selected;
+        row.append(submit);
+        card.append(row);
+      }
+      return card;
+    });
+  });
 }
 
 function renderQuiz(state) {
@@ -562,6 +609,7 @@ function render(state) {
   renderMod(state);
   renderGame(state);
   renderBattle(state);
+  renderSuno(state);
   renderResults(state);
   tick();
 }
@@ -618,6 +666,25 @@ $('battle-player').addEventListener('submit', (event) => {
   });
 });
 
+$('suno-create').addEventListener('click', () => run(async () => {
+  const { title, genre, lyrics } = formValues();
+  if (!current.suno.started) {
+    if (![title, genre, lyrics].every((value) => value.trim())) throw new Error('Tragt zuerst Songtitel, Genre und Liedtext ein.');
+    if (!window.confirm('Euren Song jetzt über das Suno-Konto der Spielleitung erstellen?')) return;
+  }
+  $('suno-create').disabled = true;
+  try {
+    await action('suno-create', { title, genre, lyrics });
+    message('Suno hat euren Auftrag angenommen.');
+  } finally {
+    $('suno-create').disabled = false;
+  }
+}));
+$('suno-status').addEventListener('click', () => run(async () => {
+  sunoPollAfter = Date.now() + 12000;
+  await action('suno-status', {});
+}));
+
 $('toggle-group-qr').addEventListener('click', () => run(async () => {
   if (!$('group-qr').hidden) return setGroupQrVisible(false);
   if (!current?.host || !current.links.length) return;
@@ -670,7 +737,16 @@ $('chatgpt').addEventListener('click', () => run(() => {
 
 if (room) {
   await run(refresh);
-  setInterval(() => { if (!document.hidden && !requestInFlight) refresh().catch(() => {}); }, 2000);
+  setInterval(async () => {
+    if (document.hidden || requestInFlight) return;
+    try {
+      await refresh();
+      if (!$('suno-status').hidden && !$('suno-direct').hidden && Date.now() >= sunoPollAfter) {
+        sunoPollAfter = Date.now() + 12000;
+        await action('suno-status', {});
+      }
+    } catch {}
+  }, 2000);
   setInterval(tick, 250);
 } else {
   $('landing').hidden = false;
