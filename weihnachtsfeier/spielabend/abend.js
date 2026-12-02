@@ -267,19 +267,9 @@ function songCards(state) {
   for (const song of state.songs) {
     const card = node('article', '', 'song');
     const controls = node('div', '', 'actions');
-    const songId = /^https:\/\/(?:www\.)?suno\.com\/song\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?=[/?#]|$)/i.exec(song.url)?.[1];
     if (song.audio) card.append(musicAudio(song.audio));
-    if (songId && !song.audio) {
-      controls.append(button('Hier anhören', () => {
-        const player = node('iframe', '', 'suno-player');
-        player.src = 'https://suno.com/embed/' + songId;
-        player.title = 'Suno-Player für ' + song.title;
-        player.referrerPolicy = 'no-referrer';
-        player.allow = 'encrypted-media';
-        card.append(player);
-        controls.querySelector('button').remove();
-      }));
-    }
+    const listen = !song.audio && sunoPlayback(card, song);
+    if (listen) controls.append(listen);
     controls.append(anchor('In Suno öffnen', song.url, true));
     if (state.phase === 'vote' && state.team && !state.team.vote && state.team.id !== song.id) {
       controls.append(button('Stimme abgeben', () => {
@@ -291,6 +281,21 @@ function songCards(state) {
     grid.append(card);
   }
   return grid;
+}
+
+function sunoPlayback(container, song) {
+  const songId = /^https:\/\/(?:www\.)?suno\.com\/song\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?=[/?#]|$)/i.exec(song.url)?.[1];
+  if (!songId) return null;
+  const listen = button('Hier anhören', () => {
+    const player = node('iframe', '', 'suno-player');
+    player.src = 'https://suno.com/embed/' + songId;
+    player.title = 'Suno-Player für ' + song.title;
+    player.referrerPolicy = 'no-referrer';
+    player.allow = 'encrypted-media';
+    container.append(player);
+    listen.remove();
+  });
+  return listen;
 }
 
 function musicAudio(source) {
@@ -322,7 +327,9 @@ function renderSuno(state) {
       else {
         if (clip.audio) card.append(musicAudio(clip.audio));
         const row = node('div', '', 'actions');
-        row.append(anchor('In Suno anhören', clip.url, true));
+        const listen = !clip.audio && sunoPlayback(card, clip);
+        if (listen) row.append(listen);
+        row.append(anchor('In Suno öffnen', clip.url, true));
         const selected = clip.url === state.team?.song?.url;
         const submit = button(selected ? 'Eingereicht' : 'Diese Version einreichen', async () => {
           await action('suno-select', { id: clip.id });
