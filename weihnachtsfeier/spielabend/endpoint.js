@@ -1,2 +1,1 @@
-// Set to the deployed HTTPS origin when connecting the GitHub Pages frontend.
-export const gameServer = '';
+export const gameServer = "https://jps-weihnachtsduell.kisssolar-0704.chatgpt.site";
