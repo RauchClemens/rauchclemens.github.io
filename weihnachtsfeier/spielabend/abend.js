@@ -509,11 +509,13 @@ function renderAbc(state) {
       output.push(node('p', 'Merry Merry Christmas!', 'abc-complete'));
       if (!abc.finished) output.push(node('p', 'Alle Buchstaben sind belegt. Die Spielleitung prüft eure Begriffe.'));
     }
+    const scored = new Set(abc.letters);
     const provisional = new Set(abc.words.map((word) => word.letter));
     const letters = node('div', '', 'letters');
     for (const letter of alphabet) {
+      if (scored.has(letter)) continue;
       const skipped = abc.skip && ['Q', 'X', 'Y'].includes(letter);
-      const used = abc.letters.includes(letter) || provisional.has(letter);
+      const used = provisional.has(letter);
       const badge = node('span', letter, used ? 'letter used' : 'letter');
       badge.title = skipped ? 'Ausgenommen' : used ? 'Belegt' : 'Frei';
       if (skipped) badge.classList.add('skipped');
