@@ -439,7 +439,7 @@ function renderSunoAdmin(state) {
       return [team.name, status, submitted.has(team.id) ? 'ja' : 'nein'];
     });
     return [node('h3', 'Songwerkstatt · Direkte Song-Erstellung freigeschaltet'),
-      node('p', 'Pro Gruppe ist ein Suno-Auftrag möglich. Ein Reset der Runde behält vorhandene Aufträge.'),
+      node('p', 'Pro Gruppe ist ein Suno-Auftrag möglich. Ein Reset entfernt die Vorschläge und gibt einen neuen Auftrag pro Gruppe frei.'),
       scoreTable(['Gruppe', 'Suno-Auftrag', 'Eingereicht'], rows)];
   });
 }
@@ -532,6 +532,21 @@ function renderAbc(state) {
     }
   } else {
     output.push(node('p', abc.counts.map((entry) => entry.name + ' · ' + entry.count).join(' | ')));
+    if (abc.projector) {
+      const proposed = node('div', '', 'review');
+      for (const { name, words } of abc.projector.groups) {
+        const card = node('section', '', 'subpanel');
+        card.append(node('h4', name));
+        if (words.length) {
+          const list = node('ul');
+          list.append(...words.map((word) => node('li', word)));
+          card.append(list);
+        } else card.append(node('p', 'Keine Begriffe eingereicht'));
+        proposed.append(card);
+      }
+      const category = abc.category ? '' : ' · ' + abc.projector.category;
+      output.push(node('h3', 'Vorgeschlagene Begriffe' + category), proposed);
+    }
   }
   return output;
 }
@@ -547,7 +562,7 @@ function renderGame(state) {
   $('game-title').textContent = labels[phase];
   if (phase === 'quiz') draw('game', [phase, quiz.index, quiz.revealed, quiz.given, team?.id], () => renderQuiz(state));
   else if (phase === 'abc') draw('game', [phase, abc.round, Boolean(abc.category), abc.review, abc.letters,
-    abc.words, abc.skip, abc.finished, !team && abc.counts, clockEnds > Date.now()], () => renderAbc(state));
+    abc.words, abc.skip, abc.finished, !team && abc.counts, abc.projector, clockEnds > Date.now()], () => renderAbc(state));
   else if (phase === 'lobby') draw('game', [phase, state.teams], () => {
     const list = node('div', '', 'team-list');
     list.append(...state.teams.map((entry) => node('span', entry.name, 'team-tag')));
@@ -881,7 +896,7 @@ $('jump').addEventListener('submit', (event) => {
 });
 
 $('reset-round').addEventListener('click', () => {
-  if (!window.confirm('Spielrunde wirklich zurücksetzen? Alle Antworten, Wertungen und Song-Einreichungen dieser Runde werden gelöscht. Gruppenlinks und Gruppennamen bleiben gültig.')) return;
+  if (!window.confirm('Spielrunde wirklich zurücksetzen? Alle Antworten, Wertungen und bisherigen Songvorschläge dieser Runde werden gelöscht. Gruppenlinks und Gruppennamen bleiben gültig.')) return;
   run(async () => {
     await action('reset', {});
     message('Die Spielrunde wurde zurückgesetzt.');
