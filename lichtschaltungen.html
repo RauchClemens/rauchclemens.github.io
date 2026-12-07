@@ -26,6 +26,10 @@ dialog .sheet .drawing.joined{max-height:70vh}
 .legend{margin-bottom:8px}
 .foot details a{display:block}
 @media print{.sheet svg,.sheet .drawing.joined{min-width:0;max-height:none}.sheet{overflow:visible}}
+.pilot-bank{display:flex;justify-content:center;align-items:center;gap:14px;border-left:1px solid #617088;padding-left:13px}
+.pilot-bank .pilot{border:0;min-width:0;padding:0}
+.pilot[hidden]{display:none}
+@media(max-width:730px){.pilot-bank{grid-column:2;grid-row:1/3;min-width:82px;flex-direction:column;gap:8px}}
 </style><style id="jps-home-style">
 .jps-homebar{display:block;box-sizing:border-box;background:#f4f8f7;border-bottom:1px solid #cfdbd8;padding:5px clamp(12px,3vw,40px);text-align:left}
 .jps-homebar a{display:inline-flex;align-items:center;min-height:32px;box-sizing:border-box;padding:3px 13px;border:1px solid #72978d;border-radius:6px;background:white;color:#164f42;font:600 15px/1.4 system-ui,sans-serif;text-decoration:none}
@@ -37,7 +41,7 @@ dialog .sheet .drawing.joined{max-height:70vh}
 <header class="top"><div class="wrap mast"><div class="brand"><svg viewBox="0 0 24 24" class="mark" aria-hidden="true"><path d="M2 15h5l7-8m1 8h7" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="7" cy="15" r="2"/><circle cx="16" cy="15" r="2"/></g></svg>Schaltlabor</div><div class="school">Jakob-Preh-Schule · Elektrotechnik</div></div></header>
 <main class="wrap"><div class="intro"><h1>Lichtschaltungen</h1><p>Betätige die Schalter und vergleiche denselben Schaltzustand in drei Plänen.</p></div>
 <nav class="tabs" aria-label="Lichtschaltung wählen" id="tabs"></nav>
-<section class="bench" aria-labelledby="circuitName"><div><div class="eyebrow">Schaltpult</div><h2 id="circuitName"></h2><p id="description"></p></div><div class="controls" id="controls"></div><div class="pilot" id="pilot"><svg viewBox="0 0 56 56" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><g class="rays"><path d="M28 2v4M7 22l4 1M45 23l4-1M12 7l4 4M44 7l-4 4"/></g><path d="M21 39c0-6-6-8-6-16a13 13 0 0 1 26 0c0 8-6 10-6 16zM22 44h12m-10 4h8M24 24l4 9 4-9"/></g></svg><b id="lampState"></b><small id="coilState"></small></div></section>
+<section class="bench" aria-labelledby="circuitName"><div><div class="eyebrow">Schaltpult</div><h2 id="circuitName"></h2><p id="description"></p></div><div class="controls" id="controls"></div><div class="pilot-bank"><div class="pilot" id="pilot" data-panel-lamp="E1"><svg viewBox="0 0 56 56" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><g class="rays"><path d="M28 2v4M7 22l4 1M45 23l4-1M12 7l4 4M44 7l-4 4"/></g><path d="M21 39c0-6-6-8-6-16a13 13 0 0 1 26 0c0 8-6 10-6 16zM22 44h12m-10 4h8M24 24l4 9 4-9"/></g></svg><b id="lampState"></b><small id="coilState"></small></div><div class="pilot" id="pilot2" data-panel-lamp="E2" hidden><b id="lampState2"></b><small>Leuchte</small></div></div></section>
 <div class="sectionhead"><h2>Planvergleich</h2><div class="tools"><label><input id="highlight" type="checkbox" checked>Stromweg hervorheben</label><button class="lightbtn" id="reset">Grundstellung</button></div></div>
 <div class="legend" aria-label="Zeichenerklärung"><span><i class="key current"></i>Stromführender Pfad</span><span><i class="key l"></i>Außenleiter L1</span><span><i class="key n"></i>Neutralleiter N</span><span><i class="key pe"></i>Schutzleiter PE</span></div>
 <div class="plans" id="primaryPlans"></div>
@@ -49,13 +53,15 @@ dialog .sheet .drawing.joined{max-height:70vh}
 'use strict';
 const circuits={
  aus:{name:"Ausschaltung",ids:["Q1"],intro:"Ein Schalter schaltet die Leuchte von einer Stelle.",note:"Q1 schließt oder öffnet den Stromkreis der Leuchte."},
+ serie:{name:"Serienschaltung",ids:["Wippe 1","Wippe 2"],lamps:["E1","E2"],intro:"Ein Serienschalter mit zwei Wippen schaltet zwei Leuchten unabhängig voneinander.",note:"Beide Leuchten liegen parallel an L1 und N. Wippe 1 schaltet E1, Wippe 2 schaltet E2. Beide erhalten ihre Zuleitung am gemeinsamen Eingang von Q1."},
  wechsel:{name:"Wechselschaltung",ids:["Q1","Q2"],intro:"Zwei Schaltstellen bedienen dieselbe Leuchte.",note:"Beide Wechselschalter wählen jeweils einen der beiden korrespondierenden Leiter. Wählen sie denselben, leuchtet E1."},
  kreuz:{name:"Kreuzschaltung",ids:["Q1","Q2","Q3"],intro:"Schalte die Leuchte von drei verschiedenen Stellen.",note:"Q2 verbindet die Korrespondierenden gerade oder über Kreuz. Q1 und Q3 wählen an den Enden jeweils einen Leiter."},
  stoss:{name:"Stromstoßschaltung",ids:["S1","S2"],intro:"Taster drücken und loslassen. Jeder neue Impuls schaltet K1 um.",note:"Die Taster liegen parallel. Erst wenn beide losgelassen wurden, kann ein neuer Tastendruck das Relais erneut umschalten."},
  spar:{name:"Sparwechselschaltung",ids:["Q1","Q2"],intro:"Zwei Wechselschalter teilen sich eine gemeinsame Verbindungsader.",note:"Die gemeinsamen Kontakte sind verbunden. Wählt ein Schalter L1 und der andere den Lampendraht L′, leuchtet E1. N führt direkt zur Leuchte."}
 };
-const plans={joined:{title:"Zusammenhängender Stromlaufplan",note:"Einzeladern über Abzweigdosen zu Schaltern und Leuchte"},split:{title:"Aufgelöster Stromlaufplan",note:"Strompfade zwischen L1 und N"},floor:{title:"Installationsplan",note:"Einlinige Darstellung der Leitungswege im Grundriss"}};
+const plans={joined:{title:"Zusammenhängender Stromlaufplan",note:"Einzeladern über Abzweigdosen zu Schaltern und Leuchten"},split:{title:"Aufgelöster Stromlaufplan",note:"Strompfade zwischen L1 und N"},floor:{title:"Installationsplan",note:"Einlinige Darstellung der Leitungswege im Grundriss"}};
 const $=id=>document.getElementById(id);
+$("pilot2").prepend($("pilot").querySelector("svg").cloneNode(true));
 const initial=key=>({bits:key==="wechsel"?[0,1]:key==="kreuz"?[0,0,1]:circuits[key].ids.map(()=>0),relay:false});
 let selected="aus",states=Object.fromEntries(Object.keys(circuits).map(k=>[k,initial(k)])),zoomed=null;
 const state=()=>states[selected];
@@ -67,7 +73,7 @@ const dot=(p,r=3)=>`<circle class="nod" cx="${p[0]}" cy="${p[1]}" r="${r}"/>`;
 const rect=(x,y,w,h,cls)=>`<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 function swState(key,s,i){
  if(key==="stoss")return s.bits[i]?"gedrückt":"frei";
- if(key==="aus")return s.bits[i]?"geschlossen":"offen";
+ if(key==="aus"||key==="serie")return s.bits[i]?"geschlossen":"offen";
  if(key==="kreuz"&&i===1)return s.bits[i]?"gekreuzt":"gerade";
  if(key==="spar")return s.bits[i]?"L′":"L1";
  return s.bits[i]?"II":"I";
@@ -95,8 +101,8 @@ class Diagram{
  join(id){this.notes.push(()=>`<circle cx="${this.p[id][0]}" cy="${this.p[id][1]}" r="3.6" fill="#324b60"/>`);}
  txt(x,y,t,cls="",anchor="middle"){this.notes.push(()=>label(x,y,t,cls,anchor));}
  box(x,y,w,h){this.background.push(rect(x,y,w,h,"block"));}
- switch(i,common,throws,tag,pins=[]){
-  const id=circuits[this.key].ids[i],position=this.s.bits[i],push=this.key==="stoss";
+ switch(i,common,throws,tag,pins=[],reference=circuits[this.key].ids[i]){
+  const position=this.s.bits[i],push=this.key==="stoss";
   const es=throws.map((sid,n)=>this.edge(common,sid,"contact",throws.length===1?!!position:position===n));
   this.parts.push((sol,hi)=>{
    const a=this.p[common],bs=throws.map(t=>this.p[t]);
@@ -110,7 +116,7 @@ class Diagram{
     const tx=mx+nx*10,ty=my+ny*10;
     body+=stroke([[mx,my],[tx,ty]],"#304b5b",1.5)+stroke([[tx-dx/len*5,ty-dy/len*5],[tx+dx/len*5,ty+dy/len*5]],"#304b5b",2);
    }
-   body+=label(tag[0],tag[1],"-"+id,"name",tag[2]||"middle");
+   body+=label(tag[0],tag[1],"-"+reference,"name",tag[2]||"middle");
    for(const [x,y,t] of pins)body+=label(x,y,t,"pin");
    const xs=[a,...bs].map(p=>p[0]),ys=[a,...bs].map(p=>p[1]);
    return clickable(this.key,this.s,i,body,[Math.min(...xs)-10,Math.min(...ys)-15,Math.max(...xs)-Math.min(...xs)+20,Math.max(...ys)-Math.min(...ys)+29]);
@@ -127,10 +133,13 @@ class Diagram{
    return clickable(this.key,this.s,1,body,[Math.min(...xs)-9,Math.min(...ys)-9,Math.max(...xs)-Math.min(...xs)+18,Math.max(...ys)-Math.min(...ys)+18]);
   });
  }
- lamp(a,b,tag){
+ lamp(a,b,tag,lampId="E1"){
   const e=this.edge(a,b,"lamp");
+  e.lampId=lampId;
   this.parts.push(sol=>{const p=this.p[a],q=this.p[b],x=(p[0]+q[0])/2,y=(p[1]+q[1])/2,r=Math.hypot(p[0]-q[0],p[1]-q[1])/2;
-   return lampSymbol(x,y,r,sol.flow.has(e))+label(tag[0],tag[1],"-E1","name",tag[2]||"middle");});
+   const on=sol.flow.has(e);
+   return `<g data-lamp="${lampId}" data-on="${on}" role="img" aria-label="Leuchte ${lampId} ${on?"ein":"aus"}">${lampSymbol(x,y,r,on)}${label(tag[0],tag[1],"-"+lampId,"name",tag[2]||"middle")}</g>`;
+  });
  }
  coil(a,b,tag,vert){
   const e=this.edge(a,b,"coil");
@@ -156,8 +165,9 @@ class Diagram{
    seen.delete(node);
   }
   walk("L");
-  const has=type=>this.edges.some(e=>e.type===type&&flow.has(e));
-  return {flow,on:has("lamp"),coil:has("coil")};
+  const lamps=Object.fromEntries(this.edges.filter(e=>e.type==="lamp").map(e=>[e.lampId??"E1",flow.has(e)]));
+  const coil=this.edges.some(e=>e.type==="coil"&&flow.has(e));
+  return {flow,lamps,on:Object.values(lamps).some(Boolean),coil};
  }
  svg(sol,hi,title){
   return `<svg class="drawing${this.viewBox?" joined":""}" viewBox="${this.viewBox??"0 0 540 265"}" role="group" aria-label="${title}">${this.background.join("")}${this.parts.map(fn=>fn(sol,hi)).join("")}${this.notes.map(fn=>fn()).join("")}</svg>`;
@@ -339,8 +349,83 @@ function joinedEconomy(d, a, b, lamp) {
   [firstL, switched].forEach(id => d.join(id));
 }
 
+function joinedSeriesLamp(d, lampId, x) {
+  joinedBox(d, lampId, x - 48, 267, 96, 97);
+  const a = d.pt(lampId + "a", x - 17, 319);
+  const n = d.pt(lampId + "n", x + 17, 319);
+  const pe = d.pt(lampId + "pe", x + 16, 267);
+  const lamp = d.edge(a, n, "lamp");
+  lamp.lampId = lampId;
+  d.parts.push(sol => {
+    const on = sol.flow.has(lamp);
+    return '<g data-lamp="' + lampId + '" data-on="' + on +
+      '" role="img" aria-label="Leuchte ' + lampId + ' ' + (on ? "ein" : "aus") + '">' +
+      lampSymbol(x, 319, 17, on) + '</g>';
+  });
+  d.txt(x, 387, "-" + lampId, "name");
+  d.join(pe);
+  return { x, a, n, pe };
+}
+
+function joinedSeriesContact(d, i, x, common, fixed) {
+  const contact = d.edge(common, fixed, "contact", Boolean(d.s.bits[i]));
+  d.parts.push((sol, hi) => {
+    const a = d.p[common], b = d.p[fixed];
+    const tip = contact.closed ? b : [b[0] + 13, b[1] + 7];
+    const [mx, my] = [(a[0] + tip[0]) / 2, (a[1] + tip[1]) / 2];
+    const symbol = d.ink([a, tip], "line", hi && sol.flow.has(contact)) +
+      dot(a) + dot(b) +
+      stroke([[x - 26, my], [mx, my]], "#547082", 1.5, 'stroke-dasharray="4 4"') +
+      label(x, 356, circuits[d.key].ids[i], "pin");
+    return clickable(d.key, d.s, i, symbol, [x - 31, 275, 62, 85]);
+  });
+}
+
+function joinedSeries(d) {
+  d.viewBox = "0 0 720 405";
+  d.joinedWires = [];
+  [["L", "L1", 56], ["N", "N", 79], ["PE", "PE", 101]].forEach(([id, name, y]) => {
+    d.pt(id, 28, y);
+    d.txt(21, y - 6, name, "name", "start");
+  });
+  joinedBox(d, "X1", 99, 31, 158, 197, "dose");
+  d.txt(178, 23, "-X1", "name");
+  joinedBox(d, "Q1", 99, 267, 158, 97);
+  d.txt(178, 387, "-Q1", "name");
+
+  const fixed1 = d.pt("seriesFixed1", 123, 302);
+  const fixed2 = d.pt("seriesFixed2", 190, 302);
+  const common1 = d.pt("seriesCommon1", 139, 336);
+  const common2 = d.pt("seriesCommon2", 206, 336);
+  const supply = d.pt("seriesSupply", 242, 336);
+  joinedWire(d, "L", supply, "L", [[242, 56]]);
+  joinedWire(d, supply, common2, "L");
+  joinedWire(d, common2, common1, "L");
+  joinedSeriesContact(d, 0, 139, common1, fixed1);
+  joinedSeriesContact(d, 1, 206, common2, fixed2);
+
+  const lamp1 = joinedSeriesLamp(d, "E1", 493);
+  const lamp2 = joinedSeriesLamp(d, "E2", 642);
+  joinedLampPhase(d, fixed1, lamp1, 172);
+  joinedLampPhase(d, fixed2, lamp2, 205);
+
+  const neutral = d.pt("seriesNeutral", 221, 79);
+  const earth = d.pt("seriesEarth", 202, 101);
+  joinedWire(d, "N", neutral, "N");
+  joinedWire(d, neutral, lamp1.n, "N", [[lamp1.x + 35, 79], [lamp1.x + 35, 319]]);
+  joinedWire(d, neutral, lamp2.n, "N", [[221, 123], [lamp2.x + 35, 123], [lamp2.x + 35, 319]]);
+  joinedWire(d, "PE", earth, "PE");
+  joinedWire(d, earth, lamp1.pe, "PE", [[lamp1.x + 16, 101]]);
+  joinedWire(d, earth, lamp2.pe, "PE", [[202, 146], [lamp2.x + 16, 146]]);
+  d.join(neutral);
+  d.join(earth);
+  joinedRenderWires(d);
+  return d;
+}
+
 function joined(key, s) {
   const d = new Diagram(key, s);
+  if (key === "serie") return joinedSeries(d);
   d.viewBox = "0 0 720 405";
   d.joinedWires = [];
   const xs = key === "aus" ? [171] : key === "kreuz" ? [135, 320, 500] : key === "stoss" ? [133, 306] : [157, 379];
@@ -396,6 +481,18 @@ function rail(d,id,y,xs){
 }
 function split(key,s){
  const d=new Diagram(key,s);
+ if(key==="serie"){
+  const columns=[146,383];
+  rail(d,"L",29,columns);rail(d,"N",243,columns);
+  columns.forEach((x,i)=>{
+   const common=d.pt("serieCommon"+i,x,78),out=d.pt("serieOut"+i,x,125);
+   const phase=d.pt("seriePhase"+i,x,171),neutral=d.pt("serieNeutral"+i,x,203);
+   d.wire("L"+x,common,"L");d.wire(out,phase);d.wire(neutral,"N"+x,"N");
+   d.switch(i,common,[out],[x-33,103],[[x-42,121,"Wippe "+(i+1)]],"Q1");
+   d.lamp(phase,neutral,[x-35,192],"E"+(i+1));
+  });
+  return d;
+ }
  if(key==="stoss"){
   rail(d,"L",29,[122,229,403]);rail(d,"N",243,[175,403]);
   nodes(d,{a:[122,83],b:[122,123],u:[229,83],v:[229,123],j:[175,151],ka:[175,181],kb:[175,208],kc:[403,83],kd:[403,126],ea:[403,171],en:[403,201]});
@@ -432,7 +529,37 @@ const standardFloorSwitches={
  kreuz:{name:"Kreuzschalter",mark:"M3 -4L12 -19l5 4M-3 -4L-12 -19l-5 4M3 4L12 19l5 -4M-3 4L-12 19l-5 -4"},
  taster:{name:"Taster"}
 };
+function floorSeries(s,sol){
+ const junctionX=178,conduitY=91,switchY=171;
+ const cable=points=>stroke(points,"#526b7e",1.8);
+ const outlet=(id,x,y)=>{
+  const on=!!sol.lamps[id],status=on?"Ein":"Aus";
+  const backing=on?`<rect class="install-state" x="${x-14}" y="${y-14}" width="28" height="28" rx="4"/>`:"";
+  return `<g data-plan-symbol="leuchtenauslass" data-lamp="${id}" data-on="${on}" role="img" aria-label="Leuchtenauslass -${id}, ${status}">${backing}<path class="install-mark" d="M${x-8} ${y-8}l16 16m0 -16l-16 16"/>${label(x+16,y+5,"-"+id,"name","start")}${label(x+16,y+21,status,"pin","start")}</g>`;
+ };
+ let svg='<path class="wall" d="M57 216V43H521V216"/><path class="fine" d="M90 216v-40a40 40 0 0 1 40 40"/>';
+ svg+=stroke([[57,216],[90,216]],"#859bad",5)+stroke([[130,216],[521,216]],"#859bad",5);
+ svg+=`<g data-plan-symbol="verteiler" aria-label="Unterverteiler">${rect(12,76,41,30,"block")}${label(32,96,"UV","name")}</g>`;
+ svg+=cable([[53,conduitY],[junctionX,conduitY]]);
+ svg+=cable([[junctionX,conduitY],[339,conduitY],[339,140]]);
+ svg+=cable([[junctionX,conduitY],[junctionX,65],[462,65],[462,140]]);
+ svg+=cable([[junctionX,conduitY],[junctionX,116],[junctionX+83,116],[junctionX+83,195],[junctionX,195],[junctionX,switchY+6]]);
+ svg+=`<g data-plan-symbol="abzweigdose" transform="translate(${junctionX} ${conduitY})" aria-label="Abzweigdose -X1"><circle class="install-device" r="6"/><circle r="2.2" fill="#203b51"/>${label(-11,20,"-X1","name","end")}</g>`;
+ svg+=outlet("E1",339,140)+outlet("E2",462,140);
+ const arms=["M-3 -4L-12 -19l-5 3","M3 -4L12 -19l5 3"];
+ const arm=(i)=>{
+  const captionX=junctionX+(i===0?-38:38);
+  const body=`<path class="install-mark" transform="translate(${junctionX} ${switchY})" d="${arms[i]}"/>`
+   +label(captionX,157,String(i+1),"name")+label(captionX,181,swState("serie",s,i),"pin");
+  return clickable("serie",s,i,body,[i===0?junctionX-75:junctionX+1,133,74,60]);
+ };
+ svg+=`<g data-plan-symbol="serie" role="group" aria-label="Serienschalter -Q1"><circle class="install-device" cx="${junctionX}" cy="${switchY}" r="5.6"/>${arm(0)}${arm(1)}${label(junctionX,204,"-Q1","name")}</g>`;
+ svg+=label(289,237,"Wippe 1 → -E1; Wippe 2 → -E2","pin");
+ return `<svg class="drawing" viewBox="0 0 540 252" role="group" aria-label="Installationsplan der Serienschaltung">${svg}</svg>`;
+}
+
 function floorPlan(key,s,sol){
+ if(key==="serie")return floorSeries(s,sol);
  const ids=circuits[key].ids;
  const xs=ids.length===1?[168]:ids.length===2?[139,322]:[126,255,383];
  const conduitY=91, switchY=179, last=xs.at(-1), lx=464, ly=135;
@@ -482,14 +609,15 @@ function truthTable(key,s){
   const rows=[["quiet","Beide Taster frei","aus","bleibt gespeichert"],["rise","Ersten Taster drücken","zieht an","wechselt"],["held","Weiteren Taster betätigen, während einer gedrückt ist","bleibt an","bleibt gespeichert"],["release","Letzten Taster loslassen","fällt ab","bleibt gespeichert"]];
   return '<table><thead><tr><th>Betätigung</th><th>Spule K1</th><th>Leuchte E1</th></tr></thead><tbody>'+rows.map(([k,a,b,c])=>`<tr class="${(s.last||"quiet")===k?"live":""}"><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join("")+'</tbody></table>';
  }
- const ids=circuits[key].ids;
+ const {ids,lamps=["E1"]}=circuits[key];
  if(!tables[key])tables[key]=Array.from({length:2**ids.length},(_,n)=>{
   const bits=ids.map((_,i)=>(n>>(ids.length-i-1))&1),t={bits,relay:false};
-  return {mask:bits.join(""),texts:ids.map((_,i)=>swState(key,t,i)),on:split(key,t).solve().on};
+  return {mask:bits.join(""),texts:ids.map((_,i)=>swState(key,t,i)),lights:split(key,t).solve().lamps};
  });
- return `<table><thead><tr>${ids.map(id=>"<th>"+id+"</th>").join("")}<th>E1</th><th><span class="sr">Zustand wählen</span></th></tr></thead><tbody>${tables[key].map(row=>{
+ return `<table><thead><tr>${[...ids,...lamps].map(id=>"<th>"+id+"</th>").join("")}<th><span class="sr">Zustand wählen</span></th></tr></thead><tbody>${tables[key].map(row=>{
   const live=s.bits.join("")===row.mask;
-  return `<tr class="${live?"live":""}">${row.texts.map(t=>"<td>"+t+"</td>").join("")}<td class="${row.on?"littext":""}">${row.on?"Ein":"Aus"}</td><td><button class="pick" data-mask="${row.mask}" aria-label="Stellung ${row.texts.join(", ")} einstellen" aria-pressed="${live}">${live?"Aktuell":"Einstellen"}</button></td></tr>`;
+  const lights=lamps.map(id=>`<td class="${row.lights[id]?"littext":""}">${row.lights[id]?"Ein":"Aus"}</td>`).join("");
+  return `<tr class="${live?"live":""}">${row.texts.map(t=>"<td>"+t+"</td>").join("")}${lights}<td><button class="pick" data-mask="${row.mask}" aria-label="Stellung ${row.texts.join(", ")} einstellen" aria-pressed="${live}">${live?"Aktuell":"Einstellen"}</button></td></tr>`;
  }).join("")}</tbody></table>`;
 }
 function buildControls(){
@@ -504,14 +632,18 @@ function render(){
  const images={joined:a.svg(model,hi,plans.joined.title),split:b.svg(b.solve(),hi,plans.split.title),floor:floorPlan(selected,s,model)};
  for(const id of Object.keys(plans))$("sheet-"+id).innerHTML=images[id];
  if(zoomed)$("zoomSheet").innerHTML=images[zoomed];
- $("pilot").classList.toggle("lit",model.on);$("lampState").textContent="E1 · "+(model.on?"Ein":"Aus");
+ $("pilot").classList.toggle("lit",model.lamps.E1);$("lampState").textContent="E1 · "+(model.lamps.E1?"Ein":"Aus");
+ $("pilot2").hidden=selected!=="serie";
+ $("pilot2").classList.toggle("lit",!!model.lamps.E2);$("lampState2").textContent="E2 · "+(model.lamps.E2?"Ein":"Aus");
  $("coilState").textContent=selected==="stoss"?"Spule K1 "+(model.coil?"angezogen":"abgefallen"):"Leuchte";
  $("controls").querySelectorAll("button").forEach((btn,i)=>{
   const t=swState(selected,s,i),id=circuits[selected].ids[i];btn.setAttribute("aria-pressed",String(!!s.bits[i]));
-  btn.setAttribute("aria-label",id+" · "+(selected==="stoss"?"Taster":"Schalter")+" · "+t);btn.querySelector("small").textContent=t;
+  const controlName=selected==="serie"?id+" für E"+(i+1):id+" · "+(selected==="stoss"?"Taster":"Schalter");
+  btn.setAttribute("aria-label",controlName+" · "+t);btn.querySelector("small").textContent=t;
  });
  $("truth").innerHTML=truthTable(selected,s);
- $("announcement").textContent=circuits[selected].name+". "+circuits[selected].ids.map((id,i)=>id+" "+swState(selected,s,i)).join(", ")+". Leuchte "+(model.on?"ein":"aus")+".";
+ const lightStates=Object.entries(model.lamps).map(([id,on])=>"Leuchte "+id+" "+(on?"ein":"aus")).join(", ");
+ $("announcement").textContent=circuits[selected].name+". "+circuits[selected].ids.map((id,i)=>id+" "+swState(selected,s,i)).join(", ")+". "+lightStates+".";
  if(zone&&sw!==undefined)$(zone)?.querySelector('[data-sw="'+sw+'"]')?.focus({preventScroll:true});
  if(mask!==undefined)$("truth").querySelector('[data-mask="'+mask+'"]')?.focus({preventScroll:true});
 }
