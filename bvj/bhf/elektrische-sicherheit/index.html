@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektrische Sicherheit · Digitales Arbeitsheft</title>
+<style>
+:root{--bg:#f3f6fa;--paper:#fff;--ink:#172e43;--muted:#5d7083;--line:#d9e3ed;--blue:#155fc5;--navy:#10283e;--cyan:#43c5cd;--green:#126c50;--red:#9a352c;--warm:#fff5df;--radius:16px;--L:#8b4a1c;--N:#1d63b8;--PE:#2f8a3c}
+*{box-sizing:border-box}html{scroll-padding-top:100px;scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default;opacity:.48}a{color:var(--blue);text-underline-offset:4px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em}h1{font-size:clamp(2.05rem,4.1vw,3.3rem);margin:.32em 0 .5em}h2{font-size:1.6rem;margin:1.5em 0 .65em}h3{font-size:1.16rem;margin:.2em 0 .55em}p{margin:.7em 0 1em}li{margin:.35em 0}small,.small{font-size:.86rem}
+svg{max-width:100%;height:auto}figure{margin:1.15rem 0}figcaption{font-size:.84rem;color:var(--muted);margin-top:7px}[hidden]{display:none!important}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #1383c1;outline-offset:4px}
+.jps-homebar{display:block;background:#f4f8f7;border-bottom:1px solid #cfdbd8;padding:5px clamp(12px,3vw,40px)}
+.jps-homebar a{display:inline-flex;align-items:center;min-height:32px;padding:3px 13px;border:1px solid #72978d;border-radius:6px;background:white;color:#164f42;font:600 15px/1.4 system-ui,sans-serif;text-decoration:none}
+.jps-homebar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#teacher-login{width:min(26rem,calc(100% - 32px))}
+#teacher-login h2{margin-top:0}
+.jps-homebar a:hover{background:#e4f2ed}
+.header{position:sticky;top:0;background:#fffffff5;border-bottom:1px solid var(--line);z-index:20;backdrop-filter:blur(12px)}
+.header-inner{max-width:1520px;margin:auto;padding:15px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:750;line-height:1.25}.brand svg{width:35px;height:35px}.brand small{display:block;font-size:.65rem;letter-spacing:.1em;color:var(--muted);margin-top:5px}
+.header-links{display:flex;gap:22px;align-items:center;font-size:.85rem}.header-links a{text-decoration:none;color:var(--muted)}
+.pill{display:inline-block;border-radius:30px;background:#e7f5f4;color:#146770;padding:5px 11px;font-size:.74rem;font-weight:650}
+.layout{max-width:1520px;margin:auto;display:grid;grid-template-columns:236px minmax(0,1fr);gap:38px;padding:30px 30px 75px}
+.sidebar{position:sticky;top:106px;align-self:start;max-height:calc(100vh - 120px);overflow:auto}
+.eyebrow{font-size:.72rem;letter-spacing:.13em;font-weight:750;text-transform:uppercase;color:var(--blue)}
+.sidebar nav{display:grid;gap:5px;margin:15px 0}
+.sidebar nav a{display:flex;gap:12px;align-items:center;border-radius:10px;padding:11px 12px;line-height:1.35;font-size:.86rem;color:var(--muted);text-decoration:none}
+.sidebar nav a small{display:block;font-size:.68rem;opacity:.82;margin-top:3px}
+.sidebar nav a[aria-current=page]{background:var(--navy);color:white}
+.nav-num{font-family:ui-monospace,monospace;font-size:.7rem;color:#6d899f;min-width:18px}.sidebar nav a[aria-current=page] .nav-num{color:var(--cyan)}
+.lock{margin-left:auto;font-size:.65rem;opacity:.8}.locked{opacity:.63}.done-mark{margin-left:auto;color:var(--green);font-weight:750}
+.sidebar-card{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:18px}
+.progress{height:5px;border-radius:8px;background:#e0e7ed;overflow:hidden;margin:12px 0 5px}.progress span{display:block;height:100%;background:var(--green);transition:width .2s}
+.xp{font-size:1.3rem;font-weight:750;color:var(--green)}
+.page{min-width:0;max-width:1100px}
+.hero{background:var(--navy);color:white;padding:38px;border-radius:18px;position:relative;overflow:hidden}.hero .eyebrow{color:#7ee4e5}.hero .lead{color:#d0e0ed}
+.hero-visual{background:white;border:1px solid #54748b;padding:12px;border-radius:13px;color:var(--ink);margin-top:26px}
+.lead{font-size:1.12rem;color:var(--muted);max-width:880px}
+.button,button{background:white;border:1px solid #b7c9d9;border-radius:8px;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:650;line-height:1.4}
+.button:hover,button:hover{filter:brightness(.97)}.primary{background:var(--blue);color:white;border-color:var(--blue)}.secondary{background:#edf4fb;color:var(--blue)}
+.hero .primary{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}.danger{background:#a6342c;color:white;border-color:#a6342c}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:white;padding:24px}
+.chapter-card{text-decoration:none;color:var(--ink);transition:transform .15s}.chapter-card:hover{transform:translateY(-2px);border-color:#83aac7}.chapter-card p{font-size:.94rem;color:var(--muted);margin-bottom:0}.chapter-card .eyebrow{margin-bottom:10px}
+.note{background:#eaf1f7;border-left:4px solid #4b89b2;border-radius:0 9px 9px 0;padding:16px 20px;margin:20px 0}.note p:first-child{margin-top:0}.note p:last-child{margin-bottom:0}
+.warn{background:var(--warm);border-color:#bf8424}.success{background:#eaf5ef;border-color:var(--green)}.alarm{background:#fbeceb;border-color:var(--red)}
+.figure-box{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff;margin:18px 0}.figure-box svg text{font-family:system-ui,sans-serif}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin:10px 0 0}.legend span:before{content:'';display:inline-block;background:var(--dot,#bb652f);width:12px;height:4px;vertical-align:middle;margin-right:7px}
+.formula{background:#eef2f6;border-radius:9px;padding:16px 20px;font:1.17rem/1.7 "Cambria Math",Cambria,Georgia,serif;margin:16px 0;overflow-x:auto}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:18px 0}
+table{width:100%;border-collapse:collapse;background:white;font-size:.95rem}th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#edf2f7}tr:last-child td,tr:last-child th{border-bottom:0}
+.tag{display:inline-block;background:#ecf4fb;color:#145c9a;border-radius:5px;padding:4px 9px;font-size:.75rem;font-weight:650;margin-right:6px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 14px}.tabs button[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}
+details{background:white;border:1px solid var(--line);border-radius:9px;margin:10px 0}summary{padding:13px 17px;cursor:pointer;font-weight:650}details>div{padding:0 18px 16px}details>div>:last-child{margin-bottom:0}
+.help-level{font-size:.88rem;background:#eff5fa;padding:12px 15px;border-radius:8px;margin-top:12px}.help-level strong{color:var(--blue)}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.check-card{background:white;border:1px solid var(--line);border-radius:12px;padding:19px;min-width:0}.check-card.correct{border-color:#6bab91;background:#fbfefc}
+.check-card.wide{grid-column:1/-1}
+.check-card label,.check-card .q{font-size:.95rem;font-weight:650;display:block;margin-bottom:8px}
+.check-card .input-row{display:flex;gap:8px;align-items:stretch}.input-row input,.input-row select{flex:1;min-width:0}
+input,select,textarea{color:var(--ink);background:white;border:1px solid #9eb4c7;border-radius:7px;padding:10px 12px;width:100%}
+.help{font-size:.84rem;color:var(--muted);font-weight:400}
+.feedback{font-weight:650;font-size:.9rem;margin:8px 0 0;min-height:1.5em}.feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}
+.solution{display:none;font-size:.84rem;color:#14634b;background:#e2f4ed;border-radius:7px;padding:6px 10px;margin-top:8px}
+body.teacher .solution{display:block}
+.sym-q{display:flex;justify-content:center;background:#f5f8fb;border-radius:9px;padding:10px;margin-bottom:10px}
+.chapter-finish{border-top:1px solid var(--line);padding-top:26px;margin-top:30px}
+.requirements{padding:0;list-style:none;font-size:.92rem}.requirements li{padding:4px 0}.met{color:var(--green)}.pending{color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.sortable{padding:0;list-style:none;display:grid;gap:10px;margin:0}
+.sortable li{display:flex;align-items:center;gap:12px;background:#f5f8fb;border:1px solid #cfdeeb;border-radius:9px;padding:10px 12px;margin:0}
+.sortable .number{color:var(--blue);font:750 .85rem ui-monospace,monospace}.sort-controls{display:flex;gap:5px;margin-left:auto}.sort-controls button{padding:5px 10px}
+.status-banner{background:#fff4db;border:1px solid #d2a249;padding:15px 20px;border-radius:9px;margin-bottom:18px}
+.teacher-banner{background:#e2f4ed;border:1px solid #4d9676;padding:14px 20px;border-radius:9px;margin-bottom:18px}
+.foot{border-top:1px solid var(--line);max-width:1520px;margin:auto;padding:24px 30px;color:var(--muted);font-size:.8rem;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot button{font-size:.8rem;padding:6px 10px}
+.app-tools{display:flex;gap:10px;flex-wrap:wrap}.menu{display:none}
+dialog{width:min(720px,calc(100% - 32px));max-height:90vh;overflow:auto;border:1px solid #b9cbd9;border-radius:15px;color:var(--ink);padding:28px;box-shadow:0 20px 80px #10283e33}dialog::backdrop{background:#10283e88}
+.completion-hero{text-align:center;background:white;border:1px solid var(--line);border-radius:18px;padding:36px}
+.medal{width:62px;height:62px;margin:0 auto 15px;display:grid;place-items:center;border-radius:50%;background:#e5f5ed;color:var(--green);font-size:2rem}
+.stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:20px 0}.stats span{background:#f0f5f9;padding:12px 17px;border-radius:9px}
+.sources{font-size:.85rem;color:var(--muted)}
+.ruler{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.circuit-status{padding:10px 14px;background:#edf5fb;border-radius:8px;min-height:3.2em;font-size:.95rem}
+.danger-text{color:var(--red);font-weight:700}.ok-text{color:var(--green);font-weight:700}
+.material-row{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}.material-row:last-child{border-bottom:0}.material-row p{margin:2px 0;font-size:.9rem;color:var(--muted)}
+.heft-product{border:2px solid #1d8f95;border-radius:12px;padding:16px 18px;margin:26px 0;background:#f4fbfb}.heft-product h2{margin-top:0}
+.heft-status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:.92rem}
+.heft-field{display:grid;gap:4px;margin:12px 0}.heft-field label{font-weight:650}.heft-field textarea{min-height:92px;resize:vertical}
+.heft-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.video-card{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;background:white;padding:14px 18px;margin:18px 0}
+.video-card .play{width:44px;height:44px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:var(--cyan);font-size:1.1rem}
+.video-card iframe{grid-column:1/-1;width:100%;aspect-ratio:16/9;border:0;border-radius:9px}
+.video-card p{margin:2px 0;font-size:.9rem;color:var(--muted)}
+.sim-panel{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:start}
+.display{font:700 1.6rem ui-monospace,monospace;background:#1d2b22;color:#7cff9b;border-radius:8px;padding:10px 14px;text-align:center;letter-spacing:.05em}
+.display.warnv{color:#ff8a7a}
+.steplist{list-style:none;padding:0;margin:8px 0;font-size:.9rem}.steplist li{padding:3px 0}
+.slider-row{display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;margin:8px 0;font-size:.93rem}
+.slider-row input[type=range]{padding:0;border:0}
+.result-chip{display:inline-block;border-radius:7px;padding:4px 10px;font-weight:700}
+.rule-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+.rule-grid .card{padding:14px;text-align:center;font-size:.86rem}.rule-grid .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--cyan);font-weight:750;margin-bottom:6px}
+.rule-grid svg{display:block;margin:4px auto 8px;height:60px;width:auto}
+.klick{cursor:pointer}.klick:hover .hl{stroke:#d92e39}
+.mode-switch{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.print-only{display:none}
+@media(max-width:1150px){.layout{grid-template-columns:205px minmax(0,1fr);gap:25px}.grid3{grid-template-columns:1fr 1fr}.rule-grid{grid-template-columns:repeat(3,1fr)}.sim-panel{grid-template-columns:1fr}}
+@media(max-width:760px){.header-inner{padding:13px 18px}.header-links{display:none}.menu{display:inline-flex;padding:7px 10px;font-size:.85rem}.layout{display:block;padding:22px 17px 45px}.sidebar{display:none;position:static;margin-bottom:22px;max-height:none}.sidebar.open{display:block}.sidebar nav{grid-template-columns:1fr 1fr}.hero{padding:26px 22px}.grid2,.grid3,.check-grid{grid-template-columns:1fr}.rule-grid{grid-template-columns:1fr 1fr}.card{padding:20px}.input-row{flex-wrap:wrap}.input-row input,.input-row select{flex-basis:100%}.input-row button{width:100%}.slider-row{grid-template-columns:1fr}h1{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* ---------- Druck: Arbeitsblätter im Design der Jakob-Preh-Schule ---------- */
+@media print{
+  @page{size:A4;margin:10mm 10mm 10mm 14mm}
+  .jps-homebar,header,.layout,.foot,dialog{display:none!important}
+  body{background:white;font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#000}
+  .print-only{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.ab{break-after:page;page-break-after:always;font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#000}
+.ab:last-child{break-after:auto;page-break-after:auto}
+.ab-frame{border:1.4px solid #000;width:100%;border-collapse:collapse;font-size:inherit;background:#fff}.ab-frame>thead>tr>td,.ab-frame>tbody>tr>td{border:0!important;padding:0!important}
+table.kopf{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}
+table.kopf td{border:1.2px solid #000;vertical-align:top;padding:1.4mm 2mm;font-size:8pt}
+table.kopf tr:first-child td{border-top:none}table.kopf td:first-child{border-left:none}table.kopf td:last-child{border-right:none}
+.kopf .logo{text-align:center;vertical-align:middle}.kopf .logo img{width:52mm;display:block;margin:1mm auto 1.5mm}.kopf .logo div{font-size:9pt;line-height:1.25}
+.kopf .lbl{display:block;font-size:7.5pt}.kopf .val{display:block;text-align:center;font-size:11pt}
+.kopf .fach .val{font-size:22pt;line-height:1.1}.kopf .fb .val{font-size:15pt;line-height:1.05}
+.kopf .thema{text-align:center;font-weight:bold;font-size:12pt;vertical-align:middle}
+.ab-body{padding:4mm 6mm}
+.ab h1{font-size:14pt;margin:0 0 2mm;letter-spacing:0}.ab h1 .nr{color:#e30613}
+.ab h2{font-size:11pt;margin:3mm 0 1.5mm;text-decoration:underline;letter-spacing:0}
+.ab p{margin:0 0 2mm}.ab .lead{font-size:10.5pt;color:#000}
+.ab .figure-box,.ab .card,.ab .note,.ab .table-wrap{border-radius:0;break-inside:avoid;margin:2mm 0;padding:2mm 3mm;border:1px solid #000;background:#fff}
+.ab .note{border-left:4px solid #e30613}
+.ab table{font-size:9pt}.ab .ab-body th,.ab .ab-body td{padding:1.2mm 2mm;border:1px solid #000}.ab th{background:#eee}
+.ab .noprint,.ab .tabs,.ab .mode-switch,.ab button,.ab .circuit-status{display:none!important}
+.ab svg{max-height:85mm;width:auto;max-width:100%;display:block;margin:auto}
+.ab .kf{border-top:2px solid #000;margin-top:3mm;padding-top:2mm}
+.ab .kf h2{text-decoration:none;display:flex;align-items:center;gap:2mm;margin-top:0}
+.ab .kf h2:before{content:"?";display:inline-grid;place-items:center;width:5mm;height:5mm;border-radius:50%;background:#e30613;color:#fff;font-size:9pt}
+.ab .kf ol{margin:0;padding-left:6mm}.ab .kf li{margin:0 0 2.2mm;break-inside:avoid}
+.ab .opts{display:block;margin:.5mm 0 0;font-size:9.5pt}
+.ab .opts span{display:inline-block;margin-right:6mm}
+.ab .line{display:block;border-bottom:1px solid #777;height:6mm}
+.ab .ans{display:block;color:#0b4f8a;font-style:italic;border-left:2px solid #0b4f8a;padding-left:2mm;margin-top:.8mm}
+.ab-foot{display:flex;justify-content:space-between;font-size:7.5pt;padding:1mm 0 0}
+.ab .grid2{grid-template-columns:1fr 1fr;gap:3mm}.ab .rule-grid{grid-template-columns:repeat(5,1fr);gap:2mm}.ab .rule-grid .card{font-size:8.5pt}
+@media screen{.print-only.preview{display:block;background:#888;padding:20px}.print-only.preview .ab{background:#fff;width:210mm;margin:0 auto 20px;padding:10mm}}
+</style>
+</head>
+<body>
+<div class="jps-homebar" role="navigation" aria-label="Schulnavigation"><a href="https://rauchclemens.github.io/">Zur Startseite</a><button type="button" id="teacher-toggle">Lehrkraftmodus</button></div>
+
+<header class="header"><div class="header-inner">
+  <a class="brand" href="#start"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#10283e"/><path d="M23 5 12 22h8l-3 13 12-19h-8Z" fill="#5bd6d8"/></svg><span>Elektrische Sicherheit &amp; Installationsschaltungen<small>DIGITALES ARBEITSHEFT · BVJ / BHF</small></span></a>
+  <div class="header-links"><span class="pill">BVJ · BHF · 7 Kapitel</span><a href="#material">Materialien</a><button type="button" data-report>Lernstand</button></div>
+  <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="learning-nav">☰ Lernweg</button>
+</div></header>
+
+<div class="layout">
+  <aside class="sidebar" id="learning-nav">
+    <div class="eyebrow">Dein Lernweg</div>
+    <nav id="nav"></nav>
+    <div class="sidebar-card">
+      <div class="eyebrow">Dein Fortschritt</div>
+      <div class="progress"><span id="progress-fill" style="width:0%"></span></div>
+      <div class="help" id="progress-text">0 von 7 Kapiteln abgeschlossen</div>
+      <div class="help" id="heft-progress">Kapitelprodukte gesichert: 0 von 7</div>
+      <div class="ruler"><strong class="xp" id="xp-total">0 XP</strong><button type="button" data-report class="small">Ansehen</button></div>
+      <p class="help">Dein Fortschritt bleibt in diesem Browser. Unter „Lernstand“ kannst du alles als PDF im Arbeitsblatt-Design speichern.</p>
+    </div>
+  </aside>
+
+  <main class="page" id="main">
+  <div id="banner"></div>
+
+  <!-- ================================================= START -->
+  <section class="chapter" id="start" data-title="Auftrag & Übersicht" data-sub="Dein Lernweg" data-num="00">
+    <div class="hero">
+      <div class="eyebrow">Berufsauftrag · Sicher arbeiten, richtig schalten</div>
+      <h1>Ein Kellerraum bekommt Licht. Arbeite sicher und plane die passende Installationsschaltung.</h1>
+      <p class="lead">Familie Rauch lässt ihren Keller neu installieren. Bevor du die erste Leitung anklemmst, musst du wissen, warum Strom gefährlich ist, wie du nach den fünf Sicherheitsregeln spannungsfrei arbeitest und wie du Schaltpläne liest. Am Ende wählst du für jeden Raum die passende Schaltung aus und begründest deine Wahl.</p>
+      <p class="small" style="color:#b9d0e2">Ohne Anmeldung. Dein Fortschritt wird in diesem Browser gespeichert.</p>
+      <div><span class="pill">BVJ · BHF</span> <span class="pill">7 Kapitel</span> <span class="pill">Arbeitsblätter als PDF</span></div>
+      <div class="actions"><a class="button primary" href="#k01">Mit Kapitel 01 beginnen →</a></div>
+      <div class="hero-visual">
+        <svg viewBox="0 0 760 230" aria-label="Kellerraum mit Ausschaltung und Warnzeichen">
+          <path d="M30 20 H520 V210 H230 M150 210 H30 Z" fill="none" stroke="#172e43" stroke-width="7"/>
+          <path d="M150 210 A80 80 0 0 1 230 130" fill="none" stroke="#9aaebe" stroke-width="1.2"/><line x1="230" y1="210" x2="230" y2="130" stroke="#9aaebe"/>
+          <line x1="30" y1="110" x2="80" y2="110" stroke="#172e43" stroke-width="2"/><text x="36" y="102" font-size="12" fill="#5d7083">von -F1</text>
+          <circle cx="92" cy="110" r="11" fill="#fff" stroke="#172e43" stroke-width="2"/><circle cx="92" cy="110" r="3" fill="#172e43"/><text x="70" y="136" font-size="13">-X1</text>
+          <path d="M103 110 H280 V82" fill="none" stroke="#172e43" stroke-width="2"/>
+          <g stroke="#172e43" stroke-width="1.8"><line x1="160" y1="118" x2="167" y2="102"/><line x1="168" y1="118" x2="175" y2="102"/><line x1="176" y1="118" x2="183" y2="102"/></g>
+          <circle cx="280" cy="65" r="22" fill="#ffe680" opacity=".6"/>
+          <circle cx="280" cy="65" r="16" fill="#fff" stroke="#172e43" stroke-width="2"/><line x1="268.7" y1="53.7" x2="291.3" y2="76.3" stroke="#172e43" stroke-width="2"/><line x1="291.3" y1="53.7" x2="268.7" y2="76.3" stroke="#172e43" stroke-width="2"/><text x="304" y="62" font-size="13">-E1</text>
+          <path d="M92 121 V182 H80" fill="none" stroke="#172e43" stroke-width="2"/>
+          <g stroke="#172e43" stroke-width="1.8"><line x1="84" y1="150" x2="100" y2="143"/><line x1="84" y1="157" x2="100" y2="150"/><line x1="84" y1="164" x2="100" y2="157"/></g>
+          <circle cx="74" cy="182" r="5.5" fill="#fff" stroke="#172e43" stroke-width="2"/><line x1="70" y1="178" x2="60" y2="160" stroke="#172e43" stroke-width="2"/><line x1="60" y1="160" x2="67" y2="155" stroke="#172e43" stroke-width="2"/><text x="100" y="196" font-size="13">-Q1</text>
+          <text x="400" y="190" font-size="13" fill="#5d7083">Kellerraum</text>
+          <g transform="translate(570 30)"><path d="M70 8 L135 120 H5 Z" fill="#f9c80e" stroke="#000" stroke-width="7" stroke-linejoin="round"/><path d="M78 40 L56 82 H72 L61 110 L89 66 H73 L84 40 Z" fill="#000"/><text x="70" y="160" font-size="13" text-anchor="middle" fill="#172e43" font-weight="700">Erst sicher – dann schalten.</text></g>
+        </svg>
+      </div>
+    </div>
+    <h2>Vom Stromunfall zur fertigen Schaltung</h2>
+    <p>Du arbeitest an echten Situationen aus der Elektroinstallation. Prüfe deine Ergebnisse direkt, halte jedes Kapitelprodukt im Heft fest und speichere am Ende alles als PDF-Arbeitsblätter.</p>
+    <div class="grid3" id="chapter-cards"></div>
+  </section>
+
+  <!-- ================================================= K01 -->
+  <section class="chapter" id="k01" data-title="Gefahren des Stroms" data-sub="Körperstrom, Wirkungen" data-num="01" data-thema="Gefahren des elektrischen Stroms">
+    <div class="eyebrow">01 – Verstehen · Digitales Arbeitsheft</div>
+    <h1>Warum kann ein „Schlag“ tödlich sein?</h1>
+    <p class="lead">Ein Kunde hat an seiner Waschmaschine „einen Schlag bekommen“. Das Metallgehäuse stand durch einen Isolationsfehler (Körperschluss) unter Spannung. Untersuche, welchen Weg der Strom nimmt, wie groß er wird und was er im Körper anrichtet.</p>
+    <details><summary>📖 Nachschlagen: Begriffe</summary><div><table>
+      <tr><th>Körperschluss</th><td>leitende Verbindung zwischen einem aktiven Leiter (z. B. L1) und dem leitfähigen Gehäuse (Körper) eines Betriebsmittels</td></tr>
+      <tr><th>Berührungsspannung U<sub>B</sub></th><td>Spannung, die beim Berühren zwischen Hand und Füßen am Körper anliegt</td></tr>
+      <tr><th>Körperwiderstand R<sub>K</sub></th><td>Rechenwert Hand–Fuß ≈ 1000 Ω; kleiner bei feuchter Haut und großer Kontaktfläche</td></tr>
+      <tr><th>U<sub>L</sub></th><td>dauernd zulässige Berührungsspannung: 50 V AC bzw. 120 V DC</td></tr>
+    </table></div></details>
+    <div class="note"><p><strong>Dein Auftrag in diesem Kapitel:</strong> Schalte die drei Zustände im Schaltbild durch, berechne den Körperstrom mit dem Rechner und halte fest, warum Strom für den Menschen gefährlich ist.</p></div>
+
+    <div class="figure-box" data-print>
+      <div class="tabs" id="t01"><button type="button" data-mode="normal" aria-pressed="true">Normalbetrieb</button><button type="button" data-mode="nope" aria-pressed="false">Körperschluss · PE unterbrochen</button><button type="button" data-mode="pe" aria-pressed="false">Körperschluss · PE intakt</button></div>
+      <svg viewBox="0 0 760 352" id="s01" aria-label="Fehlerstromkreis">
+        <defs><marker id="m01" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#c62828"/></marker></defs>
+        <rect x="20" y="30" width="110" height="170" rx="10" fill="#f5f8fb" stroke="#9eb4c7"/>
+        <text x="75" y="50" font-size="12" text-anchor="middle" font-weight="700">Transformator</text><text x="75" y="66" font-size="11" text-anchor="middle" fill="#5d7083">230/400 V</text>
+        <circle cx="75" cy="170" r="4" fill="#172e43"/><text x="84" y="190" font-size="10" fill="#5d7083">Sternpunkt</text>
+        <path d="M75 170 L100 110 H130" fill="none" stroke="#1d63b8" stroke-width="3"/>
+        <path d="M75 170 L95 60 H130" fill="none" stroke="#8b4a1c" stroke-width="3"/>
+        <!-- L1 -->
+        <line x1="130" y1="60" x2="200" y2="60" stroke="#8b4a1c" stroke-width="3.5"/>
+        <g id="f01"><rect x="200" y="50" width="44" height="20" fill="#fff" stroke="#172e43" stroke-width="2"/><line x1="200" y1="60" x2="244" y2="60" stroke="#172e43" stroke-width="2"/></g>
+        <text x="204" y="44" font-size="11" font-weight="700">-F1 B16</text>
+        <line x1="244" y1="60" x2="580" y2="60" stroke="#8b4a1c" stroke-width="3.5"/><text x="150" y="52" font-size="12" font-weight="700" fill="#8b4a1c">L1</text>
+        <!-- N -->
+        <line x1="130" y1="110" x2="620" y2="110" stroke="#1d63b8" stroke-width="3.5"/><text x="150" y="102" font-size="12" font-weight="700" fill="#1d63b8">N</text>
+        <!-- RB -->
+        <line x1="75" y1="174" x2="75" y2="300" stroke="#2f8a3c" stroke-width="3"/>
+        <g stroke="#172e43" stroke-width="2.4"><line x1="60" y1="300" x2="90" y2="300"/><line x1="65" y1="306" x2="85" y2="306"/><line x1="70" y1="312" x2="80" y2="312"/></g>
+        <text x="96" y="304" font-size="11">R<tspan font-size="8" dy="2">B</tspan><tspan dy="-2"> Betriebserder</tspan></text>
+        <!-- PE -->
+        <circle cx="75" cy="270" r="4" fill="#2f8a3c"/>
+        <line x1="75" y1="270" x2="690" y2="270" stroke="#2f8a3c" stroke-width="3.5" stroke-dasharray="10 5"/>
+        <line x1="690" y1="270" x2="690" y2="225" stroke="#2f8a3c" stroke-width="3.5" stroke-dasharray="10 5"/>
+        <line x1="690" y1="225" x2="660" y2="225" stroke="#2f8a3c" stroke-width="3.5" stroke-dasharray="10 5"/>
+        <text x="150" y="262" font-size="12" font-weight="700" fill="#2f8a3c">PE</text>
+        <g id="pebreak" display="none"><line x1="600" y1="258" x2="624" y2="282" stroke="#c62828" stroke-width="4"/><line x1="624" y1="258" x2="600" y2="282" stroke="#c62828" stroke-width="4"/><text x="560" y="296" font-size="11" fill="#c62828" font-weight="700">PE unterbrochen</text></g>
+        <!-- Gerät -->
+        <rect x="520" y="140" width="140" height="110" rx="8" fill="#e9eef3" stroke="#172e43" stroke-width="2.2"/>
+        <text x="590" y="240" font-size="11" text-anchor="middle" fill="#5d7083">Gerät · leitfähiger Körper</text>
+        <path d="M580 60 V195 H586" fill="none" stroke="#8b4a1c" stroke-width="3"/>
+        <rect x="586" y="186" width="28" height="18" fill="#fff" stroke="#172e43" stroke-width="2"/><text x="600" y="222" font-size="10" text-anchor="middle">Last</text>
+        <path d="M614 195 H620 V110" fill="none" stroke="#1d63b8" stroke-width="3"/>
+        <g id="fault01" display="none"><path d="M580 150 l-12 6 8 6 -14 8" fill="none" stroke="#c62828" stroke-width="3"/><text x="466" y="150" font-size="11" fill="#c62828" font-weight="700">Körperschluss</text></g>
+        <!-- Person -->
+        <g stroke="#172e43" stroke-width="3" fill="none" stroke-linecap="round">
+          <circle cx="440" cy="168" r="12" fill="#fff"/><line x1="440" y1="180" x2="440" y2="246"/><line x1="440" y1="196" x2="520" y2="200"/><line x1="440" y1="196" x2="415" y2="230"/><line x1="440" y1="246" x2="425" y2="316"/><line x1="440" y1="246" x2="455" y2="316"/>
+        </g>
+        <!-- Erde -->
+        <line x1="20" y1="320" x2="740" y2="320" stroke="#172e43" stroke-width="1.4"/>
+        <g stroke="#9aaebe" stroke-width="1.2" id="hatch"></g>
+        <!-- Strompfade -->
+        <path id="p-normal" d="M130 52 H576 V188 M624 188 V118 H130" fill="none" stroke="#e08a1e" stroke-width="2.6" stroke-dasharray="2 5" stroke-linecap="round"/>
+        <path id="p-nope" display="none" d="M250 66 H572 V156 L524 196 L446 200 L442 248 L430 314 L430 328 H82 V178" fill="none" stroke="#c62828" stroke-width="3" stroke-dasharray="9 5" marker-end="url(#m01)"/>
+        <path id="p-pe" display="none" d="M250 66 H572 V150 H652 V218 H682 V262 H82 V178" fill="none" stroke="#c62828" stroke-width="3" stroke-dasharray="9 5" marker-end="url(#m01)"/>
+        <text id="lbl-nope" display="none" x="300" y="347" font-size="12" fill="#c62828" font-weight="700">Fehlerstrom über den Menschen und das Erdreich</text>
+        <text id="lbl-pe" display="none" x="110" y="290" font-size="12" fill="#c62828" font-weight="700">Fehlerstrom über PE zurück zur Quelle → -F1 löst aus</text>
+      </svg>
+      <div class="circuit-status" id="st01"></div>
+      <div class="legend"><span style="--dot:#8b4a1c">L1 · Außenleiter (braun)</span><span style="--dot:#1d63b8">N · Neutralleiter (blau)</span><span style="--dot:#2f8a3c">PE · Schutzleiter (grün-gelb, gestrichelt)</span><span style="--dot:#e08a1e">Betriebsstrom</span><span style="--dot:#c62828">Fehlerstrom</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Körperstrom-Rechner</h3>
+      <div class="slider-row"><label for="u01">Berührungsspannung</label><select id="u01"><option>12</option><option>24</option><option>50</option><option>120</option><option selected>230</option><option>400</option></select><span>V</span></div>
+      <div class="slider-row"><label for="r01">Körperwiderstand R<sub>K</sub></label><input type="range" id="r01" min="500" max="5000" step="50" value="1000"><span id="rv01">1000 Ω</span></div>
+      <div class="formula" id="f01out"></div>
+      <div id="b01"></div>
+    </div>
+
+    <h2>Was der Strom im Körper bewirkt</h2>
+    <div class="table-wrap" data-print><table>
+      <tr><th style="width:24%">Wirkung</th><th>Folgen</th></tr>
+      <tr><td><b>Wärmewirkung</b></td><td>Verbrennungen an Ein- und Austrittsstelle (Strommarken), innere Verbrennungen; Lichtbogen: Verbrennungen, „Verblitzen“ der Augen</td></tr>
+      <tr><td><b>Chemische Wirkung</b></td><td>Zersetzung von Blut und Zellflüssigkeit (Elektrolyse) → Vergiftung, Nierenversagen, oft erst Stunden später</td></tr>
+      <tr><td><b>Muskelwirkung</b></td><td>Verkrampfung: Loslassen unmöglich (ab ca. 10 mA), Atemlähmung, Sturz und Folgeunfälle</td></tr>
+      <tr><td><b>Wirkung auf das Herz</b></td><td>Herzrhythmusstörungen, <b>Herzkammerflimmern</b> → Kreislaufstillstand (häufigste Todesursache)</td></tr>
+    </table></div>
+    <div class="note warn" data-print><p><strong>Merke:</strong> Nicht die Spannung, sondern der <b>Strom durch den Körper</b> schädigt. Die Gefahr hängt ab von Stromstärke, Einwirkdauer, Stromweg (über das Herz!), Stromart und Körperwiderstand.</p></div>
+    <div class="video-slot" data-video="k01" data-q="Wirkung elektrischer Strom auf den Menschen"></div>
+
+    <h2>Kurz prüfen: Gefahren richtig einschätzen</h2>
+    <div class="check-grid" data-checks="k01"></div>
+    <details><summary>Gezielte Hilfe öffnen · drei Stufen</summary><div>
+      <div class="help-level"><strong>Stufe 1:</strong> Schau im Schaltbild, über welche Leiter der rote Fehlerstrom zurück zum Sternpunkt fließt.</div>
+      <div class="help-level"><strong>Stufe 2:</strong> Ohmsches Gesetz: I = U / R. Rechne mA aus, indem du A mit 1000 multiplizierst.</div>
+      <div class="help-level"><strong>Stufe 3:</strong> 230 V / 750 Ω = 0,3067 A ≈ 307 mA.</div>
+    </div></details>
+    <div class="product" data-product="k01"></div>
+    <div class="finish" data-finish="k01"></div>
+  </section>
+
+  <!-- ================================================= K02 -->
+  <section class="chapter" id="k02" data-title="Gefährdung & Erste Hilfe" data-sub="Strom-Zeit-Bereiche" data-num="02" data-thema="Gefährdungsbereiche und Erste Hilfe">
+    <div class="eyebrow">02 – Bewerten · Digitales Arbeitsheft</div>
+    <h1>Wie lange ist zu lange?</h1>
+    <p class="lead">Ob ein Stromunfall glimpflich ausgeht, hängt von der Stromstärke <i>und</i> der Einwirkdauer ab. Lies im Strom-Zeit-Diagramm ab, wann es lebensgefährlich wird, und lege fest, wie du bei einem Unfall richtig hilfst.</p>
+    <div class="note"><p><strong>Dein Auftrag in diesem Kapitel:</strong> Stelle mit den Reglern verschiedene Unfälle ein, ordne die Bereiche AC-1 bis AC-4 zu und bringe die Erste-Hilfe-Schritte in die richtige Reihenfolge.</p></div>
+    <div class="figure-box" data-print>
+      <svg viewBox="0 0 420 290" id="s02" aria-label="Strom-Zeit-Diagramm"></svg>
+      <figcaption>Wirkungsbereiche von Wechselstrom 50 Hz, Stromweg linke Hand – Füße, vereinfacht nach DIN IEC/TS 60479-1.</figcaption>
+      <div class="noprint">
+        <div class="slider-row"><label for="i02">Körperstrom I</label><input type="range" id="i02" min="-1" max="4" step="0.01" value="2.36"><span id="iv02"></span></div>
+        <div class="slider-row"><label for="z02">Einwirkdauer t</label><input type="range" id="z02" min="1" max="4" step="0.01" value="2.7"><span id="zv02"></span></div>
+        <div class="circuit-status" id="st02"></div>
+      </div>
+    </div>
+    <div class="table-wrap" data-print><table>
+      <tr><th>Bereich</th><th>Wirkung</th></tr>
+      <tr><td style="background:#dff0d8"><b>AC-1</b></td><td>wahrnehmbar, meist keine Reaktion (Schwelle a ≈ 0,5 mA)</td></tr>
+      <tr><td style="background:#fcf4c4"><b>AC-2</b></td><td>Kribbeln, unwillkürliche Muskelreaktion, in der Regel keine schädlichen Folgen</td></tr>
+      <tr><td style="background:#fbd9a8"><b>AC-3</b></td><td>Verkrampfung, Loslassen unmöglich (Loslassschwelle b ≈ 10 mA), Atembeschwerden, Herzrhythmusstörungen</td></tr>
+      <tr><td style="background:#f6b3b3"><b>AC-4</b></td><td><b>Herzkammerflimmern</b>, Herzstillstand, schwere Verbrennungen, <b>Lebensgefahr</b></td></tr>
+    </table></div>
+    <div class="note success" data-print><p><strong>Personenschutz:</strong> Ein Fehlerstrom-Schutzschalter (RCD) mit <b>I<sub>Δn</sub> = 30 mA</b> schaltet in höchstens <b>0,3 s</b> ab, meist deutlich schneller. Damit bleibt der Körperstrom unterhalb des Bereichs AC-4.</p></div>
+
+    <h2>Erste Hilfe bei Stromunfällen (bis 1000 V)</h2>
+    <div class="rule-grid" data-print>
+      <div class="card"><span class="num">1</span><br><b>Eigenschutz</b><br>Verunglückten nicht berühren, solange er unter Spannung steht.</div>
+      <div class="card"><span class="num">2</span><br><b>Stromkreis unterbrechen</b><br>Not-Aus, LS-Schalter aus, Stecker ziehen.</div>
+      <div class="card"><span class="num">3</span><br><b>Notruf 112</b><br>Wo? Was? Wie viele? Warten auf Rückfragen.</div>
+      <div class="card"><span class="num">4</span><br><b>Bewusstsein &amp; Atmung</b><br>prüfen, ggf. stabile Seitenlage.</div>
+      <div class="card"><span class="num">5</span><br><b>Wiederbelebung</b><br>30 × drücken : 2 × beatmen, AED holen lassen.</div>
+    </div>
+    <div class="note alarm"><p><strong>Hochspannung (über 1 kV):</strong> Abstand halten, mindestens 5 m. Nur das Fachpersonal des Netzbetreibers darf freischalten. Nach <b>jedem</b> Stromunfall gehört der Verletzte zum Arzt, denn Herzrhythmusstörungen können noch Stunden später auftreten.</p></div>
+    <div class="video-slot" data-video="k02" data-q="Erste Hilfe Stromunfall"></div>
+    <h2>Kurz prüfen: Bereiche und Notfallablauf</h2>
+    <div class="check-grid" data-checks="k02"></div>
+    <details><summary>Gezielte Hilfe öffnen · drei Stufen</summary><div>
+      <div class="help-level"><strong>Stufe 1:</strong> Stelle den Strom und die Zeit mit den Reglern ein. Die Farbe des Punkts zeigt den Bereich.</div>
+      <div class="help-level"><strong>Stufe 2:</strong> Rechts der Kurve c1 beginnt AC-4. Je länger der Strom fließt, desto kleiner ist der Strom, der für Kammerflimmern genügt.</div>
+      <div class="help-level"><strong>Stufe 3:</strong> Beim Helfen gilt: erst sich selbst schützen, dann den Strom abschalten, dann Hilfe rufen.</div>
+    </div></details>
+    <div class="product" data-product="k02"></div>
+    <div class="finish" data-finish="k02"></div>
+  </section>
+
+  <!-- ================================================= K03 -->
+  <section class="chapter" id="k03" data-title="Fünf Sicherheitsregeln" data-sub="DIN VDE 0105-100" data-num="03" data-thema="Die fünf Sicherheitsregeln">
+    <div class="eyebrow">03 – Handeln · Digitales Arbeitsheft</div>
+    <h1>Spannungsfrei, bevor die Zange kommt</h1>
+    <p class="lead">Im Keller soll die Deckenleuchte getauscht werden. Vor jeder Arbeit stellst du nach DIN VDE 0105-100 den spannungsfreien Zustand her, und zwar <b>in einer festen Reihenfolge</b>.</p>
+    <div class="note"><p><strong>Dein Auftrag in diesem Kapitel:</strong> Ordne die fünf Sicherheitsregeln, führe die Freischaltung in der Simulation korrekt durch und begründe, warum du richtig prüfst.</p></div>
+    <div class="rule-grid" data-print>
+      <div class="card"><span class="num">1</span><svg viewBox="0 0 70 60"><line x1="8" y1="48" x2="24" y2="48" stroke="#172e43" stroke-width="3"/><line x1="24" y1="48" x2="44" y2="24" stroke="#172e43" stroke-width="3.4"/><line x1="46" y1="48" x2="62" y2="48" stroke="#172e43" stroke-width="3"/><circle cx="24" cy="48" r="3.4" fill="#172e43"/></svg><b>Freischalten</b><br>allpolig trennen: LS aus, Sicherung heraus</div>
+      <div class="card"><span class="num">2</span><svg viewBox="0 0 70 60"><rect x="18" y="26" width="34" height="28" rx="3" fill="#c62828"/><path d="M25 26 V18 a10 10 0 0 1 20 0 V26" fill="none" stroke="#172e43" stroke-width="4"/><circle cx="35" cy="37" r="3.5" fill="#fff"/><rect x="33.5" y="38" width="3" height="9" fill="#fff"/></svg><b>Gegen Wiedereinschalten sichern</b><br>Sperre, Schloss, Verbotsschild</div>
+      <div class="card"><span class="num">3</span><svg viewBox="0 0 70 62"><rect x="6" y="8" width="18" height="34" rx="4" fill="#f2c200" stroke="#172e43" stroke-width="1.5"/><rect x="10" y="13" width="10" height="13" fill="#222"/><line x1="15" y1="42" x2="15" y2="56" stroke="#172e43" stroke-width="2.5"/><rect x="46" y="14" width="14" height="26" rx="4" fill="#f2c200" stroke="#172e43" stroke-width="1.5"/><line x1="53" y1="40" x2="53" y2="56" stroke="#172e43" stroke-width="2.5"/><path d="M24 20 C 34 2, 40 2, 46 22" fill="none" stroke="#172e43" stroke-width="2"/></svg><b>Spannungsfreiheit feststellen</b><br>allpolig, zweipoliger Prüfer</div>
+      <div class="card"><span class="num">4</span><svg viewBox="0 0 70 60"><g stroke="#172e43" stroke-width="2.4"><line x1="12" y1="6" x2="12" y2="26"/><line x1="26" y1="6" x2="26" y2="26"/><line x1="40" y1="6" x2="40" y2="26"/><line x1="12" y1="26" x2="54" y2="26" stroke="#c62828" stroke-width="3"/><line x1="54" y1="26" x2="54" y2="40"/><line x1="44" y1="40" x2="64" y2="40" stroke-width="3"/><line x1="47" y1="46" x2="61" y2="46"/><line x1="50" y1="52" x2="58" y2="52"/></g></svg><b>Erden und kurzschließen</b><br>erst erden, dann kurzschließen</div>
+      <div class="card"><span class="num">5</span><svg viewBox="0 0 70 60"><rect x="6" y="20" width="58" height="10" fill="#c62828"/><g fill="#fff"><rect x="14" y="20" width="8" height="10"/><rect x="30" y="20" width="8" height="10"/><rect x="46" y="20" width="8" height="10"/></g><line x1="12" y1="30" x2="12" y2="54" stroke="#172e43" stroke-width="3"/><line x1="58" y1="30" x2="58" y2="54" stroke="#172e43" stroke-width="3"/></svg><b>Benachbarte Teile abdecken</b><br>oder abschranken</div>
+    </div>
+    <details><summary>📖 Nachschlagen: Die Regeln im Detail</summary><div>
+      <p><b>1 Freischalten:</b> Anlage allpolig vom Netz trennen. Im Wohnbau: den passenden LS-Schalter ausschalten. Achte darauf, dass du den <i>richtigen</i> Stromkreis erwischst.</p>
+      <p><b>2 Sichern:</b> Sperrelement oder Vorhängeschloss am LS anbringen, Schmelzeinsätze mitnehmen, Schild „Nicht schalten – Es wird gearbeitet“ mit Ort, Datum und Name.</p>
+      <p><b>3 Spannungsfreiheit feststellen:</b> an der Arbeitsstelle mit einem zweipoligen Spannungsprüfer nach DIN EN 61243-3 zwischen allen Leitern messen (L–N, L–PE, N–PE). Den Prüfer <b>unmittelbar vorher und nachher</b> an einer bekannten Spannungsquelle testen. Einpolige Phasenprüfer sind dafür nicht zulässig.</p>
+      <p><b>4 Erden und kurzschließen:</b> Pflicht über 1 kV. In Niederspannungsanlagen nötig, wenn Gefahr durch Fremdeinspeisung besteht (Photovoltaik, Notstromaggregat, Freileitung).</p>
+      <p><b>5 Abdecken oder abschranken:</b> wenn in der Nähe Teile weiter unter Spannung stehen.</p>
+      <p>Nach den Arbeiten werden die Maßnahmen in <b>umgekehrter Reihenfolge</b> aufgehoben.</p>
+    </div></details>
+
+    <h2>Simulation: Leuchte im Keller freischalten</h2>
+    <div class="figure-box">
+      <div class="sim-panel">
+        <div>
+          <svg viewBox="0 0 420 250" id="s03" aria-label="Unterverteilung und Arbeitsstelle">
+            <rect x="10" y="10" width="170" height="230" rx="10" fill="#f5f8fb" stroke="#9eb4c7"/><text x="95" y="30" font-size="12" text-anchor="middle" font-weight="700">Unterverteilung</text>
+            <g class="klick" id="lsF1"><rect x="30" y="50" width="56" height="90" rx="6" fill="#fff" stroke="#172e43" stroke-width="2"/><rect class="lever" x="49" y="66" width="18" height="26" rx="3" fill="#155fc5"/><text x="58" y="125" font-size="11" text-anchor="middle" font-weight="700">-F1</text><text x="58" y="158" font-size="10" text-anchor="middle">Küche</text><text class="state" x="58" y="172" font-size="10" text-anchor="middle" fill="#126c50">EIN</text></g>
+            <g class="klick" id="lsF2"><rect x="104" y="50" width="56" height="90" rx="6" fill="#fff" stroke="#172e43" stroke-width="2"/><rect class="lever" x="123" y="66" width="18" height="26" rx="3" fill="#155fc5"/><text x="132" y="125" font-size="11" text-anchor="middle" font-weight="700">-F2</text><text x="132" y="158" font-size="10" text-anchor="middle">Keller</text><text class="state" x="132" y="172" font-size="10" text-anchor="middle" fill="#126c50">EIN</text></g>
+            <g id="lock03" display="none"><rect x="118" y="182" width="28" height="22" rx="3" fill="#c62828"/><path d="M123 182 V176 a9 9 0 0 1 18 0 V182" fill="none" stroke="#172e43" stroke-width="3"/><text x="132" y="226" font-size="9" text-anchor="middle" fill="#c62828" font-weight="700">gesichert</text></g>
+            <path d="M160 95 H230 V120" fill="none" stroke="#8b4a1c" stroke-width="3" id="w03"/>
+            <rect x="215" y="120" width="190" height="110" rx="10" fill="#fff" stroke="#9eb4c7"/><text x="310" y="140" font-size="12" text-anchor="middle" font-weight="700">Arbeitsstelle: Leuchte -E1</text>
+            <g font-size="13" font-weight="700" text-anchor="middle">
+              <rect x="240" y="160" width="40" height="34" rx="4" fill="#f3e7dc" stroke="#8b4a1c" stroke-width="2"/><text x="260" y="182" fill="#8b4a1c">L</text>
+              <rect x="290" y="160" width="40" height="34" rx="4" fill="#e1ecf8" stroke="#1d63b8" stroke-width="2"/><text x="310" y="182" fill="#1d63b8">N</text>
+              <rect x="340" y="160" width="40" height="34" rx="4" fill="#e3f2e5" stroke="#2f8a3c" stroke-width="2"/><text x="360" y="182" fill="#2f8a3c">PE</text>
+            </g>
+            <text x="310" y="215" font-size="10" text-anchor="middle" fill="#5d7083">Klemmen an der Leuchte</text>
+          </svg>
+          <p class="help">Klicke auf einen LS-Schalter, um ihn aus- oder einzuschalten.</p>
+        </div>
+        <div>
+          <div class="display" id="disp03">– – – V</div>
+          <div class="mode-switch">
+            <button type="button" id="b03lock">🔒 Sperre + Schild anbringen</button>
+            <button type="button" id="b03test">Prüfer an bekannter Quelle testen</button>
+          </div>
+          <div class="mode-switch">
+            <button type="button" data-m="LN">Messen L–N</button><button type="button" data-m="LPE">Messen L–PE</button><button type="button" data-m="NPE">Messen N–PE</button>
+          </div>
+          <ul class="steplist" id="steps03"></ul>
+          <div class="circuit-status" id="st03">Ausgangslage: Alle Stromkreise sind eingeschaltet.</div>
+          <button type="button" id="b03reset" class="small" style="margin-top:8px">Simulation neu starten</button>
+        </div>
+      </div>
+    </div>
+    <div class="video-slot" data-video="k03" data-q="5 Sicherheitsregeln Elektrotechnik"></div>
+    <h2>Kurz prüfen: Regeln sicher anwenden</h2>
+    <div class="check-grid" data-checks="k03"></div>
+    <details><summary>Gezielte Hilfe öffnen · drei Stufen</summary><div>
+      <div class="help-level"><strong>Stufe 1:</strong> Eselsbrücke: <b>F</b>reischalten – <b>S</b>ichern – <b>F</b>eststellen – <b>E</b>rden – <b>A</b>bdecken.</div>
+      <div class="help-level"><strong>Stufe 2:</strong> In der Simulation arbeitest du im Keller. Welcher LS gehört dazu?</div>
+      <div class="help-level"><strong>Stufe 3:</strong> Reihenfolge: F2 aus → sichern → Prüfer testen → L–N, L–PE, N–PE messen → Prüfer erneut testen.</div>
+    </div></details>
+    <div class="product" data-product="k03"></div>
+    <div class="finish" data-finish="k03"></div>
+  </section>
+
+  <!-- ================================================= K04 -->
+  <section class="chapter" id="k04" data-title="Schutz & Leiter" data-sub="LS, RCD, Schutzklassen" data-num="04" data-thema="Schutzeinrichtungen und Leiter">
+    <div class="eyebrow">04 – Verstehen · Digitales Arbeitsheft</div>
+    <h1>Wer schaltet ab, wenn etwas schiefgeht?</h1>
+    <p class="lead">Jeder Stromkreis beginnt in der Unterverteilung mit Schutzeinrichtungen. Der Leitungsschutzschalter (LS) schützt die Leitung, der Fehlerstrom-Schutzschalter (RCD) schützt den Menschen. Finde heraus, wer in welchem Fehlerfall auslöst – und wo beide machtlos sind.</p>
+    <div class="note"><p><strong>Dein Auftrag in diesem Kapitel:</strong> Spiele die Fehlerfälle durch, ordne Leiterfarben und Schutzklassen zu und erkläre einem Kunden den Unterschied zwischen LS und RCD.</p></div>
+    <div class="figure-box" data-print>
+      <div class="tabs" id="t04">
+        <button type="button" data-f="ueber" aria-pressed="true">Überlast</button><button type="button" data-f="kurz" aria-pressed="false">Kurzschluss L–N</button><button type="button" data-f="koerper" aria-pressed="false">Körperschluss mit PE</button><button type="button" data-f="person" aria-pressed="false">Person berührt L (Erde)</button><button type="button" data-f="ln" aria-pressed="false">Person zwischen L und N</button>
+      </div>
+      <svg viewBox="0 0 790 210" id="s04" aria-label="LS-Schalter und RCD">
+        <g id="box-rcd"><rect x="40" y="20" width="250" height="170" rx="12" fill="#f5f8fb" stroke="#9eb4c7" stroke-width="2"/></g>
+        <g stroke="#172e43" stroke-width="2.2" transform="translate(80 30)">
+          <line x1="40" y1="5" x2="40" y2="45"/><line x1="80" y1="5" x2="80" y2="45"/><line x1="40" y1="85" x2="26" y2="48"/><line x1="80" y1="85" x2="66" y2="48"/><line x1="40" y1="85" x2="40" y2="140"/><line x1="80" y1="85" x2="80" y2="140"/>
+          <line x1="33" y1="66" x2="73" y2="66" stroke-width="1.4" stroke-dasharray="4 3"/><line x1="33" y1="66" x2="10" y2="66" stroke-width="1.4" stroke-dasharray="4 3"/><line x1="10" y1="66" x2="10" y2="92" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <rect x="-4" y="92" width="28" height="20" fill="#fff" stroke-width="1.6"/><ellipse cx="60" cy="118" rx="28" ry="7" fill="none" stroke-width="1.6"/><line x1="24" y1="102" x2="32" y2="116" stroke-width="1.2"/>
+        </g>
+        <text x="80" y="155" font-size="13" text-anchor="middle" font-weight="700" transform="translate(4 0)">IΔ</text>
+        <text x="210" y="70" font-size="14" font-weight="700">-F2 RCD</text><text x="210" y="90" font-size="12" fill="#5d7083">I<tspan font-size="9" dy="3">Δn</tspan><tspan dy="-3"> = 30 mA</tspan></text>
+        <text x="165" y="182" font-size="12" text-anchor="middle" id="res-rcd" font-weight="700"></text>
+        <g id="box-ls"><rect x="330" y="20" width="200" height="170" rx="12" fill="#f5f8fb" stroke="#9eb4c7" stroke-width="2"/></g>
+        <g stroke="#172e43" stroke-width="2.2" transform="translate(380 30)">
+          <line x1="40" y1="5" x2="40" y2="40"/><line x1="34" y1="34" x2="46" y2="46"/><line x1="46" y1="34" x2="34" y2="46"/><line x1="40" y1="85" x2="26" y2="48"/><line x1="40" y1="85" x2="40" y2="140"/>
+          <line x1="33" y1="66" x2="8" y2="66" stroke-width="1.4" stroke-dasharray="4 3"/><line x1="8" y1="66" x2="8" y2="92" stroke-width="1.4" stroke-dasharray="4 3"/><rect x="-6" y="92" width="28" height="20" fill="#fff" stroke-width="1.6"/>
+        </g>
+        <text x="388" y="138" font-size="12" text-anchor="middle" font-weight="700">I&gt;</text>
+        <text x="455" y="70" font-size="14" font-weight="700">-F1 LS</text><text x="455" y="90" font-size="12" fill="#5d7083">B16</text>
+        <text x="430" y="182" font-size="12" text-anchor="middle" id="res-ls" font-weight="700"></text>
+        <text x="560" y="60" font-size="12" font-weight="700" fill="#172e43">Fehlerstrom</text><text x="560" y="78" font-size="12" id="info-i" fill="#5d7083"></text>
+        <text x="560" y="110" font-size="12" font-weight="700" fill="#172e43">Differenzstrom</text><text x="560" y="128" font-size="12" id="info-d" fill="#5d7083"></text>
+      </svg>
+      <div class="circuit-status" id="st04"></div>
+    </div>
+    <h2>Leiterkennzeichnung und Schutzklassen</h2>
+    <div class="grid2" data-print>
+      <div class="table-wrap"><table>
+        <tr><th>Leiter</th><th>Zeichen</th><th>Aderfarbe</th></tr>
+        <tr><td>Außenleiter</td><td>L1/L2/L3</td><td><span class="tag" style="background:#8b4a1c;color:#fff">braun</span><span class="tag" style="background:#111;color:#fff">schwarz</span><span class="tag" style="background:#888;color:#fff">grau</span></td></tr>
+        <tr><td>Neutralleiter</td><td>N</td><td><span class="tag" style="background:#1d63b8;color:#fff">blau</span></td></tr>
+        <tr><td>Schutzleiter</td><td>PE</td><td><span class="tag" style="background:repeating-linear-gradient(90deg,#2f8a3c 0 8px,#f2c200 8px 16px);color:#000">grün-gelb</span></td></tr>
+      </table></div>
+      <div class="table-wrap"><table>
+        <tr><th>Symbol</th><th>Schutzklasse</th></tr>
+        <tr><td><svg viewBox="0 0 60 60" width="34"><circle cx="30" cy="30" r="26" fill="none" stroke="#172e43" stroke-width="3"/><line x1="30" y1="12" x2="30" y2="32" stroke="#172e43" stroke-width="3"/><line x1="16" y1="32" x2="44" y2="32" stroke="#172e43" stroke-width="3"/><line x1="20" y1="38" x2="40" y2="38" stroke="#172e43" stroke-width="3"/><line x1="25" y1="44" x2="35" y2="44" stroke="#172e43" stroke-width="3"/></svg></td><td><b>I</b> · Schutzleiteranschluss (Waschmaschine)</td></tr>
+        <tr><td><svg viewBox="0 0 60 60" width="34"><rect x="6" y="6" width="48" height="48" fill="none" stroke="#172e43" stroke-width="3"/><rect x="17" y="17" width="26" height="26" fill="none" stroke="#172e43" stroke-width="3"/></svg></td><td><b>II</b> · Schutzisolierung, kein PE (Föhn)</td></tr>
+        <tr><td><svg viewBox="0 0 60 60" width="34"><path d="M30 4 L56 30 L30 56 L4 30 Z" fill="none" stroke="#172e43" stroke-width="3"/><text x="30" y="36" font-size="16" font-weight="bold" text-anchor="middle" font-family="Times New Roman,serif">III</text></svg></td><td><b>III</b> · Schutzkleinspannung SELV (12-V-Leuchte)</td></tr>
+      </table></div>
+    </div>
+    <div class="note warn" data-print><p><strong>Merke:</strong> Der LS schützt die <b>Leitung</b> vor Überlast und Kurzschluss. Der RCD schützt den <b>Menschen</b>, weil er schon bei 30 mA Differenzstrom abschaltet. Steht eine Person isoliert und berührt L und N gleichzeitig, erkennt <b>keine</b> der beiden Einrichtungen einen Fehler.</p></div>
+    <div class="video-slot" data-video="k04" data-q="FI Schutzschalter Funktion erklärt"></div>
+    <h2>Kurz prüfen: Schutz richtig zuordnen</h2>
+    <div class="check-grid" data-checks="k04"></div>
+    <details><summary>Gezielte Hilfe öffnen · drei Stufen</summary><div>
+      <div class="help-level"><strong>Stufe 1:</strong> Der RCD vergleicht den Strom, der über L hinfließt, mit dem, der über N zurückkommt.</div>
+      <div class="help-level"><strong>Stufe 2:</strong> Fließt der Strom vollständig über L hin und N zurück, gibt es keinen Differenzstrom, auch wenn er durch einen Menschen fließt.</div>
+      <div class="help-level"><strong>Stufe 3:</strong> Bei B16 steht B für die Auslösecharakteristik und 16 für den Bemessungsstrom in Ampere.</div>
+    </div></details>
+    <div class="product" data-product="k04"></div>
+    <div class="finish" data-finish="k04"></div>
+  </section>
+
+  <!-- ================================================= K05 -->
+  <section class="chapter" id="k05" data-title="Schaltzeichen" data-sub="DIN EN 60617, Kennbuchstaben" data-num="05" data-thema="Schaltzeichen und Kennbuchstaben">
+    <div class="eyebrow">05 – Lesen · Digitales Arbeitsheft</div>
+    <h1>Die Sprache der Schaltpläne</h1>
+    <p class="lead">Schaltpläne verstehen alle Elektroniker, weil die Zeichen genormt sind: Schaltzeichen nach <b>DIN EN 60617</b>, Kennbuchstaben nach <b>DIN EN 81346-2</b>. Jedes Betriebsmittel erhält ein Referenzkennzeichen wie <b>-Q1</b> (erster Schalter) oder <b>-E1</b> (erste Leuchte).</p>
+    <div class="note"><p><strong>Dein Auftrag in diesem Kapitel:</strong> Erkenne die Schaltzeichen, ordne ihnen Kennbuchstaben zu und lege dir einen eigenen Spickzettel an.</p></div>
+    <div class="table-wrap" data-print><table>
+      <tr><th>Betriebsmittel</th><th style="text-align:center">Stromlaufplan</th><th style="text-align:center">Installationsplan</th><th style="text-align:center">Kennb.</th></tr>
+      <tr><td><b>Leuchte</b> allgemein</td><td style="text-align:center" data-sym="leuchteS"></td><td style="text-align:center" data-sym="leuchteI"></td><td style="text-align:center"><b>E</b></td></tr>
+      <tr><td><b>Ausschalter</b> (Schließer)</td><td style="text-align:center" data-sym="schliesser"></td><td style="text-align:center" data-sym="ausI"></td><td style="text-align:center"><b>Q</b></td></tr>
+      <tr><td><b>Serienschalter</b></td><td style="text-align:center" data-sym="serieS"></td><td style="text-align:center" data-sym="serieI"></td><td style="text-align:center"><b>Q</b></td></tr>
+      <tr><td><b>Wechselschalter</b></td><td style="text-align:center" data-sym="wechsler"></td><td style="text-align:center" data-sym="wechselI"></td><td style="text-align:center"><b>Q</b></td></tr>
+      <tr><td><b>Kreuzschalter</b></td><td style="text-align:center"><small>zwei gekoppelte Wechsler</small></td><td style="text-align:center" data-sym="kreuzI"></td><td style="text-align:center"><b>Q</b></td></tr>
+      <tr><td><b>Steckdose</b> mit Schutzkontakt</td><td style="text-align:center">–</td><td style="text-align:center" data-sym="dose"></td><td style="text-align:center"><b>X</b></td></tr>
+      <tr><td><b>Sicherung</b> allgemein</td><td style="text-align:center" data-sym="sicherung"></td><td style="text-align:center"><small>wie Stromlaufplan</small></td><td style="text-align:center"><b>F</b></td></tr>
+      <tr><td><b>Abzweigdose</b></td><td style="text-align:center"><small>leitende Verbindung ●</small></td><td style="text-align:center" data-sym="abzweig"></td><td style="text-align:center"><b>X</b></td></tr>
+      <tr><td><b>Leitung</b> mit 3 Adern</td><td style="text-align:center"><small>jede Ader einzeln</small></td><td style="text-align:center" data-sym="leitung3"></td><td style="text-align:center"><b>W</b></td></tr>
+    </table></div>
+    <div class="note warn" data-print><p><strong>Merke:</strong> Schaltzeichen im Stromlaufplan werden immer im <b>unbetätigten, stromlosen Zustand</b> gezeichnet. Die Zahl der Schrägstriche auf einer Leitung im Installationsplan gibt die Aderzahl an.</p></div>
+    <div class="video-slot" data-video="k05" data-q="Schaltzeichen Elektroinstallation Installationsplan"></div>
+    <h2>Kurz prüfen: Zeichen erkennen</h2>
+    <div class="check-grid" data-checks="k05"></div>
+    <details><summary>Gezielte Hilfe öffnen · drei Stufen</summary><div>
+      <div class="help-level"><strong>Stufe 1:</strong> Im Installationsplan haben Schalter einen kleinen Kreis mit „Fahnen“. Zähle die Fahnen und die Richtungen.</div>
+      <div class="help-level"><strong>Stufe 2:</strong> 1 Fahne = Ausschalter, 2 Fahnen auf einer Seite = Serienschalter, je eine Fahne in Gegenrichtung = Wechselschalter, X-Form = Kreuzschalter.</div>
+      <div class="help-level"><strong>Stufe 3:</strong> E = Licht erzeugen, Q = Energie schalten, F = schützen, X = verbinden.</div>
+    </div></details>
+    <div class="product" data-product="k05"></div>
+    <div class="finish" data-finish="k05"></div>
+  </section>
+
+  <!-- ================================================= K06 -->
+  <section class="chapter" id="k06" data-title="Schaltplanarten" data-sub="Ausschaltung lesen" data-num="06" data-thema="Schaltplanarten – Ausschaltung">
+    <div class="eyebrow">06 – Planen · Digitales Arbeitsheft</div>
+    <h1>Eine Schaltung, zwei Pläne</h1>
+    <p class="lead">Im Kellerraum soll die Deckenleuchte von der Tür aus geschaltet werden: eine <b>Ausschaltung</b>. Der Installationsplan zeigt, <i>wo</i> du montierst. Der Stromlaufplan zeigt, <i>wie</i> die Schaltung funktioniert.</p>
+    <div class="note"><p><strong>Dein Auftrag in diesem Kapitel:</strong> Vergleiche beide Pläne, schalte die Leuchte im Stromlaufplan ein und beschreibe den Stromweg von L1 bis N.</p></div>
+    <div class="grid2" data-print>
+      <div class="figure-box" style="margin:0">
+        <svg viewBox="0 0 300 220" aria-label="Installationsplan Ausschaltung">
+          <path d="M20 20 H280 V200 H120 M80 200 H20 Z" fill="none" stroke="#172e43" stroke-width="6"/>
+          <path d="M80 200 A40 40 0 0 1 120 160" fill="none" stroke="#9aaebe"/><line x1="120" y1="200" x2="120" y2="160" stroke="#9aaebe"/>
+          <text x="196" y="185" font-size="11" fill="#5d7083">Kellerraum</text>
+          <line x1="20" y1="120" x2="44" y2="120" stroke="#172e43" stroke-width="1.6"/><text x="26" y="112" font-size="9">von -F1</text>
+          <circle cx="52" cy="120" r="7" fill="#fff" stroke="#172e43" stroke-width="1.6"/><circle cx="52" cy="120" r="2" fill="#172e43"/><text x="58" y="140" font-size="10">-X1</text>
+          <path d="M59 120 H150 V82" fill="none" stroke="#172e43" stroke-width="1.6"/>
+          <g stroke="#172e43" stroke-width="1.3"><line x1="92" y1="126" x2="97" y2="114"/><line x1="97" y1="126" x2="102" y2="114"/><line x1="102" y1="126" x2="107" y2="114"/></g>
+          <circle cx="150" cy="70" r="12" fill="#fff" stroke="#172e43" stroke-width="1.7"/><line x1="141.5" y1="61.5" x2="158.5" y2="78.5" stroke="#172e43" stroke-width="1.7"/><line x1="158.5" y1="61.5" x2="141.5" y2="78.5" stroke="#172e43" stroke-width="1.7"/><text x="167" y="66" font-size="10">-E1</text>
+          <path d="M52 127 V180 H42" fill="none" stroke="#172e43" stroke-width="1.6"/>
+          <g stroke="#172e43" stroke-width="1.3"><line x1="46" y1="155" x2="58" y2="150"/><line x1="46" y1="160" x2="58" y2="155"/><line x1="46" y1="165" x2="58" y2="160"/></g>
+          <circle cx="38" cy="180" r="4" fill="#fff" stroke="#172e43" stroke-width="1.6"/><line x1="35" y1="177" x2="28" y2="164" stroke="#172e43" stroke-width="1.6"/><line x1="28" y1="164" x2="33" y2="160" stroke="#172e43" stroke-width="1.6"/><text x="58" y="190" font-size="10">-Q1</text>
+        </svg>
+        <figcaption><b>Installationsplan:</b> Lage der Betriebsmittel im Grundriss, Leitungswege, Aderzahl (Schrägstriche).</figcaption>
+      </div>
+      <div class="figure-box" style="margin:0">
+        <svg viewBox="0 0 300 220" id="s06" aria-label="Stromlaufplan Ausschaltung">
+          <text x="4" y="24" font-size="11" font-weight="700">L1</text><line x1="24" y1="20" x2="290" y2="20" stroke="#8b4a1c" stroke-width="2"/>
+          <rect x="52" y="14" width="30" height="12" fill="#fff" stroke="#172e43" stroke-width="1.6"/><line x1="52" y1="20" x2="82" y2="20" stroke="#172e43" stroke-width="1.6"/><text x="55" y="10" font-size="10">-F1</text>
+          <text x="4" y="186" font-size="11" font-weight="700">N</text><line x1="24" y1="182" x2="290" y2="182" stroke="#1d63b8" stroke-width="2"/>
+          <text x="4" y="206" font-size="11" font-weight="700">PE</text><line x1="24" y1="202" x2="290" y2="202" stroke="#2f8a3c" stroke-width="2" stroke-dasharray="7 3"/>
+          <circle cx="160" cy="20" r="2.8" fill="#172e43"/><line x1="160" y1="20" x2="160" y2="58" stroke="#172e43" stroke-width="1.8"/>
+          <g class="klick" id="q06"><rect x="128" y="50" width="44" height="46" fill="transparent"/><line class="hl blade" x1="160" y1="88" x2="150" y2="62" stroke="#172e43" stroke-width="2"/></g>
+          <line x1="160" y1="88" x2="160" y2="118" stroke="#172e43" stroke-width="1.8"/><text x="116" y="78" font-size="10">-Q1</text>
+          <circle class="glow" cx="160" cy="132" r="24" fill="#ffe14d" opacity="0"/>
+          <circle cx="160" cy="132" r="13" fill="#fff" stroke="#172e43" stroke-width="1.8"/><line x1="150.8" y1="122.8" x2="169.2" y2="141.2" stroke="#172e43" stroke-width="1.8"/><line x1="169.2" y1="122.8" x2="150.8" y2="141.2" stroke="#172e43" stroke-width="1.8"/>
+          <rect x="140" y="112" width="44" height="40" fill="none" stroke="#172e43" stroke-dasharray="6 2 1 2"/>
+          <line x1="160" y1="145" x2="160" y2="182" stroke="#172e43" stroke-width="1.8"/><circle cx="160" cy="182" r="2.8" fill="#172e43"/>
+          <line x1="184" y1="140" x2="230" y2="140" stroke="#2f8a3c" stroke-width="1.6" stroke-dasharray="7 3"/><line x1="230" y1="140" x2="230" y2="202" stroke="#2f8a3c" stroke-width="1.6" stroke-dasharray="7 3"/><circle cx="230" cy="202" r="2.8" fill="#2f8a3c"/>
+          <text x="190" y="126" font-size="10">-E1</text>
+        </svg>
+        <figcaption><b>Stromlaufplan, aufgelöste Darstellung:</b> Stromwege geradlinig von L1 (oben) nach N (unten). <span class="noprint" style="color:#9a352c">Klicke auf -Q1!</span></figcaption>
+        <div class="circuit-status noprint" id="st06">Leuchte aus: Der Stromkreis ist am Schalter -Q1 unterbrochen.</div>
+      </div>
+    </div>
+    <div class="table-wrap" data-print><table>
+      <tr><th style="width:26%">Schaltplanart</th><th>Aufgabe und Merkmale</th></tr>
+      <tr><td><b>Installationsplan</b></td><td>Lage im Grundriss, Leitungswege, Aderzahl → Montage, Materialbedarf</td></tr>
+      <tr><td><b>Übersichtsschaltplan</b></td><td>vereinfacht, meist einpolig → Überblick über Verteiler und Stromkreise</td></tr>
+      <tr><td><b>Stromlaufplan aufgelöst</b></td><td>alle Leiter einzeln, nach Stromwegen geordnet → Funktion verstehen, Fehler suchen</td></tr>
+      <tr><td><b>Stromlaufplan zusammenhängend</b></td><td>alle Leiter einzeln, Betriebsmittel beieinander, gebäudeähnliche Lage → Verdrahtung in der Abzweigdose</td></tr>
+    </table></div>
+    <div class="note warn" data-print><p><strong>Merke:</strong> Geschaltet wird immer der <b>Außenleiter L</b>. N und PE werden direkt zur Leuchte geführt. Ist der Schalter offen, liegt an der Leuchte keine Spannung gegen Erde an.</p></div>
+    <div class="video-slot" data-video="k06" data-q="Ausschaltung anschließen Stromlaufplan"></div>
+    <h2>Kurz prüfen: Pläne lesen</h2>
+    <div class="check-grid" data-checks="k06"></div>
+    <details><summary>Gezielte Hilfe öffnen · drei Stufen</summary><div>
+      <div class="help-level"><strong>Stufe 1:</strong> Verfolge im Stromlaufplan den Weg von oben (L1) nach unten (N).</div>
+      <div class="help-level"><strong>Stufe 2:</strong> Zur Leuchte führen: geschalteter Außenleiter (Schaltdraht), N und PE.</div>
+      <div class="help-level"><strong>Stufe 3:</strong> L1 → -F1 → -Q1 → -E1 → N. PE geht an das Leuchtengehäuse.</div>
+    </div></details>
+    <div class="product" data-product="k06"></div>
+    <div class="finish" data-finish="k06"></div>
+  </section>
+
+  <!-- ================================================= K07 -->
+  <section class="chapter" id="k07" data-title="Installationsschaltungen" data-sub="Serie, Wechsel, Kreuz" data-num="07" data-thema="Installationsschaltungen im Überblick">
+    <div class="eyebrow">07 – Entscheiden · Digitales Arbeitsheft</div>
+    <h1>Welche Schaltung braucht welcher Raum?</h1>
+    <p class="lead">Familie Rauch möchte mehr als nur ein Kellerlicht: Wohnzimmer, Flur und Treppenhaus brauchen unterschiedliche Schaltungen. Entscheidend sind zwei Fragen: <b>Wie viele Leuchten(gruppen)?</b> und <b>von wie vielen Stellen aus?</b></p>
+    <div class="note"><p><strong>Dein Auftrag in diesem Kapitel:</strong> Probiere Serien-, Wechsel- und Kreuzschaltung aus, schalte die Leuchte in der Kreuzschaltung von jedem Schalter aus und berate die Familie mit einer begründeten Empfehlung.</p></div>
+    <div class="grid3" data-print>
+      <div class="card"><div class="eyebrow">1 Stelle · 1 Gruppe</div><h3>Ausschaltung</h3><p class="small">Ausschalter · Abstellraum, Keller</p></div>
+      <div class="card"><div class="eyebrow">1 Stelle · 2 Gruppen</div><h3>Serienschaltung</h3><p class="small">Serienschalter · Wohnzimmer mit Decken- und Wandleuchte</p></div>
+      <div class="card"><div class="eyebrow">2 Stellen · 1 Gruppe</div><h3>Wechselschaltung</h3><p class="small">2 Wechselschalter · Flur, Schlafzimmer (Tür und Bett)</p></div>
+      <div class="card"><div class="eyebrow">3 und mehr Stellen</div><h3>Kreuzschaltung</h3><p class="small">2 Wechselschalter + n Kreuzschalter · langer Flur</p></div>
+      <div class="card"><div class="eyebrow">beliebig viele Stellen</div><h3>Stromstoßschaltung</h3><p class="small">Taster + Stromstoßschalter · Treppenhaus, große Flure</p></div>
+      <div class="card"><div class="eyebrow">Merkregel</div><h3>Kreuzschalter</h3><p class="small">Anzahl Kreuzschalter = Schaltstellen − 2</p></div>
+    </div>
+    <div class="figure-box" data-print>
+      <div class="tabs" id="t07"><button type="button" data-s="serie" aria-pressed="false">Serienschaltung</button><button type="button" data-s="wechsel" aria-pressed="false">Wechselschaltung</button><button type="button" data-s="kreuz" aria-pressed="true">Kreuzschaltung</button></div>
+      <svg viewBox="0 0 680 200" id="s07" aria-label="Stromlaufplan Installationsschaltung"></svg>
+      <figcaption>Stromlaufplan in aufgelöster Darstellung (horizontal, ohne Schutzleiter). <span class="noprint" style="color:#9a352c">Klicke auf die Schalter!</span></figcaption>
+      <div class="circuit-status noprint" id="st07"></div>
+    </div>
+    <div class="video-slot" data-video="k07" data-q="Wechselschaltung Kreuzschaltung erklärt"></div>
+    <h2>Kurz prüfen: Schaltungen auswählen</h2>
+    <div class="check-grid" data-checks="k07"></div>
+    <details><summary>Gezielte Hilfe öffnen · drei Stufen</summary><div>
+      <div class="help-level"><strong>Stufe 1:</strong> Zähle die Schaltstellen und die Leuchtengruppen.</div>
+      <div class="help-level"><strong>Stufe 2:</strong> Zwischen zwei Wechselschaltern verlaufen zwei korrespondierende Leiter.</div>
+      <div class="help-level"><strong>Stufe 3:</strong> 4 Schaltstellen → 2 Wechselschalter + 2 Kreuzschalter.</div>
+    </div></details>
+    <div class="product" data-product="k07"></div>
+    <div class="finish" data-finish="k07"></div>
+  </section>
+
+  <!-- ================================================= ABSCHLUSS -->
+  <section class="chapter" id="abschluss" data-title="Abschluss" data-sub="Ergebnisse und PDF" data-num="✓">
+    <div class="completion-hero">
+      <div class="medal">✓</div>
+      <div class="eyebrow">Abschluss</div>
+      <h1 style="font-size:2.2rem">Sicher arbeiten – richtig schalten</h1>
+      <p class="lead" style="margin:auto">Du hast die Gefahren des Stroms bewertet, die fünf Sicherheitsregeln angewendet und Installationsschaltungen geplant.</p>
+      <div class="stats" id="stats"></div>
+      <div class="actions" style="justify-content:center"><button type="button" class="primary" data-print-report>Lernstand als PDF speichern</button><button type="button" class="secondary" data-print-blank>Leere Arbeitsblätter drucken</button></div>
+    </div>
+    <div class="heft-product">
+      <div class="eyebrow">Transfer · Digitales Arbeitsheft</div>
+      <h2>Ausblick: Vom Keller zum ganzen Haus</h2>
+      <div class="heft-field"><label for="transfer">Welche Schaltung würdest du in eurem eigenen Treppenhaus einsetzen und warum?</label><textarea id="transfer" data-free="transfer"></textarea></div>
+    </div>
+  </section>
+
+  <!-- ================================================= MATERIAL -->
+  <section class="chapter" id="material" data-title="Materialien" data-sub="PDF, Videos, Quellen" data-num="↗">
+    <div class="eyebrow">Materialien</div>
+    <h1>Arbeitsblätter, Videos und Quellen</h1>
+    <div class="card">
+      <div class="material-row"><div><b>Arbeitsblätter (leer)</b><p>Alle 7 Kapitel als PDF im Arbeitsblatt-Design der Jakob-Preh-Schule, mit Kontrollfragen</p></div><button type="button" class="primary" data-print-blank>Drucken / PDF</button></div>
+      <div class="material-row"><div><b>Arbeitsblätter zur elektrischen Sicherheit</b></div><a class="button" href="arbeitsblaetter.pdf" download>PDF herunterladen</a></div>
+      <div class="material-row"><div><b>Mein Lernstand</b><p>Arbeitsblätter mit deinen Antworten und Kapitelprodukten</p></div><button type="button" data-print-report>Drucken / PDF</button></div>
+      <div class="material-row"><div><b>Einzelnes Kapitel</b><p>Nur ein Arbeitsblatt drucken</p></div><div class="actions" style="margin:0"><select id="one-ch" style="width:auto"></select><button type="button" id="print-one">Drucken / PDF</button></div></div>
+    </div>
+    <h2>Videos</h2>
+    <div id="video-list"></div>
+    <h2>Quellen und Normen</h2>
+    <ul class="sources">
+      <li>DIN VDE 0105-100: Betrieb von elektrischen Anlagen (fünf Sicherheitsregeln)</li>
+      <li>DIN IEC/TS 60479-1 (VDE V 0140-479-1): Wirkungen des elektrischen Stromes auf Menschen und Nutztiere</li>
+      <li>DIN VDE 0100-410: Schutz gegen elektrischen Schlag</li>
+      <li>DIN EN 60617: Grafische Symbole für Schaltpläne · DIN EN 81346-2: Referenzkennzeichnung</li>
+      <li>DIN EN 60445: Kennzeichnung der Leiter · DIN EN 61243-3: zweipolige Spannungsprüfer</li>
+      <li>DGUV Vorschrift 3: Elektrische Anlagen und Betriebsmittel</li>
+    </ul>
+  </section>
+  </main>
+</div>
+
+<footer class="foot"><span>Jakob-Preh-Schule · BVJ / BHF – Elektrische Sicherheit und Installationsschaltungen</span><div class="app-tools"><button type="button" data-report>Lernstand</button><button type="button" data-print-blank>Arbeitsblätter (PDF)</button></div></footer>
+
+<dialog id="teacher-login" aria-labelledby="teacher-title">
+  <form id="teacher-form">
+    <h2 id="teacher-title">Lehrkraftmodus</h2>
+    <label for="teacher-pin">Passwort</label>
+    <input id="teacher-pin" type="password" inputmode="numeric" autocomplete="off" required autofocus>
+    <p id="teacher-error" role="status"></p>
+    <div class="actions"><button type="submit" class="primary">Freischalten</button><button type="button" id="teacher-cancel">Abbrechen</button></div>
+  </form>
+</dialog>
+<dialog id="report">
+  <h2 style="margin-top:0">Dein Lernstand</h2>
+  <div id="report-body"></div>
+  <div class="actions"><button type="button" class="primary" data-print-report>Als PDF speichern</button><button type="button" data-print-blank>Leere Arbeitsblätter</button><button type="button" id="close-report">Schließen</button><button type="button" class="danger" id="reset">Fortschritt löschen</button></div>
+</dialog>
+
+<div class="print-only" id="print-area"></div>
+
+<script>
+/* =====================================================================
+   LEHRKRAFT: Videos hier eintragen (YouTube-Link). Leer = Suchlink.
+   Lehrkraftmodus über die Schaltfläche in der Schulnavigation öffnen.
+   ===================================================================== */
+const VIDEOS = {
+  k01: "", k02: "", k03: "", k04: "", k05: "", k06: "", k07: ""
+};
+const LOGO = "data:image/png;base64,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be1du3bt2bOHlodVxp0P2yACgaBdu3bBwcHYP0raR3wdo1mSNJqnp+eFCxc6d+7ctvZbkuSNl8/nb9q06a+//qJu98ys56RlyMbC5/Opx9jb258+fXrTpk14GqdldydW3qagrZ5Fixbt3r2bfChi+kPyn/jJkslPTp065ezsLH/Np1aJqVOnXr16tV+/fqztTnxfx/puOXLkSJzEinjfk95T7UkQRKdOnUJCQsiuibr/GcG22xbx3325qJHEAQEB2G3U5hqvpqamv7//1q1bmQk0CbZ9yMT0/ARBqKurb9iwITg42MjIiLafnIyMHo1EBAP8pyeZNYuv/NTTenp6hw4dCggIsLCwkG2HzI4dOx4+fPi3335r5btj47uztrYODg42MzOj3Sl+xqtXrw4NDeXkWngN3dWrV1l3rpd8E8guXbocOnQoJCTE0tJSyb2btbX1+fPnV69erampKVvdcHFxweGkH1TXzEq7du3++OMPPz8/U1NTqYxJ9uYmJia//fZbcHBwm0txL1WFd3d3v3Xr1rp160xNTSXcthd7CxBCZmZmGzduvH379vjx44kW3ZQYYGXZsmVBQUG4CUg4suLn6OzsfO7cOUn3EJay1n3yySeRkZE7duzAVU6qzorqderWrdvx48eDg4N1dXU/wLqHLXnp0qX+/fvLoJywDW1tbUNDQz09PduiAXGZVVRUfHx8Lly44II3YZH+DOjtDNjFixe3bdumrq7OmTWsrdGqVe/YTcPFBS1dqrxpeqb3Oysra/ny5R07dpT8vgwNDZcsWUKmRsInZF3/GxISwkmx16xZw9rBSXvL169fFxXApKGhERERwYl58eUaGxtDQ0NdXV3Vpdyj0tnZeffu3Uz/PLcLgNauXcu89M6dO6kXunPnzpgxY6Qqv5OT0759+6qqqiRPW0u8pwuYvL29qbefkpIyb948USlpkQhH+/Lly1NSUgglJvtE3OWylbbJEG9TPu3atat///7iYw0RQrq6uq6urr6+vuT0qJACVyWsra1l3ZlQugQRxL8JXJinsrW1JT4Anj9/PnXqVAmdF7q6usuXL5d8twh5hsL09PT169dLulMx5XXxk08+8fPzo6YxkrOoXl5eiKPsGSUlJWRKdipJSUkKar/V1dU7duyg5Wt7J/r6+osXL6Y2YW4fdFxcHDNKxMjIiNtpeuK/6/YCAgJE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";
+const KEY = "jps-ie10-sicherheit-v1";
+const CH = ["k01","k02","k03","k04","k05","k06","k07"];
+
+/* ---------------- Schaltzeichen ---------------- */
+const S = 'stroke="#172e43" stroke-width="2" fill="none"';
+const SYM = {
+  leuchteS:`<svg viewBox="0 0 60 50" width="54"><line x1="30" y1="0" x2="30" y2="11" ${S}/><circle cx="30" cy="25" r="14" ${S}/><line x1="20" y1="15" x2="40" y2="35" ${S}/><line x1="40" y1="15" x2="20" y2="35" ${S}/><line x1="30" y1="39" x2="30" y2="50" ${S}/></svg>`,
+  leuchteI:`<svg viewBox="0 0 60 50" width="54"><line x1="0" y1="25" x2="16" y2="25" ${S}/><circle cx="30" cy="25" r="14" ${S}/><line x1="20" y1="15" x2="40" y2="35" ${S}/><line x1="40" y1="15" x2="20" y2="35" ${S}/></svg>`,
+  schliesser:`<svg viewBox="0 0 60 50" width="54"><line x1="30" y1="0" x2="30" y2="15" ${S}/><line x1="30" y1="50" x2="30" y2="35" ${S}/><line x1="30" y1="35" x2="19" y2="12" ${S}/></svg>`,
+  ausI:`<svg viewBox="0 0 60 50" width="54"><circle cx="22" cy="34" r="5" ${S}/><line x1="26" y1="30" x2="44" y2="12" ${S}/><line x1="44" y1="12" x2="51" y2="19" ${S}/></svg>`,
+  serieS:`<svg viewBox="0 0 70 50" width="60"><line x1="22" y1="0" x2="22" y2="14" ${S}/><line x1="22" y1="34" x2="12" y2="11" ${S}/><line x1="48" y1="0" x2="48" y2="14" ${S}/><line x1="48" y1="34" x2="38" y2="11" ${S}/><line x1="22" y1="34" x2="22" y2="42" ${S}/><line x1="48" y1="34" x2="48" y2="42" ${S}/><line x1="22" y1="42" x2="48" y2="42" ${S}/><line x1="35" y1="42" x2="35" y2="50" ${S}/></svg>`,
+  serieI:`<svg viewBox="0 0 60 50" width="54"><circle cx="22" cy="34" r="5" ${S}/><line x1="26" y1="30" x2="44" y2="12" ${S}/><line x1="44" y1="12" x2="51" y2="19" ${S}/><line x1="37" y1="19" x2="44" y2="26" ${S}/></svg>`,
+  wechsler:`<svg viewBox="0 0 60 50" width="54"><line x1="30" y1="50" x2="30" y2="35" ${S}/><line x1="30" y1="35" x2="18" y2="11" ${S}/><line x1="18" y1="0" x2="18" y2="14" ${S}/><line x1="42" y1="0" x2="42" y2="16" ${S}/><line x1="42" y1="16" x2="35" y2="16" ${S}/></svg>`,
+  wechselI:`<svg viewBox="0 0 60 50" width="54"><circle cx="30" cy="25" r="5" ${S}/><line x1="34" y1="21" x2="48" y2="7" ${S}/><line x1="48" y1="7" x2="55" y2="14" ${S}/><line x1="26" y1="29" x2="12" y2="43" ${S}/><line x1="12" y1="43" x2="5" y2="36" ${S}/></svg>`,
+  kreuzI:`<svg viewBox="0 0 60 50" width="54"><circle cx="30" cy="25" r="5" ${S}/><line x1="34" y1="21" x2="48" y2="7" ${S}/><line x1="48" y1="7" x2="55" y2="14" ${S}/><line x1="26" y1="29" x2="12" y2="43" ${S}/><line x1="12" y1="43" x2="5" y2="36" ${S}/><line x1="26" y1="21" x2="12" y2="7" ${S}/><line x1="12" y1="7" x2="5" y2="14" ${S}/><line x1="34" y1="29" x2="48" y2="43" ${S}/><line x1="48" y1="43" x2="55" y2="36" ${S}/></svg>`,
+  dose:`<svg viewBox="0 0 60 50" width="54"><path d="M16 20 A14 14 0 0 0 44 20" ${S}/><line x1="14" y1="13" x2="46" y2="13" ${S}/><line x1="30" y1="34" x2="30" y2="50" ${S}/></svg>`,
+  sicherung:`<svg viewBox="0 0 60 50" width="54"><line x1="30" y1="0" x2="30" y2="50" ${S}/><rect x="23" y="11" width="14" height="28" fill="#fff" stroke="#172e43" stroke-width="2"/><line x1="30" y1="11" x2="30" y2="39" ${S}/></svg>`,
+  abzweig:`<svg viewBox="0 0 60 50" width="54"><circle cx="30" cy="25" r="10" ${S}/><circle cx="30" cy="25" r="3" fill="#172e43"/></svg>`,
+  leitung3:`<svg viewBox="0 0 60 40" width="54"><line x1="4" y1="20" x2="56" y2="20" ${S}/><line x1="21" y1="28" x2="27" y2="12" ${S}/><line x1="28" y1="28" x2="34" y2="12" ${S}/><line x1="35" y1="28" x2="41" y2="12" ${S}/></svg>`
+};
+
+/* ---------------- Prüfaufgaben ---------------- */
+const CHECKS = {
+k01:[
+ {id:"k01a",type:"select",q:"Welche Wirkung des Stroms ist die häufigste Todesursache bei Stromunfällen?",opts:["Verbrennungen an der Eintrittsstelle","Herzkammerflimmern","Vergiftung durch Elektrolyse","Sturz von der Leiter"],a:1,help:"Denke an die Wirkung auf das Herz."},
+ {id:"k01b",type:"num",q:"Körperstrom bei U = 230 V und R<sub>K</sub> = 1000 Ω in mA",a:230,tol:1,unit:"mA",help:"I = U / R, danach in mA umrechnen."},
+ {id:"k01c",type:"num",q:"Körperstrom bei feuchter Haut: U = 230 V, R<sub>K</sub> = 750 Ω in mA (gerundet)",a:307,tol:2,unit:"mA",help:"230 V / 750 Ω = ? A"},
+ {id:"k01d",type:"select",q:"Wie hoch ist die dauernd zulässige Berührungsspannung U<sub>L</sub> bei Wechselspannung?",opts:["12 V","50 V","120 V","230 V"],a:1,help:"Bei Gleichspannung sind es 120 V."},
+ {id:"k01e",type:"select",q:"Ab welcher Stromstärke kann man ein umfasstes Teil oft nicht mehr loslassen?",opts:["ca. 0,5 mA","ca. 10 mA","ca. 1 A","ca. 16 A"],a:1,help:"Das ist die Loslassschwelle."},
+ {id:"k01f",type:"select",q:"Schaltbild, Modus „PE intakt“: Über welchen Weg fließt der Fehlerstrom zurück?",opts:["über den Menschen ins Erdreich","über den Schutzleiter PE zur Quelle","über den Neutralleiter N","Es fließt kein Strom."],a:1,help:"Schalte im Schaltbild auf „Körperschluss · PE intakt“."},
+ {id:"k01g",type:"select",q:"Warum muss nach jedem Stromunfall ein Arzt aufgesucht werden?",opts:["wegen der Versicherung","weil Herzrhythmusstörungen und Nierenschäden verzögert auftreten können","weil die Strommarken genäht werden müssen","Das ist nur bei Hochspannung nötig."],a:1,help:"Denke an die chemische Wirkung und an das Herz."}
+],
+k02:[
+ {id:"k02a",type:"select",q:"In welchem Bereich liegt ein Körperstrom von 230 mA bei 0,5 s Einwirkdauer?",opts:["AC-1","AC-2","AC-3","AC-4"],a:3,help:"Stelle die Werte mit den Reglern ein."},
+ {id:"k02b",type:"select",q:"In welchem Bereich liegt ein Körperstrom von 5 mA bei 1 s?",opts:["AC-1","AC-2","AC-3","AC-4"],a:1,help:"Liegt der Punkt links oder rechts von Kurve b?"},
+ {id:"k02c",type:"num",q:"Maximale Abschaltzeit eines RCD bei I<sub>Δn</sub> in ms",a:300,tol:0,unit:"ms",help:"0,3 s = ? ms"},
+ {id:"k02d",type:"order",q:"Bringe die Erste-Hilfe-Schritte in die richtige Reihenfolge.",items:["Eigenschutz beachten","Stromkreis unterbrechen","Notruf 112 absetzen","Bewusstsein und Atmung prüfen","Wiederbelebung, AED"],start:[2,4,0,3,1]},
+ {id:"k02e",type:"select",q:"Wie verhältst du dich bei einem Unfall an einer Hochspannungsanlage?",opts:["Verunglückten sofort wegziehen","Abstand halten (mind. 5 m), Netzbetreiber freischalten lassen","mit einem Holzstab abtrennen","Sicherung im Haus ausschalten"],a:1,help:"Über 1 kV schalten nur Fachleute frei."}
+],
+k03:[
+ {id:"k03a",type:"order",q:"Ordne die fünf Sicherheitsregeln.",items:["Freischalten","Gegen Wiedereinschalten sichern","Spannungsfreiheit feststellen","Erden und kurzschließen","Benachbarte, unter Spannung stehende Teile abdecken oder abschranken"],start:[2,0,4,1,3]},
+ {id:"k03b",type:"select",q:"Womit wird die Spannungsfreiheit festgestellt?",opts:["mit einem einpoligen Phasenprüfer","mit einem zweipoligen Spannungsprüfer","durch kurzes Berühren mit dem Handrücken","durch Einschalten der Leuchte"],a:1,help:"Normgerecht nach DIN EN 61243-3."},
+ {id:"k03c",type:"select",q:"Wann musst du den Spannungsprüfer an einer bekannten Spannungsquelle testen?",opts:["einmal im Jahr","nur wenn er neu ist","unmittelbar vor und nach der Messung","nach der Messung reicht"],a:2,help:"Ein defekter Prüfer zeigt immer 0 V."},
+ {id:"k03d",type:"num",q:"Wie viele Messungen brauchst du an einem Wechselstromkreis mit L, N und PE?",a:3,tol:0,unit:"",help:"Alle Leiterpaare: L–N, L–PE, …"},
+ {id:"k03e",type:"select",q:"In welcher Reihenfolge werden die Maßnahmen nach der Arbeit aufgehoben?",opts:["in derselben Reihenfolge","in umgekehrter Reihenfolge","beliebig","nur Regel 1 wird aufgehoben"],a:1,help:"Zuletzt wird wieder eingeschaltet."},
+ {id:"k03f",type:"select",q:"Wann musst du in einer Niederspannungsanlage erden und kurzschließen?",opts:["immer","nie","wenn Gefahr durch Fremdeinspeisung besteht, z. B. Photovoltaik","nur bei Drehstrom"],a:2,help:"Zum Beispiel wenn eine PV-Anlage zurückspeisen kann."}
+],
+k04:[
+ {id:"k04a",type:"select",q:"Eine isoliert stehende Person berührt L und N gleichzeitig. Was passiert?",opts:["Der RCD löst aus.","Der LS löst aus.","Beide lösen aus.","Keine der beiden Schutzeinrichtungen löst aus."],a:3,help:"Spiele den Fall im Bild durch. Gibt es einen Differenzstrom?"},
+ {id:"k04b",type:"select",q:"Wovor schützt der Leitungsschutzschalter?",opts:["den Menschen vor gefährlichen Körperströmen","die Leitung vor Überlast und Kurzschluss","vor Blitzeinschlag","vor Spannungsschwankungen"],a:1,help:"Name: Leitungs-Schutzschalter."},
+ {id:"k04c",type:"num",q:"Bemessungsstrom eines LS-Schalters B16 in A",a:16,tol:0,unit:"A",help:"B ist die Auslösecharakteristik."},
+ {id:"k04d",type:"num",q:"Bemessungsfehlerstrom eines RCD für den zusätzlichen Personenschutz in mA",a:30,tol:0,unit:"mA",help:"Siehe Merke-Kasten."},
+ {id:"k04e",type:"select",q:"Welche Farbe hat der Neutralleiter N?",opts:["braun","schwarz","blau","grün-gelb"],a:2},
+ {id:"k04f",type:"select",q:"Darf eine grün-gelbe Ader als Schaltdraht verwendet werden?",opts:["ja, wenn sie beschriftet wird","nein, grün-gelb ist nur für den Schutzleiter","ja, bei Kleinspannung","ja, in der Abzweigdose"],a:1},
+ {id:"k04g",type:"select",q:"Eine Bohrmaschine trägt das Symbol „Quadrat im Quadrat“. Welche Schutzklasse ist das?",opts:["Schutzklasse I","Schutzklasse II","Schutzklasse III"],a:1}
+],
+k05:[
+ {id:"k05a",type:"select",sym:"ausI",q:"Welches Betriebsmittel zeigt das Installationsschaltzeichen?",opts:["Ausschalter","Serienschalter","Wechselschalter","Kreuzschalter"],a:0},
+ {id:"k05b",type:"select",sym:"wechselI",q:"Welches Betriebsmittel zeigt das Installationsschaltzeichen?",opts:["Ausschalter","Serienschalter","Wechselschalter","Kreuzschalter"],a:2},
+ {id:"k05c",type:"select",sym:"serieI",q:"Welches Betriebsmittel zeigt das Installationsschaltzeichen?",opts:["Ausschalter","Serienschalter","Wechselschalter","Kreuzschalter"],a:1},
+ {id:"k05d",type:"select",sym:"kreuzI",q:"Welches Betriebsmittel zeigt das Installationsschaltzeichen?",opts:["Ausschalter","Serienschalter","Wechselschalter","Kreuzschalter"],a:3},
+ {id:"k05e",type:"select",sym:"dose",q:"Welches Betriebsmittel zeigt das Installationsschaltzeichen?",opts:["Leuchte","Steckdose mit Schutzkontakt","Abzweigdose","Taster"],a:1},
+ {id:"k05f",type:"select",sym:"sicherung",q:"Welches Betriebsmittel zeigt das Schaltzeichen?",opts:["Widerstand","Sicherung","Leuchte","Klemme"],a:1},
+ {id:"k05g",type:"select",q:"Kennbuchstabe für eine Leuchte",opts:["E","F","Q","X"],a:0},
+ {id:"k05h",type:"select",q:"Kennbuchstabe für einen Lichtschalter",opts:["S","E","Q","W"],a:2},
+ {id:"k05i",type:"select",q:"Kennbuchstabe für LS-Schalter und RCD",opts:["F","Q","K","X"],a:0}
+],
+k06:[
+ {id:"k06a",type:"select",q:"Welcher Leiter wird über den Schalter geführt?",opts:["N","PE","L (Außenleiter)","egal"],a:2,help:"Bei offenem Schalter soll die Leuchte keine Spannung gegen Erde haben."},
+ {id:"k06b",type:"num",q:"Wie viele Adern führen von der Abzweigdose zur Leuchte?",a:3,tol:0,unit:"Adern",help:"Zähle die Schrägstriche im Installationsplan."},
+ {id:"k06c",type:"select",q:"Mit welchem Plan ermittelst du den Leitungsbedarf für die Montage?",opts:["Stromlaufplan aufgelöst","Installationsplan","Übersichtsschaltplan","Klemmenplan"],a:1},
+ {id:"k06d",type:"select",q:"In welchem Zustand werden Schalter im Stromlaufplan gezeichnet?",opts:["eingeschaltet","unbetätigt, stromlos","so wie gerade im Raum","beliebig"],a:1},
+ {id:"k06e",type:"select",q:"Wozu dient vor allem der Stromlaufplan in aufgelöster Darstellung?",opts:["Lage im Gebäude zeigen","Funktion verstehen und Fehler suchen","Materialliste erstellen","Kosten berechnen"],a:1}
+],
+k07:[
+ {id:"k07a",type:"select",q:"Schlafzimmer: Licht an der Tür und am Bett schalten. Welche Schaltung?",opts:["Ausschaltung","Serienschaltung","Wechselschaltung","Kreuzschaltung"],a:2},
+ {id:"k07b",type:"select",q:"Wohnzimmer: Deckenleuchte und Wandleuchten getrennt von der Tür aus schalten. Welche Schaltung?",opts:["Ausschaltung","Serienschaltung","Wechselschaltung","Kreuzschaltung"],a:1},
+ {id:"k07c",type:"num",q:"Flur mit 4 Schaltstellen: Wie viele Kreuzschalter brauchst du?",a:2,tol:0,unit:"Stück",help:"Kreuzschalter = Schaltstellen − 2"},
+ {id:"k07d",type:"num",q:"Wie viele korrespondierende Leiter verlaufen zwischen zwei Wechselschaltern?",a:2,tol:0,unit:"Leiter",help:"Schau in den Stromlaufplan der Wechselschaltung."},
+ {id:"k07e",type:"select",q:"Treppenhaus mit sechs Schaltstellen und Tastern: Welche Schaltung ist üblich?",opts:["Serienschaltung","Wechselschaltung","Stromstoßschaltung","Ausschaltung"],a:2}
+]};
+const CUSTOM = {
+  k03:[{id:"sim03",label:"Simulation: Spannungsfreiheit an der Leuchte korrekt festgestellt"}],
+  k07:[{id:"sim07",label:"Simulation: Leuchte in der Kreuzschaltung von allen drei Schaltern aus geschaltet"}]
+};
+const PRODUCTS = {
+ k01:{title:"Warum Strom gefährlich ist",auftrag:"Erkläre in eigenen Worten die Wirkungen des Stroms und bewerte einen Unfall rechnerisch.",fields:[{id:"w",label:"Die vier Wirkungen des Stroms auf den Körper"},{id:"r",label:"Rechnung: Körperstrom bei 230 V und 1 kΩ mit Bewertung"}]},
+ k02:{title:"Notfallkarte Stromunfall",auftrag:"Formuliere eine Notfallkarte, die in der Werkstatt aushängen könnte.",fields:[{id:"n",label:"So helfe ich richtig (5 Schritte in eigenen Worten)"},{id:"rcd",label:"Warum der 30-mA-RCD vor Kammerflimmern schützt"}]},
+ k03:{title:"Merkkarte: Spannungsfrei arbeiten",auftrag:"Beschreibe, wie du die Leuchte im Keller sicher freischaltest.",fields:[{id:"a",label:"Mein Ablauf von Regel 1 bis 3 an der Kellerleuchte"},{id:"p",label:"Warum ein einpoliger Phasenprüfer nicht genügt"}]},
+ k04:{title:"Kundengespräch: LS oder RCD?",auftrag:"Erkläre Frau Rauch den Unterschied verständlich.",fields:[{id:"u",label:"Unterschied zwischen LS-Schalter und RCD"},{id:"g",label:"Wann auch der RCD nicht hilft"}]},
+ k05:{title:"Spickzettel Schaltzeichen",auftrag:"Erstelle eine Gedächtnisstütze für die Installationsschaltzeichen.",fields:[{id:"s",label:"So unterscheide ich Aus-, Serien-, Wechsel- und Kreuzschalter"},{id:"k",label:"Bedeutung von -Q1, -E2 und -F1"}]},
+ k06:{title:"Stromweg beschreiben",auftrag:"Beschreibe die Ausschaltung so, dass ein Mitschüler sie verdrahten kann.",fields:[{id:"w",label:"Stromweg von L1 bis N in der Ausschaltung"},{id:"l",label:"Welche Adern liegen zwischen Abzweigdose, Schalter und Leuchte?"}]},
+ k07:{title:"Beratung Familie Rauch",auftrag:"Empfiehl für jeden Raum eine Schaltung und begründe.",fields:[{id:"f",label:"Flur mit drei Türen: Schaltung, Schalter und Begründung"},{id:"t",label:"Treppenhaus über zwei Etagen: Schaltung und Begründung"}]}
+};
+
+function optOrder(q){ let h=0; for(const ch of q.id) h=(h*31+ch.charCodeAt(0))>>>0; const idx=q.opts.map((_,i)=>i); for(let i=idx.length-1;i>0;i--){ h=(h*1103515245+12345)>>>0; const j=h%(i+1); [idx[i],idx[j]]=[idx[j],idx[i]]; } return idx; }
+/* ---------------- Zustand ---------------- */
+const teacherSessionKey = KEY + "-teacher-session";
+let teacher = false;
+try { teacher = sessionStorage.getItem(teacherSessionKey) === "active"; } catch {}
+let st = {checks:{},tries:{},ans:{},prod:{},saved:{},done:{},custom:{},xp:0,free:{}};
+try{ const raw=localStorage.getItem(KEY); if(raw) st=Object.assign(st,JSON.parse(raw)); }catch(e){}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){} refreshSide(); }
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sections=$$(".chapter"), order=sections.map(s=>s.id);
+function unlocked(id){ if(teacher) return true; if(id==="start"||id==="k01"||id==="material") return true; if(id==="abschluss") return !!st.done.k07; const i=CH.indexOf(id); return i>0 && !!st.done[CH[i-1]]; }
+function addXP(n){ st.xp+=n; }
+
+const teacherLogin = $("#teacher-login");
+function renderTeacherMode(){
+  document.body.classList.toggle("teacher", teacher);
+  $("#teacher-toggle").textContent = teacher ? "Lehrkraftmodus beenden" : "Lehrkraftmodus";
+}
+function setTeacherMode(active){
+  teacher = active;
+  try {
+    if (active) sessionStorage.setItem(teacherSessionKey, "active");
+    else sessionStorage.removeItem(teacherSessionKey);
+  } catch {}
+  renderTeacherMode();
+  buildNav();
+  CH.forEach(updateFinish);
+  route();
+}
+$("#teacher-toggle").onclick = () => {
+  if (teacher) { setTeacherMode(false); return; }
+  $("#teacher-error").textContent = "";
+  teacherLogin.showModal();
+  $("#teacher-pin").focus();
+};
+$("#teacher-cancel").onclick = () => teacherLogin.close();
+teacherLogin.addEventListener("close", () => $("#teacher-form").reset());
+$("#teacher-form").onsubmit = event => {
+  event.preventDefault();
+  const pin = $("#teacher-pin");
+  if (pin.value !== "0815") {
+    $("#teacher-error").textContent = "Das Passwort stimmt nicht.";
+    pin.select();
+    return;
+  }
+  teacherLogin.close();
+  setTeacherMode(true);
+};
+renderTeacherMode();
+
+/* ---------------- Navigation ---------------- */
+function buildNav(){
+  const nav=$("#nav"); nav.innerHTML="";
+  sections.forEach(s=>{
+    const a=document.createElement("a"); a.href="#"+s.id;
+    const lock=!unlocked(s.id), done=st.done[s.id];
+    if(lock) a.classList.add("locked");
+    a.innerHTML=`<span class="nav-num">${s.dataset.num}</span><span>${s.dataset.title}<small>${s.dataset.sub}</small></span>${done?'<span class="done-mark">✓</span>':lock?'<span class="lock">Gesperrt</span>':""}`;
+    nav.appendChild(a);
+  });
+  const cards=$("#chapter-cards"); cards.innerHTML="";
+  CH.forEach((id,i)=>{ const s=$("#"+id); cards.insertAdjacentHTML("beforeend",`<a class="card chapter-card" href="#${id}"><div class="eyebrow">${s.dataset.num} · Kapitel ${i+1}</div><h3>${s.dataset.title}</h3><p>${s.querySelector(".lead").textContent.slice(0,120)}…</p><p class="small" style="margin-top:10px">${st.done[id]?'<span class="ok-text">✓ abgeschlossen</span>':unlocked(id)?"freigeschaltet":"🔒 gesperrt"}</p></a>`); });
+}
+function route(){
+  let id=(location.hash||"#start").slice(1); if(!order.includes(id)) id="start";
+  const ban=$("#banner"); ban.innerHTML=teacher?'<div class="teacher-banner"><b>Lehrkraftmodus:</b> Alle Kapitel sind frei, Lösungen werden angezeigt.</div>':"";
+  if(!unlocked(id)){ ban.innerHTML+=`<div class="status-banner"><b>Dieses Kapitel ist noch gesperrt.</b> Schließe zuerst das vorherige Kapitel ab.</div>`; id=CH.find(c=>!st.done[c])||"abschluss"; history.replaceState(null,"","#"+id); }
+  sections.forEach(s=>s.hidden=s.id!==id);
+  $$("#nav a").forEach(a=>a.getAttribute("href")==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  $("#learning-nav").classList.remove("open"); $("#menu").setAttribute("aria-expanded","false"); window.scrollTo({top:0});
+  if(id==="abschluss") renderStats();
+}
+window.addEventListener("hashchange",route);
+$("#menu").onclick=()=>{const sb=$("#learning-nav");sb.classList.toggle("open");$("#menu").setAttribute("aria-expanded",sb.classList.contains("open"))};
+
+/* ---------------- Prüfkarten ---------------- */
+function renderChecks(){
+  $$("[data-checks]").forEach(grid=>{
+    const ch=grid.dataset.checks;
+    CHECKS[ch].forEach(c=>{
+      const card=document.createElement("div"); card.className="check-card"+(c.type==="order"?" wide":""); card.dataset.id=c.id;
+      let h=c.sym?`<div class="sym-q">${SYM[c.sym].replace(/width="\d+"/,'width="90"')}</div>`:"";
+      h+=`<label for="in-${c.id}">${c.q}</label>`;
+      if(c.type==="select"){
+        h+=`<div class="input-row"><select id="in-${c.id}"><option value="">Begründet auswählen …</option>${optOrder(c).map(i=>`<option value="${i}">${c.opts[i]}</option>`).join("")}</select><button type="button">Prüfen</button></div>`;
+      }else if(c.type==="num"){
+        h+=`<div class="input-row"><input id="in-${c.id}" inputmode="decimal" placeholder="Selbst berechnen${c.unit?" ("+c.unit+")":""}"><button type="button">Prüfen</button></div>`;
+      }else{
+        const cur=st.ans[c.id]||c.start;
+        h+=`<ol class="sortable">${cur.map((k,i)=>`<li data-k="${k}"><span class="number">${i+1}</span><span>${c.items[k]}</span><span class="sort-controls"><button type="button" data-up>↑</button><button type="button" data-down>↓</button></span></li>`).join("")}</ol><div class="actions"><button type="button" data-check>Reihenfolge prüfen</button></div>`;
+      }
+      const sol=c.type==="order"?c.items.join(" → "):c.type==="select"?c.opts[c.a]:(c.a+" "+(c.unit||""));
+      h+=`<p class="feedback" aria-live="polite"></p><div class="solution">Lösung: ${sol}</div>`;
+      card.innerHTML=h; grid.appendChild(card);
+      const fb=card.querySelector(".feedback");
+      const inp=card.querySelector("select,input");
+      if(inp && st.ans[c.id]!==undefined) inp.value=st.ans[c.id];
+      if(st.checks[c.id]){ card.classList.add("correct"); fb.className="feedback ok"; fb.textContent="✓ Richtig gelöst."; }
+      const check=()=>{
+        let ok=false;
+        if(c.type==="select"){ if(inp.value===""){fb.className="feedback no";fb.textContent="Wähle zuerst eine Antwort.";return;} ok=+inp.value===c.a; st.ans[c.id]=inp.value; }
+        else if(c.type==="num"){ const v=parseFloat(inp.value.replace(",",".")); if(isNaN(v)){fb.className="feedback no";fb.textContent="Gib eine Zahl ein.";return;} ok=Math.abs(v-c.a)<=c.tol; st.ans[c.id]=inp.value; }
+        else { const cur=$$("li",card).map(li=>+li.dataset.k); st.ans[c.id]=cur; ok=cur.every((k,i)=>k===i); }
+        st.tries[c.id]=(st.tries[c.id]||0)+1;
+        if(ok){ if(!st.checks[c.id]) addXP(st.tries[c.id]===1?10:5); st.checks[c.id]=true; card.classList.add("correct"); fb.className="feedback ok"; fb.textContent="✓ Richtig! "+(st.tries[c.id]===1?"+10 XP":"+5 XP"); }
+        else { st.checks[c.id]=false; card.classList.remove("correct"); fb.className="feedback no"; fb.textContent="✗ Noch nicht. "+(c.help||(c.type==="order"?"Prüfe, was zuerst passieren muss.":"Lies im Kapitel nach.")); }
+        save(); updateFinish(ch);
+      };
+      card.querySelectorAll("button").forEach(b=>{
+        if(b.hasAttribute("data-up")||b.hasAttribute("data-down")){
+          b.onclick=()=>{ const li=b.closest("li"), ol=li.parentNode; if(b.hasAttribute("data-up")&&li.previousElementSibling) ol.insertBefore(li,li.previousElementSibling); if(b.hasAttribute("data-down")&&li.nextElementSibling) ol.insertBefore(li.nextElementSibling,li); $$("li",ol).forEach((l,i)=>l.querySelector(".number").textContent=i+1); };
+        } else b.onclick=check;
+      });
+      if(inp) inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    });
+  });
+}
+
+/* ---------------- Kapitelprodukt & Abschluss ---------------- */
+function renderProducts(){
+  $$("[data-product]").forEach(box=>{
+    const ch=box.dataset.product, p=PRODUCTS[ch];
+    box.innerHTML=`<div class="heft-product"><div class="eyebrow">Kapitelprodukt · Digitales Arbeitsheft</div><h2>${p.title}</h2><p class="heft-mission">Auftrag: ${p.auftrag}</p><div class="heft-status" id="ps-${ch}"></div>${p.fields.map(f=>`<div class="heft-field"><label for="pf-${ch}-${f.id}">${f.label}</label><textarea id="pf-${ch}-${f.id}" data-pf="${ch}.${f.id}"></textarea></div>`).join("")}<p class="help">Automatisch geprüft werden Auswahl, Zahlen und Reihenfolgen. Bei deinen Texten prüft das Heft, ob sie vollständig sind (mindestens 40 Zeichen je Feld).</p><div class="heft-actions"><button type="button" data-draft>Entwurf speichern</button><button type="button" class="primary" data-secure>Kapitelprodukt sichern</button></div></div>`;
+    $$("textarea",box).forEach(t=>{ t.value=st.prod[t.dataset.pf]||""; t.addEventListener("input",()=>{st.prod[t.dataset.pf]=t.value; prodStatus(ch);}); });
+    box.querySelector("[data-draft]").onclick=()=>{save(); prodStatus(ch,"Entwurf gespeichert.");};
+    box.querySelector("[data-secure]").onclick=()=>{
+      const miss=p.fields.filter(f=>(st.prod[ch+"."+f.id]||"").trim().length<40);
+      if(miss.length){ prodStatus(ch,"Noch zu kurz: "+miss.map(f=>f.label).join(" · ")); return; }
+      if(!st.saved[ch]) addXP(20); st.saved[ch]=true; save(); prodStatus(ch,"Kapitelprodukt gesichert. +20 XP"); updateFinish(ch);
+    };
+    prodStatus(ch);
+  });
+}
+function prodStatus(ch,msg){ const el=$("#ps-"+ch); if(!el) return; const p=PRODUCTS[ch]; const filled=p.fields.filter(f=>(st.prod[ch+"."+f.id]||"").trim()).length; el.innerHTML=(st.saved[ch]?'<span class="tag" style="color:#126c50">● gesichert</span>':filled?'<span class="tag">◐ Entwurf</span>':'<span class="tag" style="color:#5d7083">○ Entwurf: noch leer</span>')+(msg?` <span>${esc(msg)}</span>`:""); }
+function reqs(ch){ const r=CHECKS[ch].map(c=>({ok:!!st.checks[c.id],label:c.q.replace(/<[^>]+>/g,"")})); (CUSTOM[ch]||[]).forEach(c=>r.push({ok:!!st.custom[c.id],label:c.label})); r.push({ok:!!st.saved[ch],label:`Kapitelprodukt „${PRODUCTS[ch].title}“ gesichert`}); return r; }
+function renderFinish(){ $$("[data-finish]").forEach(b=>{ const ch=b.dataset.finish; b.innerHTML=`<div class="chapter-finish"><div class="eyebrow">Kapitel abschließen</div><h2 style="margin-top:.3em">Nachweis vollständig, dann weiter</h2><p>Löse die Prüfaufgaben richtig und sichere dein Kapitelprodukt. Danach kannst du das Kapitel abschließen.</p><ul class="requirements" id="rq-${ch}"></ul><div class="pager"><a class="button" href="#${order[order.indexOf(ch)-1]}">← Zurück</a><button type="button" class="primary" id="fin-${ch}">Abschließen &amp; weiter →</button></div></div>`; $("#fin-"+ch).onclick=()=>finish(ch); updateFinish(ch); }); }
+function updateFinish(ch){ const ul=$("#rq-"+ch); if(!ul) return; const r=reqs(ch); ul.innerHTML=r.map(x=>`<li class="${x.ok?"met":"pending"}">${x.ok?"●":"○"} ${esc(x.label)}</li>`).join(""); const all=r.every(x=>x.ok); $("#fin-"+ch).disabled=!(all||teacher); $("#fin-"+ch).textContent = teacher || st.done[ch] ? "Weiter zum nächsten Kapitel →" : "Abschließen & weiter →"; }
+function finish(ch){ if(teacher){ location.hash="#"+order[order.indexOf(ch)+1]; return; } if(!st.done[ch]){ st.done[ch]=true; addXP(30);} save(); buildNav(); const next=order[order.indexOf(ch)+1]; location.hash="#"+next; }
+
+/* ---------------- Seitenleiste ---------------- */
+function refreshSide(){ const n=CH.filter(c=>st.done[c]).length; $("#progress-fill").style.width=(n/7*100)+"%"; $("#progress-text").textContent=`${n} von 7 Kapiteln abgeschlossen`; $("#heft-progress").textContent=`Kapitelprodukte gesichert: ${CH.filter(c=>st.saved[c]).length} von 7`; $("#xp-total").textContent=st.xp+" XP"; }
+function renderStats(){ const tot=CH.reduce((a,c)=>a+CHECKS[c].length,0), ok=CH.reduce((a,c)=>a+CHECKS[c].filter(x=>st.checks[x.id]).length,0); $("#stats").innerHTML=`<span><b>${st.xp}</b> XP</span><span><b>${ok}</b> / ${tot} Prüfaufgaben</span><span><b>${CH.filter(c=>st.saved[c]).length}</b> / 7 Kapitelprodukte</span>`; }
+
+/* ---------------- Videos ---------------- */
+function ytId(u){const m=(u||"").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null}
+function renderVideos(){
+  const list=$("#video-list"); list.innerHTML="";
+  $$(".video-slot").forEach(v=>{
+    const k=v.dataset.video, url=VIDEOS[k], id=ytId(url), q=encodeURIComponent(v.dataset.q), title=$("#"+k).dataset.title;
+    const html=`<div class="video-card"><div class="play">▶</div><div><b>Video: ${title}</b>${id?"<p>Video der Lehrkraft</p>":`<p>Suchbegriff: „${esc(v.dataset.q)}“ · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Auf YouTube suchen</a></p>`}${url&&!id?`<p><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p>`:""}</div>${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(title)}" loading="lazy" allowfullscreen></iframe>`:""}</div>`;
+    v.innerHTML=html; list.insertAdjacentHTML("beforeend",html);
+  });
+}
+
+/* ---------------- Symbole in Tabelle ---------------- */
+$$("[data-sym]").forEach(td=>td.innerHTML=SYM[td.dataset.sym]);
+
+/* ---------------- K01 Schaltbild + Rechner ---------------- */
+(function(){
+  const h=$("#hatch"); for(let x=30;x<740;x+=24) h.insertAdjacentHTML("beforeend",`<line x1="${x}" y1="320" x2="${x-8}" y2="330"/>`);
+  const txt={normal:"<b>Normalbetrieb:</b> Der Betriebsstrom fließt über L1 zur Last und über N zum Sternpunkt zurück. Der Schutzleiter PE führt keinen Betriebsstrom.",
+    nope:'<b>Körperschluss, PE unterbrochen:</b> Das Gehäuse liegt an 230 V. Der Fehlerstrom fließt durch den Menschen und das Erdreich zurück zum Betriebserder R<sub>B</sub>. <span class="danger-text">Lebensgefahr!</span> Der Strom ist zu klein, um -F1 auszulösen.',
+    pe:'<b>Körperschluss, PE intakt:</b> Der Fehlerstrom fließt niederohmig über den Schutzleiter zurück zur Quelle. Er ist so groß, dass -F1 schnell abschaltet. <span class="ok-text">Die Person bleibt geschützt.</span>'};
+  function set(m){ $$("#t01 button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
+    $("#p-normal").style.display=m==="normal"?"":"none"; $("#p-nope").style.display=m==="nope"?"":"none"; $("#p-pe").style.display=m==="pe"?"":"none";
+    $("#lbl-nope").style.display=m==="nope"?"":"none"; $("#lbl-pe").style.display=m==="pe"?"":"none";
+    $("#fault01").style.display=m==="normal"?"none":""; $("#pebreak").style.display=m==="nope"?"":"none";
+    $("#st01").innerHTML=txt[m]; }
+  ["p-nope","p-pe","lbl-nope","lbl-pe","fault01","pebreak"].forEach(i=>$("#"+i).removeAttribute("display"));
+  $$("#t01 button").forEach(b=>b.onclick=()=>set(b.dataset.mode)); set("normal");
+  function calc(){ const U=+$("#u01").value, R=+$("#r01").value, I=U/R*1000; $("#rv01").textContent=R+" Ω";
+    $("#f01out").innerHTML=`I<sub>K</sub> = U<sub>B</sub> / R<sub>K</sub> = ${U} V / ${R} Ω = <b>${I.toLocaleString("de-DE",{maximumFractionDigits:1})} mA</b>`;
+    let c,t; if(I<0.5){c="#dff0d8";t="kaum wahrnehmbar (AC-1)"}else if(I<10){c="#fcf4c4";t="spürbar, Muskelreaktion (AC-2)"}else if(I<50){c="#fbd9a8";t="Verkrampfung, Loslassen unmöglich – bei längerer Dauer gefährlich (AC-3)"}else{c="#f6b3b3";t="Lebensgefahr: Herzkammerflimmern möglich (AC-4 bei Einwirkdauer ab ca. 1 s)"}
+    $("#b01").innerHTML=`<span class="result-chip" style="background:${c}">${t}</span>`; }
+  $("#u01").onchange=calc; $("#r01").oninput=calc; calc();
+})();
+
+/* ---------------- K02 Strom-Zeit-Diagramm ---------------- */
+const CURVE={a:[[0.5,10],[0.5,10000]],b:[[200,10],[100,25],[50,70],[30,170],[20,400],[13,1000],[10,2500],[10,10000]],c1:[[500,10],[500,100],[400,170],[200,300],[100,480],[60,700],[50,1000],[45,3000],[40,10000]]};
+function curveI(pts,t){ for(let i=0;i<pts.length-1;i++){const[i1,t1]=pts[i],[i2,t2]=pts[i+1]; if(t>=t1&&t<=t2){const f=(Math.log10(t)-Math.log10(t1))/(Math.log10(t2)-Math.log10(t1)); return Math.pow(10,Math.log10(i1)+f*(Math.log10(i2)-Math.log10(i1)));}} return pts[pts.length-1][0]; }
+function region(I,t){ if(I<0.5) return "AC-1"; if(I<curveI(CURVE.b,t)) return "AC-2"; if(I<curveI(CURVE.c1,t)) return "AC-3"; return "AC-4"; }
+(function(){
+  const svg=$("#s02"), ns="http://www.w3.org/2000/svg", X0=55,W=345,Y0=12,H=235;
+  const X=i=>X0+(Math.log10(i)+1)/5*W, Y=t=>Y0+(4-Math.log10(t))/3*H;
+  const el=(n,a,p=svg)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+  const path=p=>p.map((q,i)=>(i?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join(" "), rev=p=>p.slice().reverse();
+  el("path",{d:path([[0.1,10],[0.1,10000]].concat(rev(CURVE.a)))+"Z",fill:"#dff0d8"});
+  el("path",{d:path(CURVE.a.concat(rev(CURVE.b)))+"Z",fill:"#fcf4c4"});
+  el("path",{d:path(CURVE.b.concat(rev(CURVE.c1)))+"Z",fill:"#fbd9a8"});
+  el("path",{d:path(CURVE.c1.concat([[10000,10000],[10000,10]]))+"Z",fill:"#f6b3b3"});
+  [0.2,0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000].forEach(v=>el("line",{x1:X(v),y1:Y0,x2:X(v),y2:Y0+H,stroke:"#9aaebe","stroke-width":[1,10,100,1000].includes(v)?.7:.3}));
+  [20,50,100,200,500,1000,2000,5000].forEach(v=>el("line",{x1:X0,y1:Y(v),x2:X0+W,y2:Y(v),stroke:"#9aaebe","stroke-width":[100,1000].includes(v)?.7:.3}));
+  el("rect",{x:X0,y:Y0,width:W,height:H,fill:"none",stroke:"#172e43","stroke-width":1.4});
+  ["a","b","c1"].forEach(k=>el("path",{d:path(CURVE[k]),fill:"none",stroke:"#172e43","stroke-width":2}));
+  const tx=(x,y,s,o={})=>{const t=el("text",Object.assign({x,y,"font-size":10},o));t.textContent=s;return t};
+  [[0.1,"0,1","start"],[1,"1"],[10,"10"],[100,"100"],[1000,"1000"],[10000,"10000","end"]].forEach(([v,s,a])=>tx(X(v),Y0+H+13,s,{"text-anchor":a||"middle"}));
+  [[10,"10"],[100,"100"],[1000,"1000"],[10000,"10000"]].forEach(([v,s])=>tx(X0-4,Y(v)+3,s,{"text-anchor":"end"}));
+  tx(X0+W/2,Y0+H+28,"Körperstrom I in mA →",{"text-anchor":"middle","font-size":11});
+  tx(13,Y0+H/2,"Einwirkdauer t in ms →",{"text-anchor":"middle","font-size":11,transform:`rotate(-90 13 ${Y0+H/2})`});
+  tx(X(0.5)+3,Y0+12,"a",{"font-weight":700}); tx(X(10)+3,Y0+12,"b",{"font-weight":700}); tx(X(40)+3,Y0+12,"c1",{"font-weight":700});
+  tx(X(0.21),Y(1500),"AC-1",{"text-anchor":"middle","font-weight":700}); tx(X(2.2),Y(1500),"AC-2",{"text-anchor":"middle","font-weight":700}); tx(X(200),Y(28),"AC-3",{"text-anchor":"middle","font-weight":700}); tx(X(1800),Y(1500),"AC-4",{"text-anchor":"middle","font-weight":700});
+  el("line",{x1:X(30),y1:Y(300),x2:X(30),y2:Y0+H,stroke:"#155fc5","stroke-width":2,"stroke-dasharray":"5 3"}); el("line",{x1:X(30)-6,y1:Y(300),x2:X(30)+6,y2:Y(300),stroke:"#155fc5","stroke-width":2});
+  tx(X(30)+4,Y(230),"RCD 30 mA",{"font-size":9,fill:"#155fc5"});
+  const pt=el("circle",{r:6,fill:"#c62828",stroke:"#fff","stroke-width":2});
+  const f=v=>v<1?v.toFixed(2).replace(".",","):v<10?v.toFixed(1).replace(".",","):Math.round(v).toLocaleString("de-DE");
+  function upd(){ const I=Math.pow(10,+$("#i02").value), t=Math.pow(10,+$("#z02").value); pt.setAttribute("cx",X(I)); pt.setAttribute("cy",Y(t));
+    $("#iv02").textContent=f(I)+" mA"; $("#zv02").textContent=f(t)+" ms"; const r=region(I,t);
+    const info={"AC-1":"kaum wahrnehmbar, keine Reaktion","AC-2":"Kribbeln, Muskelreaktion, meist ohne Folgen","AC-3":"Verkrampfung, Atembeschwerden, Herzrhythmusstörungen möglich","AC-4":"Herzkammerflimmern möglich – Lebensgefahr!"};
+    const col={"AC-1":"#dff0d8","AC-2":"#fcf4c4","AC-3":"#fbd9a8","AC-4":"#f6b3b3"};
+    $("#st02").innerHTML=`<span class="result-chip" style="background:${col[r]}">${r}</span> ${info[r]}`; }
+  $("#i02").oninput=upd; $("#z02").oninput=upd; upd();
+})();
+
+/* ---------------- K03 Simulation Freischalten ---------------- */
+(function(){
+  let s;
+  const reset=()=>{ s={f1:true,f2:true,lock:false,t0:false,m:{LN:false,LPE:false,NPE:false},t1:false}; draw(); $("#disp03").textContent="– – – V"; $("#disp03").classList.remove("warnv"); msg("Ausgangslage: Alle Stromkreise sind eingeschaltet. Du sollst an der Kellerleuchte arbeiten."); };
+  const msg=h=>$("#st03").innerHTML=h;
+  function draw(){
+    [["F1","f1"],["F2","f2"]].forEach(([n,k])=>{ const g=$("#ls"+n); g.querySelector(".lever").setAttribute("y",s[k]?66:90); g.querySelector(".lever").setAttribute("fill",s[k]?"#155fc5":"#9aaebe"); const t=g.querySelector(".state"); t.textContent=s[k]?"EIN":"AUS"; t.setAttribute("fill",s[k]?"#126c50":"#9a352c"); });
+    $("#lock03").style.display=s.lock?"":"none"; $("#w03").setAttribute("stroke",s.f2?"#8b4a1c":"#9aaebe");
+    const all=s.m.LN&&s.m.LPE&&s.m.NPE;
+    const steps=[[!s.f2,"Regel 1: richtigen Stromkreis (-F2 Keller) freigeschaltet"],[s.lock,"Regel 2: gegen Wiedereinschalten gesichert"],[s.t0,"Prüfer vor der Messung getestet"],[s.m.LN,"L–N gemessen: 0 V"],[s.m.LPE,"L–PE gemessen: 0 V"],[s.m.NPE,"N–PE gemessen: 0 V"],[s.t1,"Prüfer nach der Messung erneut getestet"]];
+    $("#steps03").innerHTML=steps.map(([ok,l])=>`<li class="${ok?"met":"pending"}">${ok?"●":"○"} ${l}</li>`).join("");
+    if(!s.f2&&s.lock&&s.t0&&all&&s.t1&&!st.custom.sim03){ st.custom.sim03=true; addXP(15); save(); updateFinish("k03"); }
+    if(st.custom.sim03 && s.t1) msg('<span class="ok-text">✓ Spannungsfreiheit festgestellt.</span> Du darfst jetzt an der Leuchte arbeiten. +15 XP');
+  }
+  $("#lsF1").onclick=()=>{ s.f1=!s.f1; draw(); msg(s.f1?"-F1 (Küche) wieder eingeschaltet.":'Du hast <b>-F1 (Küche)</b> ausgeschaltet. Achtung: Die Kellerleuchte hängt an einem anderen Stromkreis!'); };
+  $("#lsF2").onclick=()=>{ if(s.lock&&!s.f2){ msg('<span class="danger-text">Gesichert!</span> Erst nach Abschluss der Arbeiten darf wieder eingeschaltet werden.'); return; } s.f2=!s.f2; if(s.f2){s.t0=false;s.m={LN:false,LPE:false,NPE:false};s.t1=false;} draw(); msg(s.f2?"-F2 (Keller) wieder eingeschaltet.":"<b>-F2 (Keller)</b> ausgeschaltet: Regel 1 erfüllt. Weiter mit Regel 2."); };
+  $("#b03lock").onclick=()=>{ if(s.f2){ msg("Sichern ergibt nur Sinn, wenn der richtige Stromkreis freigeschaltet ist."); return;} s.lock=true; draw(); msg("Sperrelement und Schild „Nicht schalten – Es wird gearbeitet“ angebracht: Regel 2 erfüllt."); };
+  $("#b03test").onclick=()=>{ const d=$("#disp03"); d.textContent="230 V"; d.classList.add("warnv"); const all=s.m.LN&&s.m.LPE&&s.m.NPE;
+    if(!s.lock){ msg("Prüfer funktioniert. Aber: Stromkreis noch nicht freigeschaltet und gesichert."); return; }
+    if(!all){ s.t0=true; msg("Prüfer zeigt an der Prüfsteckdose 230 V – er funktioniert. Jetzt alle Leiter an der Leuchte messen."); }
+    else { s.t1=true; msg("Prüfer funktioniert auch nach der Messung."); } draw(); };
+  $$("[data-m]").forEach(b=>b.onclick=()=>{ const m=b.dataset.m, d=$("#disp03"); const v=(s.f2&&m!=="NPE")?230:0; d.textContent=v+" V"; d.classList.toggle("warnv",v>0);
+    if(v>0){ msg(`<span class="danger-text">Spannung an der Arbeitsstelle!</span> ${s.f1?"":"Du hast den falschen LS ausgeschaltet. "}Nicht arbeiten!`); return; }
+    if(!s.lock){ msg("0 V – aber die Anlage ist noch nicht gegen Wiedereinschalten gesichert (Regel 2)."); return; }
+    if(!s.t0){ msg("0 V angezeigt – aber ist dein Prüfer überhaupt in Ordnung? Teste ihn vorher an einer bekannten Spannungsquelle."); return; }
+    s.m[m]=true; draw(); if(!st.custom.sim03) msg(`${b.textContent.replace("Messen ","")}: 0 V.`+((s.m.LN&&s.m.LPE&&s.m.NPE)?" Alle Leiter gemessen – jetzt den Prüfer erneut testen.":"")); });
+  $("#b03reset").onclick=reset; reset();
+})();
+
+/* ---------------- K04 Fehlerfälle ---------------- */
+(function(){
+  const F={ueber:{ls:true,rcd:false,i:"22 A über L und N",d:"0 mA",t:"<b>Überlast:</b> Zu viele Geräte an einem B16-Stromkreis. Der Strom fließt vollständig über L hin und N zurück. Der LS löst nach einiger Zeit <b>thermisch</b> aus und schützt so die Leitung vor Überhitzung."},
+   kurz:{ls:true,rcd:false,i:"mehrere 100 A",d:"0 mA",t:"<b>Kurzschluss L–N:</b> Sehr hoher Strom, aber hin und zurück gleich groß. Der LS löst <b>magnetisch</b> in Millisekunden aus. Der RCD sieht keinen Differenzstrom."},
+   koerper:{ls:true,rcd:true,i:"hoch, über PE",d:"weit über 30 mA",t:"<b>Körperschluss mit intaktem PE:</b> Der Fehlerstrom fließt über PE zurück, nicht über N. Der RCD erkennt den Differenzstrom und schaltet meist zuerst ab, bei ausreichend großem Fehlerstrom löst auch der LS aus."},
+   person:{ls:false,rcd:true,i:"z. B. 80 mA (Körper)",d:"80 mA",t:"<b>Person berührt L und steht auf leitfähigem Boden:</b> Der Strom fließt über den Körper zur Erde. Für den LS ist das viel zu wenig, der <b>RCD</b> erkennt aber 80 mA Differenz und schaltet in Millisekunden ab."},
+   ln:{ls:false,rcd:false,i:"z. B. 200 mA (Körper)",d:"0 mA",t:'<b>Person isoliert, berührt L und N:</b> Der Körper ist ein ganz normaler Verbraucher. Hin- und Rückstrom sind gleich, also kein Differenzstrom. <span class="danger-text">Keine Schutzeinrichtung löst aus!</span> Deshalb gilt: Spannungsfrei arbeiten.'}};
+  function set(k){ const f=F[k]; $$("#t04 button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===k));
+    $("#box-rcd rect").setAttribute("stroke",f.rcd?"#c62828":"#9aaebe"); $("#box-rcd rect").setAttribute("fill",f.rcd?"#fbeceb":"#f5f8fb");
+    $("#box-ls rect").setAttribute("stroke",f.ls?"#c62828":"#9aaebe"); $("#box-ls rect").setAttribute("fill",f.ls?"#fbeceb":"#f5f8fb");
+    $("#res-rcd").textContent=f.rcd?"löst aus":"löst nicht aus"; $("#res-rcd").setAttribute("fill",f.rcd?"#c62828":"#5d7083");
+    $("#res-ls").textContent=f.ls?"löst aus":"löst nicht aus"; $("#res-ls").setAttribute("fill",f.ls?"#c62828":"#5d7083");
+    $("#info-i").textContent=f.i; $("#info-d").textContent=f.d; $("#st04").innerHTML=f.t; }
+  $$("#t04 button").forEach(b=>b.onclick=()=>set(b.dataset.f)); set("ueber");
+})();
+
+/* ---------------- K06 Ausschaltung ---------------- */
+(function(){ let on=false; $("#q06").onclick=()=>{ on=!on; const b=$("#q06 .blade"); b.setAttribute("x2",on?160:150); b.setAttribute("y2",on?58:62); $("#s06 .glow").setAttribute("opacity",on?.6:0);
+  $("#st06").innerHTML=on?'<span class="ok-text">Leuchte an:</span> L1 → -F1 → -Q1 (geschlossen) → -E1 → N':"Leuchte aus: Der Stromkreis ist am Schalter -Q1 unterbrochen."; }; })();
+
+/* ---------------- K07 Schaltungen ---------------- */
+(function(){
+  const svg=$("#s07"); let mode="kreuz", s={a:0,b:0,c:0,x:0,s1:0,s2:0}; let clicked={a:0,x:0,c:0};
+  const L='stroke="#172e43" stroke-width="2"', dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.8" fill="#172e43"/>`;
+  const lamp=(x,y,on,lbl)=>`<circle cx="${x}" cy="${y}" r="24" fill="#ffe14d" opacity="${on?.6:0}"/><circle cx="${x}" cy="${y}" r="14" fill="#fff" ${L}/><line x1="${x-10}" y1="${y-10}" x2="${x+10}" y2="${y+10}" ${L}/><line x1="${x+10}" y1="${y-10}" x2="${x-10}" y2="${y+10}" ${L}/><text x="${x-10}" y="${y+34}" font-size="11">${lbl}</text>`;
+  const head=`<text x="2" y="84" font-size="12" font-weight="700">L1</text><line x1="24" y1="80" x2="140" y2="80" stroke="#8b4a1c" stroke-width="2.2"/><rect x="46" y="74" width="30" height="12" fill="#fff" ${L}/><line x1="46" y1="80" x2="76" y2="80" ${L}/><text x="50" y="68" font-size="10">-F1</text><text x="2" y="174" font-size="12" font-weight="700">N</text><line x1="24" y1="170" x2="670" y2="170" stroke="#1d63b8" stroke-width="2.2"/>`;
+  function wechsler(px,cx,pos,id,lbl){ // pivot px, contacts at cx (y 55/105)
+    const tx=cx+(cx>px?-3:3), ty=pos?102:58;
+    return `${dot(px,80)}<circle cx="${cx}" cy="55" r="2" fill="#172e43"/><circle cx="${cx}" cy="105" r="2" fill="#172e43"/><g class="klick" data-sw="${id}"><rect x="${Math.min(px,cx)-10}" y="40" width="${Math.abs(cx-px)+20}" height="80" fill="transparent"/><line class="hl" x1="${px}" y1="80" x2="${tx}" y2="${ty}" stroke="#172e43" stroke-width="2.4"/></g><text x="${(px+cx)/2-10}" y="134" font-size="11">${lbl}</text>`; }
+  function draw(){
+    let h=head, lit=false;
+    if(mode==="kreuz"){
+      lit=((s.a^s.x)===s.c);
+      h+=wechsler(140,180,s.a,"a","-Q1")+`<line x1="180" y1="55" x2="300" y2="55" ${L}/><line x1="180" y1="105" x2="300" y2="105" ${L}/>`;
+      h+=`<rect x="290" y="40" width="100" height="80" fill="none" stroke="#9aaebe" stroke-dasharray="5 3"/>${dot(300,55)}${dot(300,105)}${dot(380,55)}${dot(380,105)}<g class="klick" data-sw="x"><rect x="292" y="42" width="96" height="76" fill="transparent"/>${s.x?`<line class="hl" x1="300" y1="55" x2="380" y2="105" stroke="#172e43" stroke-width="2.4"/><line class="hl" x1="300" y1="105" x2="380" y2="55" stroke="#172e43" stroke-width="2.4"/>`:`<line class="hl" x1="300" y1="55" x2="380" y2="55" stroke="#172e43" stroke-width="2.4"/><line class="hl" x1="300" y1="105" x2="380" y2="105" stroke="#172e43" stroke-width="2.4"/>`}</g><text x="320" y="134" font-size="11">-Q2 Kreuzschalter</text>`;
+      h+=`<line x1="380" y1="55" x2="500" y2="55" ${L}/><line x1="380" y1="105" x2="500" y2="105" ${L}/>`+wechsler(540,500,s.c,"c","-Q3");
+      h+=`<line x1="540" y1="80" x2="586" y2="80" ${L}/>${lamp(600,80,lit,"-E1")}<line x1="614" y1="80" x2="650" y2="80" ${L}/><line x1="650" y1="80" x2="650" y2="170" ${L}/>${dot(650,170)}`;
+    } else if(mode==="wechsel"){
+      lit=(s.a===s.c);
+      h+=wechsler(140,180,s.a,"a","-Q1")+`<line x1="180" y1="55" x2="500" y2="55" ${L}/><line x1="180" y1="105" x2="500" y2="105" ${L}/><text x="270" y="48" font-size="10" fill="#5d7083">korrespondierende Leiter</text>`+wechsler(540,500,s.c,"c","-Q2");
+      h+=`<line x1="540" y1="80" x2="586" y2="80" ${L}/>${lamp(600,80,lit,"-E1")}<line x1="614" y1="80" x2="650" y2="80" ${L}/><line x1="650" y1="80" x2="650" y2="170" ${L}/>${dot(650,170)}`;
+    } else {
+      h+=`${dot(140,80)}<line x1="140" y1="45" x2="140" y2="125" ${L}/>`;
+      [[45,"s1","-E1"],[125,"s2","-E2"]].forEach(([y,k,lbl])=>{ const on=s[k];
+        h+=`<line x1="140" y1="${y}" x2="170" y2="${y}" ${L}/><g class="klick" data-sw="${k}"><rect x="165" y="${y-25}" width="45" height="35" fill="transparent"/><line class="hl" x1="170" y1="${y}" x2="${on?206:202}" y2="${on?y:y-14}" stroke="#172e43" stroke-width="2.4"/></g><line x1="208" y1="${y}" x2="380" y2="${y}" ${L}/>${lamp(394,y,on,"")}<text x="420" y="${y-12}" font-size="11">${lbl}</text><line x1="408" y1="${y}" x2="560" y2="${y}" ${L}/>`;});
+      h+=`<line x1="560" y1="45" x2="560" y2="170" ${L}/>${dot(560,125)}${dot(560,170)}<text x="160" y="98" font-size="11">-Q1 Serienschalter</text>`;
+    }
+    svg.innerHTML=h;
+    $$("[data-sw]",svg).forEach(g=>g.onclick=()=>{ const k=g.dataset.sw; s[k]=s[k]?0:1; if(mode==="kreuz"&&clicked[k]!==undefined) clicked[k]=1; draw(); });
+    const t={kreuz:`Kreuzschaltung: Jede Betätigung eines Schalters ändert den Zustand der Leuchte. Leuchte ist <b>${lit?"EIN":"AUS"}</b>. Bisher geschaltet: ${["a","x","c"].map((k,i)=>clicked[k]?"✓ -Q"+(i+1):"○ -Q"+(i+1)).join(" · ")}`,
+      wechsel:`Wechselschaltung: Die Leuchte brennt, wenn beide Schalter denselben korrespondierenden Leiter verbinden. Leuchte ist <b>${lit?"EIN":"AUS"}</b>.`,
+      serie:`Serienschaltung: Zwei Leuchten(gruppen) werden unabhängig voneinander von einer Stelle geschaltet. -E1: <b>${s.s1?"EIN":"AUS"}</b> · -E2: <b>${s.s2?"EIN":"AUS"}</b>`};
+    $("#st07").innerHTML=t[mode];
+    if(mode==="kreuz"&&clicked.a&&clicked.x&&clicked.c&&!st.custom.sim07){ st.custom.sim07=true; addXP(15); save(); updateFinish("k07"); $("#st07").innerHTML+=' <span class="ok-text">✓ +15 XP</span>'; }
+  }
+  $$("#t07 button").forEach(b=>b.onclick=()=>{ mode=b.dataset.s; $$("#t07 button").forEach(x=>x.setAttribute("aria-pressed",x===b)); draw(); });
+  draw();
+})();
+
+/* ---------------- Lernstand-Dialog ---------------- */
+function openReport(){
+  $("#report-body").innerHTML=`<p><b>${st.xp} XP</b> · ${CH.filter(c=>st.done[c]).length} von 7 Kapiteln abgeschlossen</p><div class="table-wrap"><table><tr><th>Kapitel</th><th>Prüfaufgaben</th><th>Produkt</th><th>Status</th></tr>${CH.map(c=>`<tr><td>${$("#"+c).dataset.num} ${$("#"+c).dataset.title}</td><td>${CHECKS[c].filter(x=>st.checks[x.id]).length} / ${CHECKS[c].length}</td><td>${st.saved[c]?"✓":"–"}</td><td>${st.done[c]?'<span class="ok-text">abgeschlossen</span>':unlocked(c)?"offen":"gesperrt"}</td></tr>`).join("")}</table></div>`;
+  $("#report").showModal();
+}
+$$("[data-report]").forEach(b=>b.onclick=openReport);
+$("#close-report").onclick=()=>$("#report").close();
+$("#reset").onclick=()=>{ if(confirm("Wirklich den gesamten Fortschritt in diesem Browser löschen?")){ try{localStorage.removeItem(KEY)}catch(e){} location.hash="#start"; location.reload(); } };
+
+/* ---------------- Druck / PDF im JPS-Design ---------------- */
+function kopf(thema,seite){ return `<table class="kopf"><colgroup><col style="width:30%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:13%"><col style="width:11%"><col style="width:13%"></colgroup><tr><td class="logo" rowspan="2"><img src="${LOGO}" alt="jakob-preh-schule"><div>Staatliche Berufsschule<br>Bad Neustadt a. d. Saale</div></td><td><span class="lbl">Klasse:</span><span class="val">BVJ</span></td><td><span class="lbl">Datum:</span><span class="val">&nbsp;</span></td><td><span class="lbl">Kapitel:</span><span class="val">${seite}</span></td><td class="fach" rowspan="2"><span class="lbl">Fach:</span><span class="val">BHF</span></td><td class="fb" rowspan="2"><span class="lbl">Fachbereich:</span><span class="val">Elektro-<br>technik</span></td></tr><tr><td class="thema" colspan="3">${thema}</td></tr></table>`; }
+function buildPrint(mode,only){
+  const area=$("#print-area"); area.innerHTML="";
+  const list=only?[only]:CH;
+  list.forEach((c,idx)=>{
+    const sec=$("#"+c), n=CH.indexOf(c)+1;
+    const page=document.createElement("div"); page.className="ab";
+    page.innerHTML=`<table class="ab-frame"><thead><tr><td style="padding:0;border:0">${kopf(sec.dataset.thema,n)}</td></tr></thead><tbody><tr><td style="padding:0;border:0"><div class="ab-body"><h1><span class="nr">${n}</span> ${sec.dataset.thema}</h1><p class="lead">${sec.querySelector(".lead").innerHTML}</p></div></td></tr></tbody></table>`;
+    const body=page.querySelector(".ab-body");
+    $$("[data-print]",sec).forEach(e=>{ const cl=e.cloneNode(true); cl.removeAttribute("id"); $$("[id]",cl).forEach(x=>x.removeAttribute("id")); $$(".noprint",cl).forEach(x=>x.remove()); body.appendChild(cl); });
+    let kf=`<div class="kf"><h2>Kontrollfragen</h2><ol>`;
+    CHECKS[c].forEach(q=>{
+      kf+=`<li>${q.sym?`<span style="display:inline-block;vertical-align:middle;margin-right:3mm">${SYM[q.sym]}</span>`:""}${q.q}`;
+      if(q.type==="select"){ kf+=`<span class="opts">${optOrder(q).map((i,n)=>`<span>☐ ${String.fromCharCode(97+n)}) ${q.opts[i]}</span>`).join("")}</span>`; if(mode==="report"&&st.ans[q.id]!==undefined&&st.ans[q.id]!=="") kf+=`<span class="ans">Meine Antwort: ${q.opts[+st.ans[q.id]]} ${st.checks[q.id]?"✓":"✗"}</span>`; }
+      else if(q.type==="num"){ kf+=mode==="report"&&st.ans[q.id]?`<span class="ans">Meine Antwort: ${esc(st.ans[q.id])} ${q.unit} ${st.checks[q.id]?"✓":"✗"}</span>`:`<span class="line"></span>`; }
+      else { const cur=(mode==="report"&&st.ans[q.id])||q.start; kf+=`<span class="opts">${cur.map(k=>`<span>☐ ${q.items[k]}</span>`).join("")}</span>`+(mode==="report"&&st.ans[q.id]?`<span class="ans">Meine Reihenfolge: ${cur.map(k=>q.items[k]).join(" → ")} ${st.checks[q.id]?"✓":"✗"}</span>`:`<span class="line"></span>`); }
+      kf+="</li>";
+    });
+    const p=PRODUCTS[c]; p.fields.forEach(f=>{ const v=(st.prod[c+"."+f.id]||"").trim(); kf+=`<li><b>${p.title}:</b> ${f.label}${mode==="report"&&v?`<span class="ans">${esc(v).replace(/\n/g,"<br>")}</span>`:`<span class="line"></span><span class="line"></span><span class="line"></span>`}</li>`; });
+    kf+="</ol></div>";
+    body.insertAdjacentHTML("beforeend",kf);
+    page.querySelector(".ab-frame").insertAdjacentHTML("afterend",`<div class="ab-foot"><span>IE · Elektrische Sicherheit und Installationsschaltungen${mode==="report"?" · Lernstand · "+st.xp+" XP":""}</span><span>Kapitel ${n} von 7</span></div>`);
+    area.appendChild(page);
+  });
+}
+function doPrint(mode,only){ buildPrint(mode,only); if($("#report").open) $("#report").close(); setTimeout(()=>window.print(),60); }
+$$("[data-print-blank]").forEach(b=>b.onclick=()=>doPrint("blank"));
+$$("[data-print-report]").forEach(b=>b.onclick=()=>doPrint("report"));
+const oc=$("#one-ch"); CH.forEach((c,i)=>oc.insertAdjacentHTML("beforeend",`<option value="${c}">${i+1} · ${$("#"+c).dataset.title}</option>`));
+$("#print-one").onclick=()=>doPrint("blank",oc.value);
+
+/* freie Felder */
+$$("[data-free]").forEach(t=>{ t.value=st.free[t.dataset.free]||""; t.oninput=()=>{st.free[t.dataset.free]=t.value; save();}; });
+
+/* ---------------- Start ---------------- */
+renderChecks(); renderProducts(); renderFinish(); renderVideos(); buildNav(); refreshSide(); route();
+window.__buildPrint=buildPrint;
+</script>
+</body>
+</html>
