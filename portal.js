@@ -38,6 +38,9 @@ try {
       result.append(element("p",!group ? "Wähle deinen Bildungsbereich." : !item && !directYears ? "Wähle einen Beruf oder Bildungsgang." : "Wähle deinen Jahrgang."));
       return;
     } else if(electrical && year.value==="10") {
+      if (group.id === "elektro") {
+        link("Schaltpläne lesen · Bauteile und Schaltplanarten","./schaltplaene-lesen.html");
+      }
       link("Lichtschaltungen · Schaltlabor ohne Anmeldung","./lichtschaltungen.html");
       link("Fehlerstrompfade · Simulation ohne Anmeldung","./fehlerstrompfade.html");
     } else if(electrical && year.value==="11") {
