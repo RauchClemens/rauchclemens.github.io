@@ -39,7 +39,7 @@ try {
       return;
     } else if(electrical && year.value==="10") {
       if (group.id === "elektro") {
-        link("Schaltpläne lesen · Bauteile und Schaltplanarten","./schaltplaene-lesen.html");
+        link("Schaltpläne lesen · Bauteile, Planarten und Werkstattflur","./schaltplaene-lesen.html");
       }
       link("Lichtschaltungen · Schaltlabor ohne Anmeldung","./lichtschaltungen.html");
       link("Fehlerstrompfade · Simulation ohne Anmeldung","./fehlerstrompfade.html");
