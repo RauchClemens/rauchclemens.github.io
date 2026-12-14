@@ -48,6 +48,9 @@ try {
       link("TT-System",base+"/klassen/klasse-11/faecher/ie/tt-system");
       link("TN-System · Arbeitsheft ohne Anmeldung","./tn-system.html");
     } else if(electrical && ["12","13"].includes(year.value)) {
+      if (group.id === "elektro" && year.value === "12") {
+        link("BT Projektmanagement · ohne Anmeldung","./bt-projektmanagement.html");
+      }
       link("Schaltwerk · Betriebstechnik",base+"/klassen/klasse-"+year.value+"/faecher/bt/schaltwerk");
     } else result.append(element("p","Für diese Auswahl sind noch keine öffentlichen Materialien eingetragen."));
     if (yearSelected) link("Zu meiner Klasse",base+"/anmelden");

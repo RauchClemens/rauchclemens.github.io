@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projektmanagement · BT 12 · Jakob-Preh-Schule</title>
+<style>
+.network{margin:18px 0}.network g:hover rect,.network g:focus rect{stroke:#d9901d;stroke-width:3}.matrix tr:focus-within td,.matrix tr:focus-within th{background:#fff5da}
+@media(min-width:741px) and (max-height:840px){aside{max-height:calc(100vh - 34px);overflow-y:auto;padding-right:6px}}
+:root{--ink:#172e3b;--green:#00675e;--light:#e1f3eb;--line:#d6dfdd;--dim:#516570;--sand:#f5f6f2;--orange:#ffbd57;--red:#95391d}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.53 "Segoe UI",system-ui,sans-serif;background:var(--sand);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
+button,select,input,textarea{border:1px solid #bdcecc;border-radius:8px;padding:9px 13px;background:white}
+button{font-weight:620;cursor:pointer;line-height:1.35;min-height:42px}
+button:hover{border-color:var(--green);background:#eff8f5}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--green);border-color:var(--green);color:white}
+.primary:hover{background:#005049;color:white}
+:focus-visible{outline:3px solid #d9901d;outline-offset:3px}
+h1,h2,h3,p{margin:0 0 .65em}h1,h2,h3{line-height:1.2;letter-spacing:-.025em}
+h1{font-size:clamp(1.85rem,3vw,2.65rem)}h2{font-size:1.36rem}h3{font-size:1.09rem}
+p:last-child{margin-bottom:0}small,.muted{color:var(--dim);font-size:.89rem}
+header{background:#112e3a;color:white}
+.bar,.page{max-width:1400px;margin:auto;padding:0 4vw}
+.bar,.row,.between,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between,.bar{justify-content:space-between}
+.bar{min-height:76px;padding-block:12px}.brand{font-weight:730;font-size:1.08rem;letter-spacing:-.015em}
+.brand span{border-left:1px solid #77909b;padding-left:14px;color:#c5d9de;font-size:.86rem;font-weight:450}
+.brand svg{height:34px;width:34px}.bar button{background:transparent;color:#fff;border-color:#587581;font-size:.88rem}.bar button:hover{background:#244654}
+.page{display:grid;grid-template-columns:244px minmax(0,1fr);gap:clamp(22px,3.4vw,54px);padding-top:32px;padding-bottom:70px}
+aside{align-self:start;position:sticky;top:17px}
+nav{display:grid;gap:3px;margin:17px 0}
+nav button{display:grid;grid-template-columns:32px 1fr;gap:6px;align-items:center;text-align:left;background:transparent;border:1px solid transparent;padding:8px;font-size:.92rem;font-weight:550}
+nav button span{font-size:.78rem;color:#547076;font-variant-numeric:tabular-nums}
+nav button[aria-current=step]{color:white;background:#12675f;border-color:#12675f}nav button[aria-current=step] span{color:white}
+nav button.done span{color:var(--green);font-weight:bold}nav button.done[aria-current=step] span{color:white}
+progress{width:100%;height:8px;border:0;border-radius:8px;overflow:hidden;background:#d9e3de;accent-color:var(--green)}
+progress::-webkit-progress-bar{background:#d9e3de}progress::-webkit-progress-value{background:var(--green)}
+.over{font-size:.75rem;letter-spacing:.11em;font-weight:750;color:var(--green);text-transform:uppercase}
+main{min-width:0}.intro{font-size:1.04rem;color:var(--dim);max-width:75ch}
+.card,.hero,details.guide{background:white;border:1px solid var(--line);border-radius:16px;margin:19px 0;padding:clamp(17px,2.15vw,30px)}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:9px;background:#193e49;color:white;border:0;padding:0;overflow:hidden}
+.hero article{padding:26px 0 24px 27px}.hero h2{font-size:1.6rem}.hero p{color:#e1eeef;font-size:.96rem}
+.hero .over{color:#ffcb7c;font-size:.75rem}.hero svg{width:100%;display:block}
+.facts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);background:#12333d;border-top:1px solid #40616b;padding:18px 22px;gap:12px}
+.facts b{display:block;color:white;font-size:1.2rem}.facts small{color:#c3d9d9}
+.guide{background:#e8f2ed!important;border-color:#cfe3da!important;padding:14px 20px!important}
+summary{font-weight:660;cursor:pointer;color:var(--green)}details[open] summary{margin-bottom:.55em}
+label{display:block;font-weight:540}textarea{width:100%;resize:vertical;min-height:94px;margin-top:8px}
+input[type=number]{width:100px;min-width:66px;padding:8px}
+select{padding:9px;min-width:0;text-overflow:ellipsis}
+.line{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(140px,1fr);gap:12px;align-items:center;border-top:1px solid #e1e8e6;padding:13px 0}
+.line select{width:100%}.line label{font-size:.97rem}
+.pick{display:flex;align-items:center;gap:11px;border:1px solid var(--line);padding:11px 15px;border-radius:9px;margin:8px 0;cursor:pointer;font-weight:450}
+.pick:has(:checked){background:#edf7f3;border-color:var(--green)}
+input[type=radio],input[type=checkbox]{accent-color:var(--green);width:18px;height:18px;flex-shrink:0}
+.actions{margin-top:16px}.actions button{font-size:.93rem}
+.ok,.bad,.tip,.notice{padding:12px 15px;border-radius:8px;margin-top:14px;line-height:1.5}
+.ok{background:#e0f3e8;color:#16573a}.bad{background:#fff0e6;color:#843515}.tip,.notice{background:#fff4da;color:#664719}
+[aria-invalid=true]{border:2px solid #b04a27;background:#fff3ec}
+.checked{border-color:#9fcfbb}
+.feedback:empty,.tip:empty,[hidden]{display:none!important}
+.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;font-size:.91rem;text-align:left;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:middle}th{font-size:.82rem;background:#edf3f1;color:#36505b}
+th:first-child{border-radius:7px 0 0 7px}th:last-child{border-radius:0 7px 7px 0}
+.matrix input[type=number]{width:64px;min-width:51px;padding:6px 3px;text-align:center}
+.matrix td,.matrix th{padding:6px 4px}.matrix td:first-child,.matrix th:first-child{position:sticky;left:0;background:#f1f5f4;z-index:1}
+.matrix input::-webkit-inner-spin-button{appearance:none}
+.matrix .success{background:#e4f6ed;border-color:#629a80}.matrix{min-width:590px}
+.tiles,.branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tile,.branch{padding:15px;background:#f0f5f3;border-radius:10px}.branch{border-top:4px solid #528b83}.branch p{font-size:.88rem;margin:.5em 0}
+.flow{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.flow button{background:#f1f6f3}
+.chart{margin-top:15px;min-width:515px}.gantt{display:grid;grid-template-columns:66px 1fr 74px;gap:9px;align-items:center;font-size:.88rem;margin:6px 0}
+.track{background:#edf2f2;height:19px;position:relative;border-radius:4px}.track i{display:block;position:absolute;top:0;height:100%;border-radius:4px;background:#2c9285}.track .critical{background:#ad502b}
+.end{margin:25px 0;border-top:1px solid var(--line);padding-top:22px}
+dialog{border:none;border-radius:16px;padding:26px;width:min(460px,92vw);color:var(--ink)}dialog::backdrop{background:#102c38a8}
+#mobile{display:none}.save{font-size:.83rem;color:var(--dim);margin:8px 0}
+#demo{background:#ffe5a7;padding:8px;text-align:center;font-weight:600}
+#tools{display:grid;gap:8px}#tools button{background:none;text-align:left;font-size:.88rem;padding:7px 10px}
+#tools button:hover{background:white}
+#teacher[aria-pressed=true]{color:#ffcd77;border-color:#ffcd77}
+.formula{padding:12px;background:#f1f4f4;border-radius:9px;font-size:.93rem}
+@media(max-width:980px){.page{grid-template-columns:190px minmax(0,1fr);gap:19px;padding-inline:20px}.hero{grid-template-columns:1fr}.hero article{padding:22px 22px 0}.hero svg{max-height:225px}.facts{padding:15px}.facts b{font-size:1rem}.brand span{display:none}}
+@media(max-width:740px){.page{display:block;padding:16px 14px 42px}.bar{min-height:60px;gap:6px;padding:10px 14px}.brand{font-size:.98rem;gap:8px}.brand svg{width:27px}.bar button{font-size:.82rem;padding:7px}.bar .row{gap:7px}aside{position:static}nav{display:none}#mobile{display:block;width:100%;margin:7px 0 12px}#tools{display:flex;flex-wrap:wrap;gap:6px}#tools button{font-size:.8rem;min-height:35px}.save{margin-bottom:21px}.facts{grid-template-columns:1fr 1fr}.line,.tiles,.branches{grid-template-columns:1fr}.line{gap:7px}.hero svg{max-height:260px}.card{padding:16px}h1{font-size:1.85rem}td,th{padding:8px 5px}main{overflow-wrap:anywhere}table{overflow-wrap:normal}.actions{gap:8px}}
+@media print{header,aside,.actions,.end,#demo,dialog,.hero svg,button{display:none!important}.page{display:block;padding:0}.hero,.hero p,.hero .over,.facts b,.facts small{color:black}.card{break-inside:avoid}.scroll{overflow:visible}.matrix{min-width:0}body{font-size:12px}.hero{display:block}.hero article{padding:0}.facts{padding:0}textarea{display:none}}
+</style></head>
+<body>
+<header><div class="bar"><div class="row brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="2" width="13" height="13" rx="3" fill="#ffbf5b"/><rect x="20" y="2" width="15" height="13" rx="3" fill="#7dd3ba"/><path d="M7 15v11h13M27 15v6" stroke="white" fill="none" stroke-width="2"/><rect x="19" y="20" width="16" height="14" rx="3" fill="white"/></svg>Projektmanagement <span>Jakob-Preh-Schule · BT 12</span></div><div class="row"><button id="mode"></button><button id="teacher" aria-pressed="false">Lehrermodus</button></div></div></header>
+<div id="demo" hidden>Lehrervorschau · Eigener Übungsstand · Lösungen direkt in den Aufgaben</div>
+<div class="page"><aside>
+<div class="between"><b>Lernweg</b><small id="score"></small></div>
+<progress id="overall" value="0" max="11" aria-label="Abgeschlossene Kapitel"></progress>
+<nav id="menu" aria-label="Kapitel"></nav><select id="mobile" aria-label="Kapitel wählen"></select>
+<div id="tools"><button id="overview">Mein Lernstand</button><button id="download">Lernstand sichern ↓</button><button id="upload">Sicherung laden ↑</button><input type="file" id="file" accept=".json" hidden></div>
+<div id="saved" class="save" role="status"></div>
+</aside><main id="main"></main></div>
+<dialog id="login"><form id="loginForm"><h2>Lehrermodus</h2><p>In der Vorschau kannst du Musterlösungen einsetzen und Aufgaben vorführen. Die Schüleransicht behält ihren eigenen Stand.</p><label>Passwort <input required id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4"></label><p id="error" role="alert"></p><div class="actions"><button class="primary">Vorschau öffnen</button><button type="button" id="close">Abbrechen</button></div></form></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const chapters=[
+ ["01","Projektauftrag","Der LED-Schulungsraum","Du übernimmst die Projektleitung im Elektrobetrieb. Kläre zuerst, was die Schule bestellt hat und woran sie das Ergebnis misst."],
+ ["02","Ziele definieren","Wann ist das Ziel erreicht?","Verknüpfe die Anforderungen der Schule mit einem überprüfbaren Abnahmetest."],
+ ["03","Planungsprinzipien","Die Lieferung verspätet sich","Vergleiche die Auswirkungen auf Kosten, Personal und Übergabetermin."],
+ ["04","Projektphasen","Vom Auftrag zur Abnahme","Ordne die Arbeiten den vier Phasen zu und entscheide, wann ihr weiterarbeiten könnt."],
+ ["05","Strukturplan","Was gehört zum Projekt?","Baue einen Projektstrukturplan (PSP) aus zehn Arbeitspaketen. Der Baum zeigt die Zugehörigkeit der Aufgaben."],
+ ["06","Arbeitspakete","Steuerung einstellen","Beschreibe das Arbeitspaket 1.2.4 so, dass Mia den Auftrag ausführen und Noah das Ergebnis prüfen kann."],
+ ["07a","Ablaufplan","Wann kann die Prüfung starten?","Berechne den Projektablaufplan (PAP) für den LED-Raum. Die sieben Vorgänge bündeln mehrere Arbeitspakete."],
+ ["07b","Notstromprojekt","Vier Personen für drei Teams","Übertrage die Planung auf ein Notstromaggregat. Prüfe, ob der früheste Termin auch mit der verfügbaren Mannschaft erreichbar ist."],
+ ["08a","Netzplan mit 12 AP","Wo bleibt noch Spielraum?","Berechne die zwölf Vorgänge aus Übung 2. Untersuche anschließend die Folgen einer Verzögerung."],
+ ["08b","Netzplan mit 15 AP","Zwei kritische Wege","Arbeite mit Übung 3. Prüfe, welche Verkürzung das Projekt wirklich beschleunigt."],
+ ["09","Wiederholung","Die Projektübergabe","Prüfe deine Entscheidungen und rechne einen letzten Kurzfall. Arbeite zunächst ohne Hilfe."]
+];
+const key="jps.bt12.pm.2026.v1";
+const fresh=()=>({version:1,chapter:0,help:true,inputs:{},checks:{},tries:{},review:{}});
+let data=fresh(),teacher=false,backup,storageOK=true;
+function valid(x){return x?.version===1&&Number.isInteger(x.chapter)&&x.chapter>=0&&x.chapter<=chapters.length&&typeof x.help==="boolean"&&["inputs","checks","tries","review"].every(k=>x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k]))&&Object.values(x.inputs).every(v=>typeof v==="string"&&v.length<5000)&&Object.values(x.tries).every(v=>Number.isSafeInteger(v)&&v>=0)&&Object.values(x.checks).every(v=>typeof v==="boolean")&&Object.values(x.review).every(v=>typeof v==="boolean")}
+try{const old=JSON.parse(localStorage.getItem(key));if(valid(old))data=old}catch{storageOK=false}
+function save(){
+ if(teacher)return;
+ try{localStorage.setItem(key,JSON.stringify(data));storageOK=true}catch{storageOK=false}
+ $("saved").textContent=storageOK?"Auf diesem Gerät gespeichert.":"Speichern im Browser nicht möglich. Nutze „Lernstand sichern“.";
+}
+function room(){
+ const line=(x,y,X,Y,color,w=2)=>'<path d="M'+x+' '+y+' L'+X+' '+Y+'" fill="none" stroke="'+color+'" stroke-width="'+w+'"/>';
+ const point=(u,v,z)=>[220+(u-v)*1.02,165+(u+v)*.46-z];
+ function poly(coords,color,stroke="none"){return '<polygon points="'+coords.map(c=>point(...c).join(",")).join(" ")+'" fill="'+color+'" stroke="'+stroke+'" stroke-width="1"/>'}
+ const top=(u,v,z,w,d,c)=>poly([[u,v,z],[u+w,v,z],[u+w,v+d,z],[u,v+d,z]],c);
+ const front=(u,v,z,w,h,c)=>poly([[u,v,z],[u+w,v,z],[u+w,v,z+h],[u,v,z+h]],c);
+ const side=(u,v,z,d,h,c)=>poly([[u,v,z],[u,v+d,z],[u,v+d,z+h],[u,v,z+h]],c);
+ let s=top(-2,-2,-9,218,191,"#0e2935")+front(0,185,-7,210,7,"#7da8a9")+side(210,0,-7,185,7,"#658c98")+top(0,0,0,210,185,"#c6dbd6");
+ s+=front(0,0,0,210,126,"#e1ece5")+side(0,0,0,185,126,"#9fbdc3")+top(-4,-4,126,218,4,"#fff9e8")+top(-4,0,126,4,185,"#e6f4f2");
+ for(let i=0;i<4;i++){const v=13+i*43;s+=side(1,v,35,36,73,"#f1f5e5")+side(2,v+3,38,30,67,"#83ccd7")+side(3,v+17,38,2,68,"#f3fbf9")+side(3,v+3,72,30,2,"#f3fbf9")+top(0,v,35,6,36,"#fcfff2")}
+ s+=front(40,2,32,93,61,"#507875")+front(43,3,35,87,55,"#285857")+front(150,2,0,41,90,"#c17e49")+front(153,4,0,35,86,"#d69d62")+front(157,5,39,7,3,"#fff1c8")+front(194,2,46,13,16,"#265461")+front(196,3,53,9,6,"#82e4cd");
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+ const u=22+c*62,v=49+r*44;
+ for(const x of [u,u+41])for(const y of [v,v+20])s+=line(...point(x,y,0),...point(x,y,25),"#49606b",2);
+ s+=front(u,v+22,22,44,4,"#b77f50")+top(u,v,26,44,22,"#ffcf8d")+side(u+44,v,22,22,4,"#d9a673");
+ s+=front(u+13,v+32,0,18,17,"#316a73")+top(u+13,v+22,17,18,10,"#5da797")+front(u+13,v+32,18,18,13,"#3e8983");}
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++){
+ const u=11+c*51,v=18+r*62;
+ s+=front(u,v+8,124,36,3,"#f4af53")+side(u+36,v,124,8,3,"#d8a86c")+top(u,v,127,36,8,"#fff9cf");}
+ return '<svg viewBox="0 0 465 362" role="img" aria-label="Schulungsraum mit zwölf LED-Leuchten in drei Reihen, Tafel und neun Tischen">'+s+'</svg>';
+}
+const hero=()=>`<div class="hero"><article><p class="over">Auftrag der Gebäudeverwaltung</p><h2>Licht aus, wenn der Raum leer ist</h2><p>Tauscht zwölf Leuchten gegen LEDs aus. Spätestens fünf Minuten nach Verlassen des Raums muss das Licht ausgehen. Die manuelle Bedienung bleibt erhalten. Ein Display im Raum zeigt den Stromverbrauch.</p></article>${room()}<div class="facts"><div><small>Gesamtbudget</small><b>2.400 €</b></div><div><small>Arbeitsaufwand</small><b>max. 60 Pers.-h</b></div><div><small>Projektstart</small><b>Mo · Woche 1</b></div><div><small>Übergabe</small><b>Fr · Woche 4</b></div></div></div>`;
+
+const plans={
+ led:{limit:20,names:["Auftrag freigeben","Bestand und Material","Anzeige vorbereiten","Beleuchtung und Steuerung","Anzeige einrichten","Anlage und Funktionen prüfen","Dokumentation, Einweisung und Abnahme"],d:[1,3,2,4,3,2,1],pred:[[],[1],[1],[2],[3],[4,5],[6]]},
+ two:{limit:24,d:[1,3,5,7,2,4,5,2,6,2,9,2],pred:[[],[1],[2],[3],[4,6],[2],[2],[2],[8],[7],[6,10],[5,9,11]]},
+ three:{limit:45,d:[1,3,3,11,21,14,8,4,30,3,12,1,19,3,2],pred:[[],[1],[2],[3],[4,6],[2],[2],[2],[8],[7],[6,10],[8],[12],[13],[5,9,11,14]]},
+ mini:{limit:12,d:[2,4,2,3,1],pred:[[],[1],[1],[2,3],[4]]}
+};
+function calculate(id,change={}){
+ const plan=plans[id],rows=[];
+ const order=[];function visit(i){if(rows[i])return rows[i]; const base=plan.d[i];
+  const d=change[i+1]??base;
+  const before=plan.pred[i].map(k=>visit(k-1));
+  const start=Math.max(0,...before.map(n=>n.end));
+  const name=plan.names||id==="mini"?String.fromCharCode(i+65):String(i+1);
+  const node={name,d,before,next:[],start,end:start+d};
+  for(const n of before)n.next.push(node);
+  order.push(node);return rows[i]=node;
+ }plan.d.forEach((_,i)=>visit(i));
+ const finish=Math.max(...rows.map(n=>n.end));
+ for(const n of [...order].reverse()){
+  n.lateEnd=n.next.length?Math.min(...n.next.map(s=>s.late)):finish;
+  n.late=n.lateEnd-n.d;
+  n.values=[n.start,n.end,n.late,n.lateEnd,n.late-n.start,(n.next.length?Math.min(...n.next.map(s=>s.start)):finish)-n.end];
+ }
+ return {rows,finish,slack:plan.limit-finish};
+}
+const cols=["FAZ","FEZ","SAZ","SEZ","GP","FP"];
+const mathHelp="Vorwärts ab t = 0. FAZ = größter FEZ aller direkten Vorgänger. FEZ = FAZ + Dauer. Rückwärts ab dem frühesten Projektende. SEZ = kleinster SAZ aller direkten Nachfolger. SAZ = SEZ − Dauer. GP = SAZ − FAZ. FP = kleinster Nachfolger-FAZ − FEZ. Am Ende gilt FP = 0. Die Fristreserve ist die externe Frist abzüglich des frühesten Projektendes.";
+const blocks=chapters.map(()=>[]);
+const add=(chapter,block)=>{block.id="c"+chapter+"t"+blocks[chapter].length;blocks[chapter].push(block)};
+const field=(label,answer,options,why)=>({label,answer:String(answer),options,why});
+const num=(label,value,why)=>field(label,value,null,why);
+const ask=(ch,title,body,fields,hint,why,extra={})=>add(ch,{title,body,fields,hint,why,...extra});
+const pick=(ch,title,options,answer,hint,why)=>ask(ch,title,"",[field(title,options[answer],options)],hint,why,{radio:true});
+const write=(ch,title,body,criteria,solution)=>add(ch,{title,body,criteria,solution,free:true});
+const match=(ch,title,body,choices,rows,hint,why,extra={})=>ask(ch,title,body,rows.map(([t,i,w])=>field(t,choices[i],choices,w)),hint,why,extra);
+const theory=[
+ "Ein Projekt hat ein besonderes, überprüfbares Ergebnis, einen begrenzten Zeitraum, knappe Mittel und abgestimmte Zuständigkeiten. Entscheidend ist das Zusammenspiel dieser Merkmale. Auch Routineaufträge können eine feste Frist haben.",
+ "SMART steht hier für spezifisch, messbar, abgestimmt, realistisch und terminiert. Ein Systemziel beschreibt eine Eigenschaft des Ergebnisses. Ein Vorgehensziel beschreibt, wie das Team arbeitet. Im Lastenheft formuliert der Auftraggeber den Bedarf, im Pflichtenheft beschreibt der Auftragnehmer die Umsetzung.",
+ "Gliedere die Arbeit in Phasen und plane vom Groben zum Detail. Bei einer Abweichung vergleichst du Soll und Ist, klärst die Ursache, entwickelst Alternativen und prüfst deren Folgen. Nach Entscheidung und Umsetzung kontrollierst du die Wirkung.",
+ "Definition klärt Bedarf und Auftrag. Die Planung legt Vorgehen und Ressourcen fest. In der Realisierung entsteht das Ergebnis. Der Abschluss sichert Übergabe und Erfahrungen. Ein Meilenstein markiert ein überprüfbares Ereignis mit Dauer null.",
+ "Das Projekt trägt den Code 1, Teilaufgaben heißen 1.1 bis 1.4. Ihre kleinsten Einheiten sind Arbeitspakete (AP), zum Beispiel 1.2.3. Nach der 100-Prozent-Regel muss die gesamte vereinbarte Arbeit genau einmal erfasst sein.",
+ "Die verantwortliche Person koordiniert das Ergebnis. Ausführende können sich die Arbeit teilen. Addiere alle Arbeitszeiten für den Aufwand in Personenstunden. Die Dauer ist die verstrichene Zeit im Arbeitsfenster.",
+ mathHelp,
+ "Abhängigkeiten legen früheste Startzeiten fest. Prüfe danach, wie viele Personen zur selben Zeit gebraucht werden. Für zwei Intervalle, die genau aneinander anschließen, gibt es keine Überschneidung.",
+ mathHelp,mathHelp,
+ "Prüfe beim Rückblick drei Dinge. Welche Leistung ist vereinbart? Was ist beim Terminplan zeitlich möglich? Reichen die Menschen und das Budget für den Plan aus?"
+];
+match(0,"Projekt oder Routine?","Im Betrieb arbeiten zwei Monteure und eine auszubildende Person. Beurteile jeden Fall anhand der verfügbaren Angaben.",["Projekt","Routine","Noch offen"],[
+ ["Jeden Montag dieselbe Sichtkontrolle laut Wartungsplan",1,"Der wiederkehrende Ablauf ist festgelegt."],
+ ["Modernisierung des Schulungsraums nach dem Auftrag oben",0,"Ergebnis, Team, Frist und Budget sind für diesen Umbau abgestimmt."],
+ ["Ausfälle in mehreren Räumen, Ursache und Umfang unbekannt",2,"Zuerst muss der Umfang geklärt werden. Es könnte eine Standardreparatur genügen."],
+ ["100 identische Schaltschränke bis Freitag in der üblichen Serienfertigung",1,"Die Frist ändert den eingespielten Serienablauf nicht."]
+],"Frage dich, ob ein besonderer Auftrag vorliegt und ob der Umfang schon klar ist.","Der Auftrag für den Schulungsraum erfordert eine eigene Planung. Bei der Störungsmeldung fehlen noch Informationen.");
+match(0,"Das magische Dreieck","Die Steuerung kommt eine Woche später. Welche Zielgröße würde der jeweilige Vorschlag gegenüber dem Auftrag verändern?",["Zeit","Kosten","Leistungsumfang"],[
+ ["Expresslieferung für insgesamt 2.580 € bei voller Leistung und pünktlicher Übergabe",1],
+ ["Pünktliche Übergabe für 2.400 €, das Verbrauchsdisplay entfällt",2],
+ ["Alle Funktionen für 2.400 €, Abnahme am Freitag der Woche 5",0]
+],"Vergleiche je Variante Termin, Gesamtpreis und bestellte Funktionen mit dem Auftrag.","Jede Variante braucht Abstimmung. Erforderliche Prüfungen und die Dokumentation bleiben Bestandteil der Abnahme.");
+write(0,"Verfasse deinen Projektauftrag","Halte in drei bis fünf Sätzen fest, was die Schule erhält, welche Grenzen gelten und welches Risiko du früh klärst.",["Ergebnis und Nutzen sind benannt.","Budget, Aufwand und Termin sind enthalten.","Ein Risiko und eine konkrete Gegenmaßnahme sind beschrieben."],"Wir modernisieren zwölf Leuchten mit LED, automatischer Abschaltung nach höchstens fünf Minuten, manueller Bedienung und Verbrauchsdisplay. Das soll unnötige Brennzeiten verringern. Bis Freitag der vierten Woche übergeben wir die geprüfte Anlage mit Dokumentation und Einweisung für höchstens 2.400 € und 60 Personenstunden. Die Lieferzeit lassen wir vor der Bestellung bestätigen.");
+match(1,"Woran erkennst du ein SMARTes Ziel?","Ordne jeder Frage genau ein Kriterium zu.",["S · spezifisch","M · messbar","A · abgestimmt","R · realistisch","T · terminiert"],[
+ ["Haben Schule und Betrieb dasselbe Verständnis von „manuell bedienbar“?",2],["Ist klar, welche Beleuchtung umgerüstet wird?",0],["Genügen die verfügbaren Mittel?",3],["Wann findet die Abnahme statt?",4],["Welcher Grenzwert wird mit der Stoppuhr geprüft?",1]
+],"Denke bei A an die gemeinsame Vereinbarung mit der Schule.","Das Team und der Auftraggeber müssen ein Ziel gleich verstehen und gemeinsam akzeptieren.");
+match(1,"Lastenheft oder Pflichtenheft?","Ordne die Aussagen der passenden Seite zu.",["Lastenheft","Pflichtenheft"],[
+ ["Die Beleuchtung lässt sich im Raum manuell schalten.",0],["Ein Taster sendet ein Signal an den Schaltaktor.",1],["Bei der Abnahme funktionieren alle zwölf Leuchten.",0],["Ein lokaler Energiezähler mit Display wird eingesetzt.",1]
+],"Was wird benötigt? Wie setzt der Betrieb es um?","Auch ein konkreter Zahlenwert wie zwölf Leuchten kann eine Kundenanforderung sein.");
+pick(1,"Welcher Satz ist ein Vorgehensziel?",["Das Licht geht nach spätestens fünf Minuten aus.","Die Projektleitung vergleicht jeden Freitag Soll- und Ist-Kosten.","Die Verbrauchsanzeige ist im Raum ablesbar."],1,"Welche Aussage regelt die Zusammenarbeit?","Die wöchentliche Kontrolle beschreibt das Vorgehen. Die beiden anderen Aussagen beschreiben das System.");
+write(1,"Formuliere Ziel und Abnahmetest","Mache aus „Das Licht soll energiesparend sein“ eine messbare Vereinbarung zur Abschaltung. Beschreibe auch den Test.",["Termin und Auslöser sind eindeutig.","Der Grenzwert ist messbar.","Der Test beschreibt Beobachtung und Entscheidung."],"Bis Freitag der Woche 4 muss das Licht spätestens 300 Sekunden nach Verlassen des Raums ausgehen. Beim Verlassen der letzten Person startet die Stoppuhr. Bleibt der Raum leer und erlischt das Licht innerhalb von 300 Sekunden, ist das Kriterium erfüllt.");
+ask(2,"Lieferverzug am Ende der zweiten Woche","Neuer Übungsfall mit 2.250 € und 54 Personenstunden als Ausgangsprognose. Obergrenzen sind 2.400 € und 60 Personenstunden. Übergabe bleibt Freitag in Woche 4.<div class='tiles'><div class='tile'><b>A · Express</b><br>+180 €, +2 Pers.-h, pünktlich</div><div class='tile'><b>B · Ersatzkomponente</b><br>+100 €, +4 Pers.-h, pünktlich</div><div class='tile'><b>C · Warten</b><br>Kein Mehraufwand, drei Arbeitstage später</div></div>",[num("A · Gesamtkosten in €",2430),num("A · Aufwand in Pers.-h",56),num("B · Gesamtkosten in €",2350),num("B · Aufwand in Pers.-h",58),num("C · Gesamtkosten in €",2250),num("C · Aufwand in Pers.-h",54),field("Welche Variante erfüllt bei bestätigter Gleichwertigkeit alle Grenzen?","B",["A","B","C"])],"Addiere die Zuschläge jeweils nur zur Ausgangsprognose. Prüfe auch den Termin.","A liegt 30 € über dem Budget, C verfehlt den Termin. B lässt noch 50 € und zwei Personenstunden frei. Vor Bestellung Gleichwertigkeit und Kompatibilität prüfen.");
+pick(2,"Der Liefertermin wurde im Plan geändert. Was fehlt im Problemlösungszyklus?",["Sofort die Abnahme erklären.","Den Auftrag nochmals vollständig definieren.","Den tatsächlichen Eingang und die Terminwirkung kontrollieren."],2,"Ein neuer Plan allein ist noch kein Nachweis für die Wirkung.","Nach der Umsetzung kontrollierst du den Erfolg und steuerst bei Bedarf erneut nach.");
+pick(2,"Die Bedienung ist offen. Wie planst du weiter?",["Grobe Teilaufgaben festlegen und offene Bedarfe mit der Schule klären.","Den Schaltertyp endgültig festlegen und sofort bestellen.","Auf alle Planungsarbeiten bis zur Lieferung verzichten."],0,"Welche Festlegung kannst du schon verlässlich treffen?","Vom Groben zum Detail bedeutet, bekannte Rahmenbedingungen zu nutzen und offene Punkte gezielt zu klären.");
+const phases=["Definition","Planung","Realisierung","Abschluss","Phasenübergreifend"];
+match(3,"Welche Phase passt?","Arbeite mit dem Vierphasenmodell aus dem Unterricht. Einige Tätigkeiten laufen über mehrere Phasen.",phases,[["Auftrag vergeben",0],["Kick-off mit Rollenverteilung",1],["Abgestimmte Arbeitspakete ausführen",2],["Kosten und Risiken regelmäßig überwachen",4],["Machbarkeit untersuchen",0],["Pflichtenheft ausarbeiten",1],["Abnahme mit der Schule am Ende der Umsetzung",2],["Nachkalkulation und Abschlussbericht",3]],"Unterscheide den Projektauftrag vom anschließenden Planungsstart.","Die Auftragsvergabe beendet die Definition. Die Abnahme markiert den Übergang von der Realisierung zum Abschluss.");
+pick(3,"Welcher Eintrag ist ein Meilenstein?",["Zwei Tage lang Funktionen prüfen.","Die Schule hat das Abnahmeprotokoll freigegeben.","Den Abschlussbericht verfassen."],1,"Suche einen nachgewiesenen Zustand ohne eigene Arbeitsdauer.","Der Freigabezeitpunkt hat die Dauer null. Das Erstellen und Prüfen der Unterlagen benötigt Zeit.");
+write(3,"Freigabe erteilen?","Auf dem Foto sind zwölf neue Leuchten zu sehen. Das Protokoll der Abschaltzeit fehlt. Formuliere deine Entscheidung für die Übergabe.",["Die fehlende Information wird benannt.","Ein prüfbarer Nachweis und die entscheidende Stelle sind genannt."],"Das Foto belegt die Abschaltfunktion nicht. Wir holen den zeitlich dokumentierten Test und die übrigen erforderlichen Nachweise nach. Dann kann die Gebäudeverwaltung über die Abnahme entscheiden.");
+const branches=["Projektführung","Beleuchtung und Steuerung","Verbrauchsanzeige","Prüfung und Übergabe"];
+const packages=[["Auftrag und Plan freigeben",0],["Fortschritt und Änderungen steuern",0],["Bestand aufnehmen",1],["Material beschaffen",1],["Beleuchtung montieren",1],["Steuerung einstellen",1],["Anzeige vorbereiten",2],["Anzeige einrichten",2],["Anlage und Funktionen prüfen",3],["Dokumentation, Einweisung und Abnahme organisieren",3]];
+match(4,"Dein Strukturplan","Nutze die vier vorgegebenen Teilaufgaben aus dem Unterricht. Ordne jedes Paket genau einmal zu. Deine Zuordnung erzeugt den Baum mit PSP-Codes.",branches,[4,7,0,9,5,3,1,6,8,2].map(i=>packages[i]),"Ordne nach dem angestrebten Ergebnis. Projektführung und Übergabe zählen zum Umfang.","In dieser Gliederung hat die Steuerung den Code 1.2.4. Der PSP beschreibt den Umfang. Die Reihenfolge folgt im Ablaufplan.",{tree:true});
+pick(4,"Was gehört zur 100-Prozent-Regel?",["Die gesamte vereinbarte Arbeit ist genau einmal erfasst.","Jedes Paket hat denselben Kostenanteil.","Alle Teilaufgaben dauern gleich lange."],0,"Denke an fehlende und doppelte Aufgaben.","Das gilt auch für Beschaffung, Projektführung und Dokumentation.");
+ask(5,"Aufwand, Dauer und Kosten","Mia ist für 1.2.4 verantwortlich. Sie arbeitet am Mittwoch der Woche 3 von 9 bis 13 Uhr. Noah unterstützt sie innerhalb dieses Fensters zwei Stunden. Eine Personenstunde kostet 30 €. Es fällt kein zusätzliches Material an. Für das Paket stehen 200 € bereit.",[num("Aufwand in Personenstunden",6),num("Dauer in Stunden",4),num("Arbeitskosten in €",180),num("Verbleibendes Budget in €",20)],"Zähle für den Aufwand beide Personen. Für die Dauer zählt die Uhr.","Mia und Noah leisten zusammen sechs Personenstunden in vier Stunden. 6 × 30 € ergeben 180 €.");
+write(5,"Schreibe die Fertigmeldung für 1.2.4","Die Montage 1.2.3 ist beendet und die Freigabe liegt vor. Beschreibe Ergebnis, vorläufige Prüfung, Dokumentation und Abgrenzung zum abschließenden Nachweis in 1.4.1.",["Manuelle Bedienung und Zeitgrenze werden geprüft.","Parameterprotokoll und Prüfperson sind benannt.","Die endgültige Anlagenprüfung ist abgegrenzt."],"Mia hat die Steuerung eingestellt und die Parameter protokolliert. Alle zwölf Leuchten sind manuell bedienbar und schalten bei leerem Raum spätestens nach 300 Sekunden ab. Noah prüft die dokumentierten Vorabtests. Der abschließende Nachweis erfolgt in 1.4.1.");
+ask(5,"Änderungswunsch per Smartphone","Die Schule wünscht zusätzlich eine App. Rechne mit drei weiteren Personenstunden und 90 € zusätzlichem Material.",[num("Neuer Aufwand in Personenstunden",9),num("Neue Paketkosten in €",360),num("Überschreitung des Paketbudgets in €",160),field("Nächste Entscheidung","Änderung abstimmen und freigeben lassen",["Sofort beginnen","Änderung abstimmen und freigeben lassen","Abnahme streichen"])],"Der Zusatz kostet drei Arbeitsstunden plus Material. Der Kostenrahmen des Pakets liegt bei 200 €.","9 × 30 € + 90 € ergeben 360 €. Mia meldet die Folgen für Leistung, Budget und Termin. Der Auftraggeber muss den geänderten Umfang freigeben.");
+
+function net(ch,id){
+ const {rows,finish,slack}=calculate(id);
+ ask(ch,"Berechne den Netzplan","Alle Zeiten in Arbeitstagen (AT). Das Projekt beginnt bei t = 0. Die vereinbarte Frist liegt bei t = "+plans[id].limit+". Rechne zuerst vorwärts, dann rückwärts. Du kannst einzelne Einträge jederzeit prüfen.",rows.flatMap(n=>cols.map((c,j)=>num(n.name+" · "+c,n.values[j],["Nimm den größten FEZ der direkten Vorgänger. Ohne Vorgänger startest du bei null.","Addiere die Dauer zum FAZ.","Ziehe die Dauer vom SEZ ab.","Nutze den kleinsten SAZ der direkten Nachfolger. Am Ende gilt der früheste Fertigstellungstermin.","Vergleiche spätesten und frühesten Anfang.","Wie lange kann der Vorgang warten, ohne den frühesten Start eines Nachfolgers zu verschieben?"][j]))),mathHelp,"Deine Zeitwerte stimmen. Die orange markierten Balken haben keinen Gesamtpuffer. Ändere unten die Dauer eines Vorgangs und beobachte den Endtermin.",{net:id});
+ ask(ch,"Wie viel Zeit bleibt bis zur Frist?","Unterscheide die Reserve gegenüber der Frist vom Puffer eines einzelnen Arbeitspakets. Nutze den ursprünglichen Plan.",[num("Frühestes Projektende bei t =",finish),num("Fristreserve in AT",slack),num("Anzahl der Vorgänge mit GP = 0",rows.filter(n=>!n.values[4]).length)],"Bestimme zuerst den letzten FEZ. Vergleiche ihn mit der Frist.","Rechne rückwärts ab t = "+finish+". Die "+slack+" AT bis zur Frist liegen außerhalb des Netzplans.");
+}
+net(6,"led");
+ask(6,"Die Anzeige verzögert sich","Vorgang C braucht drei Tage länger. D und alle anderen Vorgänge behalten ihre Dauer. Welche Folgen hat das?",[num("Neuer FAZ von E",6),num("Neuer FAZ von F",9),num("Neues Projektende",12)],"E folgt direkt auf C. F wartet sowohl auf E als auch auf D.","E rückt um drei Tage nach hinten. Zwei davon fängt der gemeinsame Puffer auf dem Zweig C–E ab. Der Endtermin verschiebt sich um einen Tag.");
+pick(6,"Warum hat C im Ausgangsplan trotz GP = 2 keinen freien Puffer?",["Die Frist ist zu knapp.","E beginnt direkt nach C. Jede Verzögerung von C verschiebt E.","C ist ein kritischer Vorgang."],1,"Vergleiche den FEZ von C mit dem FAZ von E.","Der freie Puffer schützt den frühesten Anfang des Nachfolgers. Der Gesamtpuffer bezieht sich auf das Projektende.");
+pick(7,"Welche Zeit gehört in die Personalplanung?",["Vier Personen sind während der gesamten Lieferzeit gebunden.","Die Wartezeit entfällt im Terminplan.","Die Wartezeit bleibt im Terminplan. Während der reinen Lieferung ist kein Montageteam gebunden."],2,"Unterscheide Lieferzeit und eigene Arbeitszeit.","Material und Freigabe müssen vorliegen. Das Montageteam ist bis dahin für andere Aufgaben verfügbar.");
+const jobs=["04 · Aggregat aufstellen","06 · Verteilung montieren","07 · Verteilung vorprüfen","12 · Steuerung montieren","13 · Steuerung vorprüfen"];
+ask(7,"Plane den Einsatz ab t = 40","Das Material ist da, die Montage ist ab t = 40 freigegeben. Jedes der fünf Pakete benötigt zwei Personen für zwei volle AT ohne Unterbrechung. Du hast vier Personen. AP 07 folgt auf 06, AP 13 folgt auf 12. Plane so, dass die gemeinsame Prüfung spätestens bei t = 46 beginnen kann.",jobs.map((j,i)=>num(j,[40,40,42,42,44][i])),"Plane pro Zeitfenster höchstens zwei Teams ein. Starte zum Beispiel mit 04 und 06.","Dein Plan hält alle Abhängigkeiten und die Personalgrenze ein. Fünf Zweierteams benötigen mindestens drei aufeinanderfolgende Zeitfenster von je zwei AT.",{staff:true});
+ask(7,"Vom gemeinsamen Test bis zur Übergabe","AP 14 startet nach 04, 07 und 13 und dauert 2 AT mit vier Personen. Danach folgt AP 15 mit 2 AT und zwei Personen. AP 16 ist der Meilenstein Übergabe. Die Frist liegt bei t = 50. Rechne mit optimaler Verteilung.",[num("Personen bei gleichzeitigem Start von 04, 06 und 12",6),num("Frühester Start von AP 14 mit vier Personen",46),num("Frühester Übergabetermin mit vier Personen",50),num("Übergabetermin bei Freigabe erst ab t = 42",52)],"Der Meilenstein selbst hat keine Dauer. Prüfe, wie lange die drei Ketten ohne Personalgrenze dauern würden.","Ohne Personalgrenze wäre der Test ab 44 und die Übergabe bei 48 möglich. Vier Personen schaffen die Übergabe bei 50. Zwei Tage spätere Freigabe verschieben sie auf 52.");
+net(8,"two");
+ask(8,"Was passiert bei AP 6?","Rechne jede Variante vom ursprünglichen Plan aus. AP 6 hat zwei direkte Nachfolger. Einer davon hängt zusätzlich von AP 10 ab.",[num("Projektende bei Dauer 6 AT für AP 6",22),num("FAZ von AP 11 bei Dauer 8 AT für AP 6",12),num("Projektende bei Dauer 8 AT für AP 6",23)],"Beachte die Verbindungen von 6 nach 5 und 11. Welcher Vorgänger bestimmt jeweils den Start?","Bei sechs Tagen ist AP 10 weiter maßgeblich. Bei acht Tagen gibt AP 6 den Start von AP 11 vor. AP 12 beginnt dann bei 21.");
+ask(8,"Darf jeder seinen Puffer verbrauchen?","AP 3, 4 und 5 dauern jeweils zwei AT länger. Alle übrigen Dauern bleiben gleich.",[num("Neuer FEZ von AP 5",24),num("Neues Projektende",26),num("Überschreitung der Frist in AT",2)],"Verfolge die drei Vorgänge hintereinander. Sie nutzen dieselbe Zeitreserve.","Der Zweig wird sechs Tage länger. Die zwei Tage Gesamtpuffer stehen der Kette nur einmal zur Verfügung.");
+net(9,"three");
+ask(9,"Wie spät darf AP 14 fertig werden?","Untersuche beide Varianten unabhängig voneinander. Die übrigen Vorgänge behalten ihre ursprünglichen Dauern.",[num("FEZ von AP 14 bei 11 AT Dauer",39),num("Projektende bei 11 AT Dauer von AP 14",41),num("Projektende bei 12 AT Dauer von AP 14",42)],"AP 15 wartet auf vier Vorgänge. Vergleiche ihre Endzeitpunkte.","Bei elf Tagen endet AP 14 gleichzeitig mit AP 5. Ein weiterer Tag verschiebt die Übergabe um einen AT.");
+ask(9,"Lohnt sich eine Verkürzung?","Zuerst wird nur AP 4 um zwei AT verkürzt. In der zweiten Variante werden AP 4 und AP 6 jeweils um zwei AT verkürzt.",[num("Projektende bei Verkürzung nur von AP 4",41),num("FAZ von AP 5 in der zweiten Variante",16),num("FAZ von AP 15 in der zweiten Variante",38),num("Projektende in der zweiten Variante",40)],"Prüfe beide Wege zu AP 5. Vergiss bei AP 15 den langen Zweig über AP 9 nicht.","Beide kritischen Wege müssen kürzer werden. Dann bestimmt AP 9 mit FEZ 38 den Start von AP 15. Der Gewinn beträgt einen Tag.");
+match(10,"Fehlerwerkstatt","Bestimme den passenden Fachbegriff für jede Korrektur.",["Meilenstein","Projektstrukturplan","Aufwand","Freier Puffer","Gesamtpuffer"],[
+ ["Zwei Personen arbeiten parallel drei Stunden. Die sechs Personenstunden beschreiben den …",2],
+ ["Die Gliederung in Teilaufgaben und Arbeitspakete zeigt der …",1],
+ ["Die Freigabe ohne eigene Dauer ist ein …",0],
+ ["Wie weit ein Vorgang ohne Einfluss auf den Projektendtermin verschiebbar ist, zeigt der …",4],
+ ["Für den unveränderten frühesten Start des Nachfolgers zählt der …",3]
+],"Unterscheide zuerst Zeit, Personal und Gliederung.","Achte besonders auf den Unterschied zwischen freiem Puffer und Gesamtpuffer.");
+net(10,"mini");
+write(10,"Deine Rückmeldung an die Projektleitung","Im Kurzfall verlängert sich C um einen AT. Erkläre anhand der Zeiten, ob sich die Übergabe verschiebt und wie viel Reserve bis zur Frist bleibt.",["Das neue Ende von C ist berechnet.","Der maßgebliche Vorgänger von D ist begründet.","Projektende und Fristreserve sind genannt."],"C endet jetzt bei 5. B endet bei 6 und bestimmt weiter den Start von D. Die Übergabe bleibt bei 10. Bis zur Frist bei 12 bleiben zwei Arbeitstage.");
+const value=(b,i=0)=>data.inputs[b.id+"_"+i]??"";
+const filled=s=>s.trim()!=="";
+function staff(b){
+ const t=b.fields.map((_,i)=>filled(value(b,i))?Number(value(b,i)):NaN);
+ const counts=Array.from({length:6},(_,i)=>2*t.filter(s=>s<=40+i&&40+i<s+2).length);
+ const issue=t.some(s=>Number.isFinite(s)&&(!Number.isInteger(s)||s<40||s>44))?"Ein Start muss ganzzahlig zwischen 40 und 44 liegen.":t[2]<t[1]+2?"AP 07 muss das Ende von 06 abwarten.":t[4]<t[3]+2?"AP 13 muss das Ende von 12 abwarten.":counts.some(n=>n>4)?"Bei t = "+(40+counts.findIndex(n=>n>4))+" sind mehr als vier Personen eingeplant.":t.some(Number.isNaN)?"Trage alle fünf Startzeiten ein.":"";
+ return {counts,issue};
+}
+function assess(b){
+ if(b.free)return data.checks[b.id]&&value(b).trim().length>=20&&data.review[b.id]?1:0;
+ if(b.staff)return Number(!staff(b).issue);
+ return b.fields.every((f,i)=>right(f,value(b,i)))?1:0;
+}
+function right(f,v){return filled(v)&&(f.options?v===f.answer:Number(v)===Number(f.answer))}
+const done=b=>Boolean(data.checks[b.id]&&assess(b));
+const total=i=>blocks[i].filter(done).length;
+const complete=i=>total(i)===blocks[i].length;
+function live(b){
+ if(b.staff)return '<p class="muted">Personal je Arbeitstag · maximal 4 Personen</p><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center">'+staff(b).counts.map((n,i)=>'<div style="background:'+(n>4?'#ffe3d7':'#e5f1ed')+';border-radius:8px;padding:8px 0"><small>t = '+(40+i)+'</small><div style="height:75px;display:flex;align-items:end;justify-content:center"><div style="width:60%;background:'+(n>4?'#b34825':'#16796c')+';height:'+n*10+'%"></div></div><b>'+n+'</b></div>').join("")+'</div>';
+ if(b.tree)return '<div class="branches">'+branches.map((g,i)=>'<div class="branch"><b>1.'+(i+1)+' · '+g+'</b>'+packages.filter(([label])=>value(b,b.fields.findIndex(f=>f.label===label))===g).map(([label],j)=>'<p>1.'+(i+1)+'.'+(j+1)+' '+label+'</p>').join("")+'</div>').join("")+'</div>';
+ return "";
+}
+function timeline(id,change={}){
+ const {rows,finish,slack}=calculate(id,change);
+ function paths(n){return !n.before.length?[n.name]:n.before.filter(p=>!p.values[4]&&p.end===n.start).flatMap(p=>paths(p).map(s=>s+" → "+n.name))}
+ const critical=rows.filter(n=>!n.next.length&&n.end===finish).flatMap(paths);
+ return '<div class="tiles"><div class="tile">Projektende <b>t = '+finish+'</b></div><div class="tile">'+(slack>=0?'Fristreserve':'Fristüberschreitung')+' <b>'+Math.abs(slack)+' AT</b></div></div><b>Kritische Wege</b><p>'+critical.join("<br>")+'</p><div class="scroll"><div class="chart">'+rows.map(n=>'<div class="gantt"><b>'+n.name+(n.values[4]?'':' ◆')+'</b><div class="track"><i class="'+(n.values[4]?'':'critical')+'" style="left:'+100*n.start/finish+'%;width:'+100*n.d/finish+'%"></i></div><span>'+n.start+' – '+n.end+'</span></div>').join("")+'</div></div><small>◆ Kritischer Vorgang · Balken von FAZ bis FEZ in AT</small>';
+}
+function lab(b){
+ const id=b.net;
+ return '<section class="lab"><h3 style="margin-top:22px">Was passiert, wenn …?</h3><p>Ändere die Dauer eines Vorgangs. Die Aufgaben darunter beziehen sich immer auf die ursprünglichen Werte.</p><div class="row"><label>Vorgang <select data-sim="node">'+calculate(id).rows.map((n,i)=>'<option value="'+i+'">'+n.name+'</option>').join("")+'</select></label><label>Dauer in AT <input type="number" min="1" max="99" data-sim="time" value="'+plans[id].d[0]+'"></label><button data-act="reset">Originalplan</button></div><div class="result" aria-live="polite">'+timeline(id)+'</div></section>';
+}
+function input(b,i){
+ const f=b.fields[i],v=value(b,i),tag='data-field="'+i+'" aria-label="'+esc(f.label)+'"';
+ if(b.radio)return f.options.map(o=>'<label class="pick"><input type="radio" name="'+b.id+'" data-field="'+i+'" value="'+esc(o)+'" '+(v===o?'checked':'')+'>'+o+'</label>').join("");
+ if(f.options)return '<select '+tag+'><option value="">Auswählen …</option>'+f.options.map(o=>'<option '+(o===v?'selected':'')+'>'+esc(o)+'</option>').join("")+'</select>';
+ return '<input type="number" step="1" inputmode="numeric" '+tag+' value="'+esc(v)+'">';
+}
+function matrix(b){
+ const id=b.net,names=plans[id].names;
+ return '<div class="network">'+drawNetwork(id)+'</div>'+(names?'<details><summary>Die sieben Vorgänge im LED-Raum</summary>'+names.map((n,i)=>'<p><b>'+String.fromCharCode(i+65)+'</b> · '+n+'</p>').join("")+'</details>':'')+'<p class="formula"><b>FAZ / FEZ</b> frühester Anfang / frühestes Ende<br><b>SAZ / SEZ</b> spätester Anfang / spätestes Ende<br><b>GP</b> Gesamtpuffer · <b>FP</b> freier Puffer</p><p class="muted">Die Nummern geben keine Reihenfolge vor. Beachte die Vorgänger. Auf kleinen Bildschirmen kannst du die Tabelle seitlich verschieben.</p><div class="scroll"><table class="matrix"><thead><tr><th>AP</th><th>AT</th><th>Vorgänger</th>'+cols.map(c=>'<th>'+c+'</th>').join("")+'</tr></thead><tbody>'+calculate(id).rows.map((n,i)=>'<tr><th scope="row">'+n.name+'</th><td>'+n.d+'</td><td>'+(n.before.map(k=>k.name).join(", ")||"–")+'</td>'+cols.map((_,j)=>'<td>'+input(b,i*6+j)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+}
+function card(b,i){
+ const content=b.free?'<label>Dein Text<textarea data-field="0" maxlength="4000" placeholder="Schreibe in eigenen Worten …">'+esc(value(b))+'</textarea></label><small>Mindestens 20 Zeichen. Du bewertest deinen Text anschließend selbst.</small>':b.net?matrix(b):b.radio?input(b,0):b.fields.map((f,j)=>'<label class="line"><span>'+f.label+'</span>'+input(b,j)+'</label>').join("");
+ return '<section class="card" id="'+b.id+'"><div class="between"><p class="over">Aufgabe '+(i+1)+' · '+(b.free?'Schreiben':b.net?'Netzplan':b.staff?'Einsatzplan':b.radio?'Entscheiden':b.fields[0].options?'Zuordnen':'Berechnen')+'</p><small class="status"></small></div><h2>'+b.title+'</h2>'+(b.body?'<div style="margin-bottom:15px">'+b.body+'</div>':'')+content+'<div class="live">'+live(b)+'</div><div class="actions"><button data-act="check" class="primary">'+(b.free?'Mit Muster vergleichen':'Antwort prüfen')+'</button>'+(data.help||teacher?'<button data-act="hint" aria-expanded="false">'+(b.free?'Kriterien':'Hinweis')+'</button>':'')+(teacher?'<button data-act="solve">Lösung einsetzen</button>':'')+'</div><div class="tip" hidden>'+(b.free?b.criteria.join(" "):b.hint)+'</div><div class="feedback" aria-live="polite"></div><div class="simulation"></div></section>';
+}
+function feedback(b){
+ const el=$(b.id),checked=data.checks[b.id],ok=done(b);
+ el.querySelector(".status").textContent=ok?"✓ Erledigt":(data.tries[b.id]||0)?"In Arbeit":"";
+ el.classList.toggle("checked",ok);
+ let msg="";
+ el.querySelectorAll("[data-field]").forEach(node=>{
+  const i=+node.dataset.field,v=value(b,i);
+  const mark=checked&&!b.free&&!b.staff&&filled(v);
+  node.classList.toggle("success",!!mark&&right(b.fields[i],v));
+  if(mark&&!right(b.fields[i],v))node.setAttribute("aria-invalid","true");else node.removeAttribute("aria-invalid");
+ });
+ if(checked){
+  if(b.free){
+   msg=value(b).trim().length<20?'<div class="bad">Schreibe zuerst mindestens 20 Zeichen.</div>':'<div class="formula" style="margin-top:14px"><b>Vergleiche deine Antwort</b><ul>'+b.criteria.map(c=>'<li>'+c+'</li>').join("")+'</ul><b>Eine mögliche Lösung</b><p>'+b.solution+'</p><label class="pick"><input type="checkbox" data-review '+(ok?'checked':'')+'>Ich habe meinen Text geprüft. Er enthält alle genannten Punkte.</label></div>';
+  }else if(ok)msg='<div class="ok"><b>Richtig!</b> '+b.why+'</div>';
+  else if(b.staff)msg='<div class="bad">'+staff(b).issue+'</div>';
+  else{
+   const wrong=b.fields.filter((f,i)=>filled(value(b,i))&&!right(f,value(b,i)));
+   const empty=b.fields.filter((f,i)=>!filled(value(b,i))).length;
+   const f=wrong[0];
+   msg='<div class="bad">'+(b.radio?(empty?"Wähle eine Antwort aus.":"Prüfe deine Entscheidung noch einmal."):(b.fields.length-empty-wrong.length)+' von '+b.fields.length+' richtig. '+(empty?empty+' offen. ':'' )+(f?'Prüfe zuerst „'+f.label+'“. ':''))+(f&&data.help?' '+(f.why||b.hint):'')+'</div>';
+   if(data.help&&data.tries[b.id]>=2&&f&&!teacher&&!b.radio)msg+='<details style="margin-top:12px"><summary>Ein Beispiel für diese Korrektur anzeigen</summary>'+esc(f.label)+' → '+esc(f.answer)+'</details>';
+  }
+ }
+ el.querySelector(".feedback").innerHTML=msg;
+ const box=el.querySelector(".simulation");
+ if(!ok||!b.net)box.innerHTML="";else if(!box.children.length)box.innerHTML=lab(b);
+}
+const main=$("main");
+const grids={
+ led:[[0,.5],[1,0],[1,1],[2,0],[2,1],[3,.5],[4,.5]],
+ mini:[[0,.5],[1,0],[1,1],[2,.5],[3,.5]],
+ two:[[0,1.5],[1,1.5],[2,0],[3,0],[4,0],[3,1],[2,2],[2,3],[4,3],[3,2],[4,2],[5,1.5]],
+ three:[[0,2],[1,2],[2,0],[3,0],[5,0],[3,1],[2,2],[2,3],[5,3],[3,2],[5,2],[3,4],[4,4],[5,4],[6,2]]
+};
+function drawNetwork(id,selected=-1){
+ const {rows}=calculate(id),grid=grids[id],node=rows[selected];
+ const w=Math.max(...grid.map(p=>p[0]))*122+86,h=Math.max(...grid.map(p=>p[1]))*79+62;
+ const pt=n=>{const [col,row]=grid[rows.indexOf(n)];return [col*122+43,row*79+31]};
+ let arrows="",nodes="";
+ rows.forEach((n,i)=>{
+  const [x,y]=pt(n);
+  for(const p of n.before){
+   const [u,v]=pt(p),hot=node===p||node===n;
+   const stroke=hot?"#00675e":node?"#c5d3d4":"#69878e",mid=(x+u)/2;
+   arrows+='<path d="M'+(u+35)+' '+v+' C'+mid+' '+v+' '+mid+' '+y+' '+(x-43)+' '+y+'" fill="none" stroke="'+stroke+'" stroke-width="'+(hot?3:1.7)+'"/><path d="M'+(x-45)+' '+(y-5)+'l10 5 -10 5z" fill="'+stroke+'"/>';
+  }
+  const neighbor=node&&(node.before.includes(n)||node.next.includes(n));
+  const color=n===node?"#fff":"#153946";
+  nodes+='<g transform="translate('+x+' '+y+')" role="button" aria-label="Vorgang '+n.name+', Dauer '+n.d+' AT" tabindex="0" aria-pressed="'+(n===node)+'" data-node="'+i+'" style="cursor:pointer"><rect x="-35" y="-25" width="70" height="50" rx="8" fill="'+(n===node?'#00675e':neighbor?'#ffe9b8':'#edf5f3')+'" stroke="'+(neighbor?'#c98623':'#679a93')+'" stroke-width="1.5"/><text text-anchor="middle" fill="'+color+'" font-weight="700" y="-3" font-size="16">'+n.name+'</text><text text-anchor="middle" fill="'+color+'" y="15" font-size="13">'+n.d+' AT</text></g>';
+ });
+ const list=arr=>arr.map(n=>n.name).join(", ")||"keine";
+ return '<div class="scroll"><svg style="display:block;width:100%;margin-inline:auto;min-width:'+Math.round(w*.89)+'px;max-width:'+w+'px" viewBox="0 0 '+w+' '+h+'" aria-label="Vorgänge mit Dauer und Abhängigkeiten">'+arrows+nodes+'</svg></div><div class="formula" aria-live="polite" style="margin:10px 0">'+(node?'<b>'+node.name+(plans[id].names?' · '+plans[id].names[selected]:'')+'</b><br>Direkte Vorgänger <b>'+list(node.before)+'</b> · Direkte Nachfolger <b>'+list(node.next)+'</b><div style="margin-top:9px"><button data-act="jump" data-row="'+selected+'">Zur Tabellenzeile '+node.name+' ↓</button></div>':'Wähle einen Vorgang, um seine direkten Vorgänger und Nachfolger hervorzuheben.')+'</div>';
+}
+function chooseNode(element){
+ const b=identify(element),frame=element.closest(".network"),i=+element.dataset.node;
+ const left=frame.querySelector(".scroll").scrollLeft;
+ frame.innerHTML=drawNetwork(b.net,i);
+ frame.querySelector(".scroll").scrollLeft=left;
+ frame.querySelectorAll("[data-node]")[i].focus({preventScroll:true});
+}
+main.addEventListener("keydown",e=>{
+ const target=e.target.closest("[data-node]");
+ if(target&&(e.key==="Enter"||e.key===" ")){e.preventDefault();chooseNode(target)}
+});
+main.addEventListener("click",e=>{
+ const target=e.target.closest("[data-node]");
+ if(target)chooseNode(target);
+ const jump=e.target.closest("[data-act=jump]");
+ if(jump){
+  const row=jump.closest(".card").querySelectorAll("tbody tr")[+jump.dataset.row];
+  const field=[...row.querySelectorAll("input")].find(input=>!input.value)||row.querySelector("input");
+  field.focus({preventScroll:true});field.scrollIntoView({block:"center",inline:"nearest"});
+ }
+});
+function nav(){
+ const n=blocks.filter((_,i)=>complete(i)).length;
+ $("score").textContent=n+" / "+blocks.length;
+ $("overall").value=n;
+ $("menu").innerHTML=chapters.map(([code,title],i)=>'<button data-go="'+i+'" class="'+(complete(i)?'done':'')+'" '+(i===data.chapter?'aria-current="step"':'')+'><span>'+(complete(i)?'✓':code)+'</span>'+title+'</button>').join("");
+ $("mobile").innerHTML=chapters.map(([code,title],i)=>'<option value="'+i+'">'+(complete(i)?'✓ ':'')+code+' · '+title+'</option>').join("")+'<option value="11">Mein Lernstand</option>';
+ $("mobile").value=data.chapter;
+ if($("tally"))$("tally").textContent=total(data.chapter)+" / "+blocks[data.chapter].length+" erledigt";
+}
+function overview(){
+ const all=blocks.flat(),count=all.filter(done).length;
+ return '<p class="over">Projektmanagement · BT 12</p><h1>Mein Lernstand</h1><p>'+count+' von '+all.length+' Aufgaben erledigt. '+(count===all.length?'Alle Kapitel sind abgeschlossen.':'Wähle ein Kapitel, um weiterzuarbeiten.')+'</p><div class="card">'+chapters.map(([code,title],i)=>'<div class="line"><div><b>'+code+' · '+title+'</b><br><small>'+total(i)+' von '+blocks[i].length+' Aufgaben erledigt</small></div><button data-go="'+i+'">'+(complete(i)?'Wiederholen':'Bearbeiten')+' →</button></div>').join("")+'</div><div class="card"><h2>Meine Texte</h2>'+all.filter(b=>b.free).map(b=>'<h3>'+b.title+'</h3><p style="white-space:pre-wrap">'+(esc(value(b))||'Noch kein Text')+'</p>').join("")+'<button data-act="print">Lernstand drucken</button></div><p class="muted">Offene Texte zählen nach deiner Selbstprüfung. Die Daten bleiben im aktuellen Browserprofil. Sichere deinen Lernstand als Datei, bevor du den Browser oder das Gerät wechselst. Auf gemeinsam genutzten Geräten können andere Personen im selben Browserprofil deine Antworten sehen.</p>';
+}
+function render(){
+ const i=data.chapter;
+ $("mode").textContent=data.help?"Hilfen an":"Hilfen aus";
+ $("mode").setAttribute("aria-pressed",data.help);
+ $("teacher").textContent=teacher?"Zur Schüleransicht":"Lehrermodus";
+ $("teacher").setAttribute("aria-pressed",teacher);
+ $("demo").hidden=!teacher;
+ $("download").disabled=$("upload").disabled=teacher;
+ if(teacher)$("saved").textContent="Vorschau wird nicht gespeichert.";
+ if(i===chapters.length)main.innerHTML=overview();
+ else{
+  const [code,,heading,intro]=chapters[i];
+  main.innerHTML='<div class="between"><p class="over">BT 12 · Lernfeld Projektmanagement · '+code+'</p><small id="tally"></small></div><h1>'+heading+'</h1><p class="intro">'+intro+'</p>'+(i===0?hero():i<=6?'<details><summary>Projektauftrag LED-Schulungsraum</summary>'+hero()+'</details>':'')+(data.help?'<details class="guide" '+(i===10?'':'open')+'><summary>Grundwissen</summary>'+theory[i]+'</details>':'')+blocks[i].map(card).join("")+'<div class="between end">'+(i?'<button data-go="'+(i-1)+'">← Zurück</button>':'<span></span>')+'<button class="primary" data-go="'+(i+1)+'">'+(i===10?'Mein Lernstand':chapters[i+1][1])+' →</button></div>';
+  blocks[i].forEach(feedback);
+ }
+ nav();save();
+}
+function go(i){data.chapter=i;render();window.scrollTo(0,0)}
+function identify(node){return blocks[data.chapter]?.find(b=>b.id===node.closest(".card")?.id)}
+main.addEventListener("input",e=>{
+ const node=e.target,b=identify(node);
+ if(!b)return;
+ if(node.hasAttribute("data-review")){data.review[b.id]=node.checked;feedback(b);nav();save();return}
+ if(node.hasAttribute("data-sim")){
+  const sim=node.closest(".lab"),index=+sim.querySelector("select").value,t=sim.querySelector("input");
+  if(node.dataset.sim==="node")t.value=plans[b.net].d[index];
+  sim.querySelector(".result").innerHTML=t.value&&t.validity.valid?timeline(b.net,{[index+1]:Number(t.value)}):'<p>Gib eine ganze Zahl zwischen 1 und 99 ein.</p>';return;
+ }
+ if(!node.hasAttribute("data-field"))return;
+ data.inputs[b.id+"_"+node.dataset.field]=node.value;
+ data.checks[b.id]=data.review[b.id]=false;
+ if(b.tree||b.staff)$(b.id).querySelector(".live").innerHTML=live(b);
+ feedback(b);nav();save();
+});
+document.addEventListener("click",e=>{
+ const btn=e.target.closest("button");if(!btn)return;
+ if(btn.dataset.go!==undefined){go(+btn.dataset.go);return}
+ const a=btn.dataset.act;if(!a)return;
+ if(a==="print"){window.print();return}
+ const b=identify(btn);if(!b)return;
+ const el=$(b.id);
+ if(a==="hint"){const tip=el.querySelector(".tip");tip.hidden=!tip.hidden;btn.setAttribute("aria-expanded",!tip.hidden);return}
+ if(a==="reset"){el.querySelector(".simulation").innerHTML=lab(b);return}
+ if(a==="solve"&&teacher){
+  if(b.free){data.inputs[b.id+"_0"]=b.solution;data.review[b.id]=true}
+  else b.fields.forEach((f,i)=>data.inputs[b.id+"_"+i]=f.answer);
+  el.outerHTML=card(b,blocks[data.chapter].indexOf(b));
+ }
+ if(a==="check"||a==="solve"&&teacher){
+  data.tries[b.id]=(data.tries[b.id]||0)+1;data.checks[b.id]=true;feedback(b);nav();save();
+  $(b.id).querySelector(".feedback").scrollIntoView({block:"nearest"});
+ }
+});
+$("mobile").onchange=e=>go(+e.target.value);
+$("overview").onclick=()=>go(11);
+$("mode").onclick=()=>{data.help=!data.help;render()};
+$("teacher").onclick=()=>{
+ if(teacher){teacher=false;data=backup;go(data.chapter);return}
+ $("error").textContent=$("pin").value="";$("login").showModal();$("pin").focus();
+};
+$("close").onclick=()=>$("login").close();
+$("loginForm").onsubmit=e=>{
+ e.preventDefault();
+ if($("pin").value!=="0815"){$("error").textContent="Passwort stimmt nicht.";$("pin").select();return}
+ $("login").close();$("pin").value="";teacher=true;backup=data;data=fresh();go(backup.chapter);
+};
+$("download").onclick=()=>{
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+ link.download="Projektmanagement_BT12_"+new Date().toISOString().slice(0,10)+".json";
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+$("upload").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f||teacher)return;e.target.value="";
+ try{
+  if(f.size>1500000)throw Error();
+  const x=JSON.parse(await f.text());if(!valid(x))throw Error();
+  if(!teacher&&confirm("Diese Sicherung ersetzt den Lernstand im Browser. Hast du deinen bisherigen Stand bei Bedarf als Datei gesichert?")){data=x;go(data.chapter)}
+ }catch{alert("Diese Datei ist keine gültige Sicherung für Projektmanagement BT 12. Dein bisheriger Lernstand bleibt erhalten.")}
+};
+render();
+</script></body></html>
