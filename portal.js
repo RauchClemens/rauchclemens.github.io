@@ -31,7 +31,10 @@ try {
       link("SchülerKompass · Mein Tagesrückblick · ohne Anmeldung","./schuelerkompass/");
       link("Berufswahl-Tool · Drei Berufsideen finden · ohne Anmeldung","./berufswahl.html");
       if (!item || item.years.includes("BVJ")) {
-        if (item?.years.includes("BVJ")) link("BHF · Elektrische Sicherheit und Installationsschaltungen","./bvj/bhf/elektrische-sicherheit/");
+        if (item?.years.includes("BVJ")) {
+          link("BHF · Elektrische Sicherheit und Installationsschaltungen","./bvj/bhf/elektrische-sicherheit/");
+          link("BHF · Lichtwerkstatt · vier Schaltungen ohne Anmeldung","./bvj/bhf/elektrische-sicherheit/#lichtwerkstatt");
+        }
         link("BVJ-Rechenwerkstatt · Mathe im Berufsalltag · ohne Anmeldung","./bvj-rechenwerkstatt.html");
       }
     } else if (!yearSelected) {
