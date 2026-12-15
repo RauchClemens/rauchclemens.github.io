@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualitätsmanagement · BT 12 · Jakob-Preh-Schule</title>
+<style>
+.network{margin:18px 0}.network g:hover rect,.network g:focus rect{stroke:#d9901d;stroke-width:3}.matrix tr:focus-within td,.matrix tr:focus-within th{background:#fff5da}
+@media(min-width:741px) and (max-height:840px){aside{max-height:calc(100vh - 34px);overflow-y:auto;padding-right:6px}}
+:root{--ink:#172e3b;--green:#00675e;--light:#e1f3eb;--line:#d6dfdd;--dim:#516570;--sand:#f5f6f2;--orange:#ffbd57;--red:#95391d}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.53 "Segoe UI",system-ui,sans-serif;background:var(--sand);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
+button,select,input,textarea{border:1px solid #bdcecc;border-radius:8px;padding:9px 13px;background:white}
+button{font-weight:620;cursor:pointer;line-height:1.35;min-height:42px}
+button:hover{border-color:var(--green);background:#eff8f5}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--green);border-color:var(--green);color:white}
+.primary:hover{background:#005049;color:white}
+:focus-visible{outline:3px solid #d9901d;outline-offset:3px}
+h1,h2,h3,p{margin:0 0 .65em}h1,h2,h3{line-height:1.2;letter-spacing:-.025em}
+h1{font-size:clamp(1.85rem,3vw,2.65rem)}h2{font-size:1.36rem}h3{font-size:1.09rem}
+p:last-child{margin-bottom:0}small,.muted{color:var(--dim);font-size:.89rem}
+header{background:#112e3a;color:white}
+.bar,.page{max-width:1400px;margin:auto;padding:0 4vw}
+.bar,.row,.between,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between,.bar{justify-content:space-between}
+.bar{min-height:76px;padding-block:12px}.brand{font-weight:730;font-size:1.08rem;letter-spacing:-.015em}
+.brand span{border-left:1px solid #77909b;padding-left:14px;color:#c5d9de;font-size:.86rem;font-weight:450}
+.brand svg{height:34px;width:34px}.bar button{background:transparent;color:#fff;border-color:#587581;font-size:.88rem}.bar button:hover{background:#244654}
+.page{display:grid;grid-template-columns:244px minmax(0,1fr);gap:clamp(22px,3.4vw,54px);padding-top:32px;padding-bottom:70px}
+aside{align-self:start;position:sticky;top:17px}
+nav{display:grid;gap:3px;margin:17px 0}
+nav button{display:grid;grid-template-columns:32px 1fr;gap:6px;align-items:center;text-align:left;background:transparent;border:1px solid transparent;padding:8px;font-size:.92rem;font-weight:550}
+nav button span{font-size:.78rem;color:#547076;font-variant-numeric:tabular-nums}
+nav button[aria-current=step]{color:white;background:#12675f;border-color:#12675f}nav button[aria-current=step] span{color:white}
+nav button.done span{color:var(--green);font-weight:bold}nav button.done[aria-current=step] span{color:white}
+progress{width:100%;height:8px;border:0;border-radius:8px;overflow:hidden;background:#d9e3de;accent-color:var(--green)}
+progress::-webkit-progress-bar{background:#d9e3de}progress::-webkit-progress-value{background:var(--green)}
+.over{font-size:.75rem;letter-spacing:.11em;font-weight:750;color:var(--green);text-transform:uppercase}
+main{min-width:0}.intro{font-size:1.04rem;color:var(--dim);max-width:75ch}
+.card,.hero,details.guide{background:white;border:1px solid var(--line);border-radius:16px;margin:19px 0;padding:clamp(17px,2.15vw,30px)}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:9px;background:#193e49;color:white;border:0;padding:0;overflow:hidden}
+.hero article{padding:26px 0 24px 27px}.hero h2{font-size:1.6rem}.hero p{color:#e1eeef;font-size:.96rem}
+.hero .over{color:#ffcb7c;font-size:.75rem}.hero svg{width:100%;display:block}
+.facts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);background:#12333d;border-top:1px solid #40616b;padding:18px 22px;gap:12px}
+.facts b{display:block;color:white;font-size:1.2rem}.facts small{color:#c3d9d9}
+.guide{background:#e8f2ed!important;border-color:#cfe3da!important;padding:14px 20px!important}
+summary{font-weight:660;cursor:pointer;color:var(--green)}details[open] summary{margin-bottom:.55em}
+label{display:block;font-weight:540}textarea{width:100%;resize:vertical;min-height:94px;margin-top:8px}
+input[type=number]{width:100px;min-width:66px;padding:8px}
+select{padding:9px;min-width:0;text-overflow:ellipsis}
+.line{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(140px,1fr);gap:12px;align-items:center;border-top:1px solid #e1e8e6;padding:13px 0}
+.line select{width:100%}.line label{font-size:.97rem}
+.pick{display:flex;align-items:center;gap:11px;border:1px solid var(--line);padding:11px 15px;border-radius:9px;margin:8px 0;cursor:pointer;font-weight:450}
+.pick:has(:checked){background:#edf7f3;border-color:var(--green)}
+input[type=radio],input[type=checkbox]{accent-color:var(--green);width:18px;height:18px;flex-shrink:0}
+.actions{margin-top:16px}.actions button{font-size:.93rem}
+.ok,.bad,.tip,.notice{padding:12px 15px;border-radius:8px;margin-top:14px;line-height:1.5}
+.ok{background:#e0f3e8;color:#16573a}.bad{background:#fff0e6;color:#843515}.tip,.notice{background:#fff4da;color:#664719}
+[aria-invalid=true]{border:2px solid #b04a27;background:#fff3ec}
+.checked{border-color:#9fcfbb}
+.feedback:empty,.tip:empty,[hidden]{display:none!important}
+.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;font-size:.91rem;text-align:left;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:middle}th{font-size:.82rem;background:#edf3f1;color:#36505b}
+th:first-child{border-radius:7px 0 0 7px}th:last-child{border-radius:0 7px 7px 0}
+.matrix input[type=number]{width:64px;min-width:51px;padding:6px 3px;text-align:center}
+.matrix td,.matrix th{padding:6px 4px}.matrix td:first-child,.matrix th:first-child{position:sticky;left:0;background:#f1f5f4;z-index:1}
+.matrix input::-webkit-inner-spin-button{appearance:none}
+.matrix .success{background:#e4f6ed;border-color:#629a80}.matrix{min-width:590px}
+.tiles,.branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tile,.branch{padding:15px;background:#f0f5f3;border-radius:10px}.branch{border-top:4px solid #528b83}.branch p{font-size:.88rem;margin:.5em 0}
+.flow{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.flow button{background:#f1f6f3}
+.chart{margin-top:15px;min-width:515px}.gantt{display:grid;grid-template-columns:66px 1fr 74px;gap:9px;align-items:center;font-size:.88rem;margin:6px 0}
+.track{background:#edf2f2;height:19px;position:relative;border-radius:4px}.track i{display:block;position:absolute;top:0;height:100%;border-radius:4px;background:#2c9285}.track .critical{background:#ad502b}
+.end{margin:25px 0;border-top:1px solid var(--line);padding-top:22px}
+dialog{border:none;border-radius:16px;padding:26px;width:min(460px,92vw);color:var(--ink)}dialog::backdrop{background:#102c38a8}
+#mobile{display:none}.save{font-size:.83rem;color:var(--dim);margin:8px 0}
+#demo{background:#ffe5a7;padding:8px;text-align:center;font-weight:600}
+#tools{display:grid;gap:8px}#tools button{background:none;text-align:left;font-size:.88rem;padding:7px 10px}
+#tools button:hover{background:white}
+#teacher[aria-pressed=true]{color:#ffcd77;border-color:#ffcd77}
+.formula{padding:12px;background:#f1f4f4;border-radius:9px;font-size:.93rem}
+@media(max-width:980px){.page{grid-template-columns:190px minmax(0,1fr);gap:19px;padding-inline:20px}.hero{grid-template-columns:1fr}.hero article{padding:22px 22px 0}.hero svg{max-height:225px}.facts{padding:15px}.facts b{font-size:1rem}.brand span{display:none}}
+@media(max-width:740px){.page{display:block;padding:16px 14px 42px}.bar{min-height:60px;gap:6px;padding:10px 14px}.brand{font-size:.98rem;gap:8px}.brand svg{width:27px}.bar button{font-size:.82rem;padding:7px}.bar .row{gap:7px}aside{position:static}nav{display:none}#mobile{display:block;width:100%;margin:7px 0 12px}#tools{display:flex;flex-wrap:wrap;gap:6px}#tools button{font-size:.8rem;min-height:35px}.save{margin-bottom:21px}.facts{grid-template-columns:1fr 1fr}.line,.tiles,.branches{grid-template-columns:1fr}.line{gap:7px}.hero svg{max-height:260px}.card{padding:16px}h1{font-size:1.85rem}td,th{padding:8px 5px}main{overflow-wrap:anywhere}table{overflow-wrap:normal}.actions{gap:8px}}
+@media print{header,aside,.actions,.end,#demo,dialog,.hero svg,button{display:none!important}.page{display:block;padding:0}.hero,.hero p,.hero .over,.facts b,.facts small{color:black}.card{break-inside:avoid}.scroll{overflow:visible}.matrix{min-width:0}body{font-size:12px}.hero{display:block}.hero article{padding:0}.facts{padding:0}textarea{display:none}}
+.panel{border-radius:14px;background:#f4f8f6;padding:clamp(10px,2vw,20px);margin:18px 0;border:1px solid #d5e5e0}
+.plot{display:block;width:100%;min-width:500px;max-width:860px;margin:6px auto}
+.panel label{margin:12px 0;font-size:.95rem}
+.panel output{float:right;font-weight:700;color:var(--green)}
+.panel input[type=range]{display:block;width:100%;accent-color:var(--green);padding:0;cursor:pointer}
+.readings{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:18px 0 8px}
+.measure{font-variant-numeric:tabular-nums;font-size:.9rem;min-width:0;font-weight:570;padding:7px 0}
+.measure[aria-pressed=true],[data-ex][aria-pressed=true]{color:white;background:#00675e}
+.line input[type=text]{width:118px;text-align:right;font-variant-numeric:tabular-nums}
+input.success,select.success{border-color:#65a789;background:#e6f4ea}
+.hero article h2{margin-top:8px;font-size:1.75rem}
+nav button.done[aria-current=step] span{color:white}
+@media(max-width:1110px){.readings{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:460px){.brand svg{display:none}.panel{padding:10px}.panel button{padding:7px;font-size:.83rem}.measure{font-size:.77rem}select{font-size:.88rem}}
+@media print{.card h3{break-after:avoid}.card p{break-inside:avoid}.plot{min-width:0}}
+</style></head>
+<body>
+<header><div class="bar"><div class="row brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="2" width="13" height="13" rx="3" fill="#ffbf5b"/><rect x="20" y="2" width="15" height="13" rx="3" fill="#7dd3ba"/><path d="M7 15v11h13M27 15v6" stroke="white" fill="none" stroke-width="2"/><rect x="19" y="20" width="16" height="14" rx="3" fill="white"/></svg>Qualitätsmanagement <span>Jakob-Preh-Schule · BT 12</span></div><div class="row"><button id="mode"></button><button id="teacher" aria-pressed="false">Lehrermodus</button></div></div></header>
+<div id="demo" hidden>Lehrervorschau · Eigener Übungsstand · Lösungen direkt in den Aufgaben</div>
+<div class="page"><aside>
+<div class="between"><b>Lernweg</b><small id="score"></small></div>
+<progress id="overall" value="0" max="11" aria-label="Abgeschlossene Kapitel"></progress>
+<nav id="menu" aria-label="Kapitel"></nav><select id="mobile" aria-label="Kapitel wählen"></select>
+<div id="tools"><button id="overview">Mein Lernstand</button><button id="download">Lernstand sichern ↓</button><button id="upload">Sicherung laden ↑</button><input type="file" id="file" accept=".json" hidden></div>
+<div id="saved" class="save" role="status"></div>
+</aside><main id="main"></main></div>
+<dialog id="login"><form id="loginForm"><h2>Lehrermodus</h2><p>In der Vorschau kannst du Musterlösungen einsetzen und Aufgaben vorführen. Die Schüleransicht behält ihren eigenen Stand.</p><label>Passwort <input required id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4"></label><p id="error" role="alert"></p><div class="actions"><button class="primary">Vorschau öffnen</button><button type="button" id="close">Abbrechen</button></div></form></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const chapters=[
+["01","Qualität verstehen","Passt die Gabel?","Eine Montagelinie steht. Bei mehreren Baugruppen klemmt das Gegenstück. Dein Team soll klären, was vereinbart wurde und wie sich die Qualität prüfen lässt."],
+["02","ISO & Audit","Was kann der Betrieb nachweisen?","Ein Kunde möchte wissen, wie die Messung der Gabeln abgesichert ist. Begleite die Prüfung von der Vorgabe bis zum Nachweis."],
+["03","TQM & Fehlerkosten","Wer trägt Verantwortung?","Der Einkauf vermutet einen Materialfehler. Die Fertigung verweist auf die Zeichnung. Bringe Kunden, Lieferanten und das eigene Team zusammen."],
+["04","Verbessern mit PDCA","Bringt die neue Prüfung etwas?","Ein Team möchte die Prüfmittel vor jedem Schichtbeginn nach einem einheitlichen Ablauf kontrollieren. Bewerte den Versuch."],
+["05","Sieben Werkzeuge","Welches Werkzeug hilft weiter?","Die Reklamation liegt vor. Entscheide, wie du Fehler entdeckst, ihre Ursachen untersuchst und die nächsten Schritte priorisierst."],
+["06","Fehleranalyse","Wo fängst du an?","Untersuche einen Übungsfall mit 50 Fehlern aus der Montage. Diese Fehlerliste ist von der Messreihe mit 50 Gabeln getrennt."],
+["07","Prüfdaten auswerten","50 Gabeln auf dem Prüfstand","Werte die Urliste aus deiner Unterrichtsreihe aus. Alle Maße sind in Millimetern angegeben. Du kannst Komma oder Punkt verwenden."],
+["08","Histogramm","Wie verteilen sich die Maße?","Ordne die Messwerte den Klassen zu und baue aus deinen Häufigkeiten ein Histogramm. Beobachte, wo die meisten Teile liegen."],
+["09","Regelkarte","Wann muss das Team reagieren?","Die folgenden Daten sind ein eigener Übungsfall mit zwölf zeitlich geordneten Messungen. Unterscheide Auffälligkeiten im Ablauf von Überschreitungen am Teil."],
+["10","Prozesslabor","Stabil, mittig oder fähig?","Stelle einen Modellprozess ein. Untersuche, wie sich die Lage und die Streuung auf das Einhalten der Zeichnungsgrenzen auswirken."],
+["11","15 Leitfragen","Fit für das Fachgespräch","Formuliere deine Antworten zuerst ohne Hilfe. Vergleiche sie anschließend mit einer Musterantwort und hake die Kriterien ehrlich ab."]
+];
+const hero=()=>`<div class="hero"><article><div class="over">Prüfauftrag · Wareneingang</div><h2>Gabelinnenmaß</h2><p>Die Zeichnung erlaubt einen Abstand von 26,00 bis 26,10 mm zwischen den beiden Innenflächen. Beide Grenzmaße sind zulässig.</p><p>Prüfe die Teile und begründe, ob die Fertigung dauerhaft zuverlässig arbeitet.</p></article>
+<svg viewBox="0 0 450 306" role="img" aria-label="Technische Skizze einer Gabel mit bemaßter Innenweite von 26,00 bis 26,10 Millimetern">
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#fff" opacity=".08"/></pattern><linearGradient id="steel" x2="0.35" y2="1"><stop stop-color="#f2fbff"/><stop offset="1" stop-color="#8eafbe"/></linearGradient></defs>
+<rect width="450" height="306" fill="url(#grid)"/><g stroke="#dae9ee" stroke-linejoin="round"><path fill="#587c90" d="M88 96l23-18h48v113h122V78h48l12 12v149l-23 18H103L88 242Z"/>
+<path fill="#e1ecef" d="M88 96l23-18h48l-23 18Zm170 0 23-18h48l-23 18Z"/>
+<path d="M136 96l23-18v113l-23 18Z" fill="#6c94a7"/><path d="M136 209l23-18h99v18Z" fill="#dbe9ee"/>
+<path d="M306 96l23-18 12 12v149l-23 18V108Z" fill="#7897a4"/>
+<path fill="url(#steel)" d="M88 96h48v113h122V96h48l12 12v149H103l-15-15Z"/>
+<g fill="#22485b"><circle cx="112" cy="140" r="13"/><circle cx="286" cy="140" r="13"/></g>
+<path d="M197 70V288" stroke-dasharray="12 5 2 5" opacity=".55"/></g>
+<g stroke="#ffc266" fill="none" stroke-width="1.8"><path d="M136 203V43M258 203V43M124 55H270"/><path d="M136 55l11-4v8ZM258 55l-11-4v8Z" fill="#ffc266"/></g>
+<g text-anchor="middle" fill="#ffcf83" font-weight="650"><text x="197" y="34" font-size="18">26,00 – 26,10</text><text x="199" y="282" fill="#cbdbdf" font-size="12">Maße in mm · Skizze</text></g></svg>
+<div class="facts"><div><small>Stichprobe</small><b>50 Teile</b></div><div><small>Mindestmaß Gᵤ</small><b>26,00 mm</b></div><div><small>Höchstmaß Gₒ</small><b>26,10 mm</b></div><div><small>Auflösung</small><b>0,01 mm</b></div></div></div>`;
+const theory=[
+"Qualität beschreibt, in welchem Maß festgelegte Anforderungen erfüllt werden. Unterscheide die Voraussetzungen für gute Arbeit (Struktur), den Ablauf (Prozess) und das fertige Teil (Ergebnis). Qualitätsmanagement koordiniert Ziele, Planung, Sicherung und Verbesserung.",
+"ISO 9000 erläutert Grundlagen und Begriffe. ISO 9001 beschreibt Anforderungen an das Qualitätsmanagementsystem. ISO 9004 gibt Orientierung zur Weiterentwicklung. Im Audit werden Anforderungen mit überprüfbaren Nachweisen verglichen. Ein Handbuch kann das System beschreiben. Im Fallbetrieb verweist es etwa auf Arbeitsanweisungen und Prüfpläne.",
+"Total Quality Management bindet alle Beteiligten ein. Die Leitung schafft Zeit, Mittel und Zuständigkeiten und lebt Qualitätsziele vor. Kundenorientierung, Mitarbeiterorientierung und Prozessorientierung ergänzen einander.",
+"Beim kontinuierlichen Verbesserungsprozess (KVP) wird eine Veränderung geplant, im kleinen Rahmen erprobt, anhand einer vorab festgelegten Kennzahl überprüft und bei Erfolg übernommen. Das ist der PDCA-Zyklus aus Plan, Do, Check und Act.",
+"Erfassen → Auswerten → Verbessern. Fehlerarten sind Kategorien. Messwerte sind Zahlen, die du zu Intervallen zusammenfassen kannst. Für zeitliche Entwicklungen bleibt die Reihenfolge der Daten erhalten.",
+"Ein Pareto-Diagramm ordnet die Häufigkeiten absteigend. Die Linie zeigt die aufsummierten Anteile. Eine Ursache-Wirkungs-Grafik nach Ishikawa ordnet mögliche Erklärungen. Welche Ursache wirklich wirkt, muss geprüft werden.",
+"Die Urliste enthält die einzelnen Messwerte. Die Toleranzbreite T = Gₒ − Gᵤ und die Toleranzmitte C = (Gₒ + Gᵤ) / 2 ergeben sich aus der Zeichnung. Die Spannweite R = xₘₐₓ − xₘᵢₙ und der Mittelwert beschreiben die Stichprobe.",
+"Die Faustregel k ≈ √n liefert eine erste Schätzung. Die Klassenweite wird hier auf die Messauflösung gerundet. Die Klassengrenzen liegen zwischen den möglichen Messwerten. Zähle für jede Klasse die Werte von der unteren Grenze einschließlich bis zur oberen Grenze ausschließlich.",
+"Die Qualitätsüberwachung beurteilt Teile. Die Prozessregelung betrachtet den Verlauf und reagiert auf Auffälligkeiten. Toleranzgrenzen betreffen das Produkt. Eingriffsgrenzen einer Regelkarte stammen aus dem Prozess. In dieser Übung sind sie vorgegeben.",
+"Beherrscht bedeutet, dass der Prozess über die Zeit statistisch stabil ist. Auch ein stabiler Prozess kann außerhalb der Toleranz fertigen. Für die Fähigkeit zählt, wie die Verteilung zu beiden Spezifikationsgrenzen liegt. Die Lage allein beschreibt die Streuung nicht.",
+"Erkläre die Fachbegriffe zuerst in eigenen Worten. Nutze anschließend ein konkretes Beispiel aus dem Gabelauftrag. Freitexte werden durch Selbstvergleich bewertet."
+];
+const key="jps.bt12.qm.ls122.v1";
+const fresh=()=>({version:1,chapter:0,help:true,inputs:{},checks:{},tries:{},review:{}});
+let data=fresh(),teacher=false,backup,storageOK=true;
+function valid(x){return x?.version===1&&Number.isInteger(x.chapter)&&x.chapter>=0&&x.chapter<=chapters.length&&typeof x.help==="boolean"&&["inputs","checks","tries","review"].every(k=>x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k]))&&Object.values(x.inputs).every(v=>typeof v==="string"&&v.length<5000)&&Object.values(x.tries).every(v=>Number.isSafeInteger(v)&&v>=0)&&Object.values(x.checks).every(v=>typeof v==="boolean")&&Object.values(x.review).every(v=>typeof v==="boolean")}
+try{const old=JSON.parse(localStorage.getItem(key));if(valid(old))data=old}catch{storageOK=false}
+function save(){
+ if(teacher)return;
+ try{localStorage.setItem(key,JSON.stringify(data));storageOK=true}catch{storageOK=false}
+ $("saved").textContent=storageOK?"Auf diesem Gerät gespeichert.":"Speichern im Browser nicht möglich. Nutze „Lernstand sichern“.";
+}
+
+const blocks=chapters.map(()=>[]);
+const add=(chapter,block)=>{block.id="c"+chapter+"t"+blocks[chapter].length;blocks[chapter].push(block)};
+const field=(label,answer,options,why)=>({label,answer:String(answer),options,why});
+const num=(label,value,why)=>field(label,value,null,why);
+const ask=(ch,title,body,fields,hint,why,extra={})=>add(ch,{title,body,fields,hint,why,...extra});
+const pick=(ch,title,options,answer,hint,why)=>ask(ch,title,"",[field(title,options[answer],options)],hint,why,{radio:true});
+const write=(ch,title,body,criteria,solution)=>add(ch,{title,body,criteria,solution,free:true});
+const match=(ch,title,body,choices,rows,hint,why,extra={})=>ask(ch,title,body,rows.map(([t,i,w])=>field(t,choices[i],choices,w)),hint,why,extra);
+const raw=[4,6,5,6,5,7,9,5,4,8,5,5,7,7,6,8,2,3,8,6,4,5,8,10,7,6,6,6,5,3,6,8,4,7,9,5,10,9,6,7,8,6,6,8,5,7,7,9,8,9];
+const format=(v,n=2)=>Number(v).toFixed(n).replace(".",",");
+const freq=Array.from({length:9},(_,i)=>raw.filter(x=>x===i+2).length);
+const interval=i=>format(26.015+i*.01,3)+" – "+format(26.025+i*.01,3);
+const tab=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+const choose=(t,opts,j)=>field(t,opts[j],opts);
+const listing=()=>'<div class="readings">'+raw.map((v,i)=>'<button type="button" class="measure" data-v="'+v+'" aria-pressed="false" aria-label="Teil '+(i+1)+' · '+format(26+v/100)+' Millimeter">'+format(26+v/100)+'</button>').join("")+'</div><small>Zum Zählen einen Wert antippen. Gleiche Werte leuchten auf. Erneut tippen hebt die Markierung auf.</small>';
+const defects=["Kratzer","Innenmaß","Grat","Kennzeichnung","Verpackung"];
+const counts=[10,24,8,5,3];
+const sorted=[1,0,2,3,4];
+const sheet=tab(["Fehlerart","Anzahl"],defects.map((d,i)=>[d,counts[i]]));
+match(0,"Woran erkennst du Qualität?","Ordne die Beobachtungen aus dem Betrieb zu.",["Strukturqualität","Prozessqualität","Ergebnisqualität"],[
+ ["Das Prüfpersonal ist für die Messaufgabe geschult.",0],["Das fertige Teil hat ein Innenmaß von 26,04 mm.",2],["Jede Schicht führt die Messung nach demselben Prüfplan durch.",1],["Ein geeignetes Messgerät steht zur Verfügung.",0],["Die Gabel wird gratfrei geliefert.",2]
+],"Frage, ob du Voraussetzungen, einen Ablauf oder das fertige Teil beurteilst.","Die Qualifikation und das Messmittel schaffen die Voraussetzungen. Der Prüfablauf beeinflusst, ob Fehler am Ergebnis erkannt werden.");
+match(0,"Welche Teile erfüllen das Maß?","Entscheide ausschließlich nach der Zeichnung. Die Messwerte gelten in dieser Übung als exakt.",["Maß eingehalten","Zu klein","Zu groß"],[["Teil A · 25,99 mm",1],["Teil B · 26,00 mm",0],["Teil C · 26,05 mm",0],["Teil D · 26,10 mm",0],["Teil E · 26,11 mm",2]],"Beide Grenzen gehören zum zulässigen Bereich.","Auch Teile genau auf einem Grenzmaß erfüllen die Maßanforderung. Weitere Merkmale wie die Oberfläche werden separat geprüft.");
+write(0,"Aus einer Reklamation wird ein Prüfauftrag","Die Kundin meldet „Die Gabel passt schlecht“. Formuliere eine prüfbare Anforderung und beschreibe, wie du das Ergebnis dokumentierst.",["Das Merkmal ist eindeutig benannt.","Beide Grenzmaße und die Einheit sind angegeben.","Messwert und Bauteil sind einander zugeordnet."],"Das Innenmaß der Gabel muss zwischen 26,00 und 26,10 mm einschließlich liegen. Wir erfassen den Messwert in Millimetern mit der Teilenummer und vermerken, ob die Vorgabe erfüllt ist.");
+match(1,"Wozu dient welche Norm?","Wähle die passendste Grundlage für den Betrieb.",["ISO 9000","ISO 9001","ISO 9004"],[["Grundbegriffe im Team einheitlich verwenden",0],["Anforderungen für ein zertifizierbares QM-System bestimmen",1],["Hinweise zur langfristigen Weiterentwicklung suchen",2]],"Welche Norm ist Grundlage für die Zertifizierung des Systems?","Die Zertifizierung nach ISO 9001 bezieht sich auf das Managementsystem im festgelegten Geltungsbereich.");
+match(1,"Audit am Messplatz","Im QM-Handbuch der Firma sind Ziele, Abläufe, Zuständigkeiten und Verweise auf Prüfpläne beschrieben. Welcher Nachweis beantwortet die Frage am besten?",["Freigegebener Prüfplan","Schulungsnachweis","Messprotokoll der Charge","Maßnahmenprotokoll"],[["Welche Grenzmaße waren vorgegeben?",0],["Welche Werte hat die Spätschicht tatsächlich gemessen?",2],["Wie wurde die Qualifikation der Prüfperson dokumentiert?",1],["Wie hat das Team die letzte Abweichung bearbeitet?",3]],"Unterscheide die Vorgabe von der Aufzeichnung der Ausführung.","Ein Audit vergleicht Anforderungen und Praxis. Dokumente, Gespräche und Beobachtungen ergänzen einander.");
+pick(1,"Was folgt aus einem ISO-9001-Zertifikat des Lieferanten?",["Jede seiner Gabeln passt garantiert.","Sein QM-System wurde im angegebenen Geltungsbereich extern geprüft.","Der Kunde muss keine Maße mehr vereinbaren."],1,"Was genau war Gegenstand des Audits?","Eine unabhängige Zertifizierungsstelle beurteilt das Managementsystem. Ein einzelnes Teil kann trotzdem fehlerhaft sein.");
+write(1,"Du führst ein internes Audit","Beim Auftrag 47 fehlt der Eintrag für das Gabelinnenmaß. Formuliere eine offene Frage und einen nächsten Prüfschritt.",["Die Frage vermeidet Schuldzuweisungen.","Du benennst einen konkreten Beleg.","Du unterscheidest fehlende Dokumentation von fehlender Prüfung."],"Wie wurde das Innenmaß bei Auftrag 47 geprüft und wo ist das Ergebnis abgelegt? Ich vergleiche Prüfplan, digitales Messprotokoll und Chargenkarte. Ein leerer Eintrag allein lässt offen, ob die Messung stattfand.");
+match(2,"Total · Quality · Management","Welcher Bestandteil steht im Vordergrund?",["Total","Quality","Management"],[["Kundin, Lieferant und Schichtteam arbeiten gemeinsam.",0],["Die Leitung stellt Zeit und Messmittel bereit.",2],["Die Erfüllung der Anforderungen ist Maßstab aller Entscheidungen.",1]],"Wer ist beteiligt? Was steht im Mittelpunkt? Wer schafft die Bedingungen?","Die Führung übernimmt Initiative und Vorbildfunktion. Die Umsetzung betrifft die gesamte Organisation.");
+match(2,"Drei Orientierungen im Betrieb","Welche Orientierung ist jeweils besonders deutlich?",["Kundenorientierung","Mitarbeiterorientierung","Prozessorientierung"],[["Eine Monteurin schlägt eine neue Lehre vor und erprobt sie mit dem Team.",1],["Der Betrieb klärt den Einbauraum mit dem Auftraggeber.",0],["Alle Schichten verwenden denselben Messablauf.",2]],"Achte auf Bedarf, Beteiligung oder Ablauf.","Erst die Verbindung aller drei Sichtweisen macht aus einer einzelnen Prüfung ein gemeinsames Qualitätskonzept.");
+ask(2,"Was kostet ein spät entdeckter Fehler?","Im vereinfachten Modell der Zehnerregel kostet eine Korrektur in der Planung 4 €. In jeder folgenden Stufe steigen die Kosten um den Faktor zehn. Die vier Stufen sind Planung, Vorbereitung, Fertigung und Kunde.",[num("Vorbereitung in €",40),num("Fertigung in €",400),num("Beim Kunden in €",4000),num("Differenz zwischen Kunde und Planung in €",3996)],"Multipliziere dreimal nacheinander mit zehn. Ziehe für die Differenz den Ausgangswert ab.","Die Zehnerregel veranschaulicht den Nutzen früher Fehlervermeidung. Die Faktoren sind hier eine Modellannahme.");
+const cycle=["Plan · Planen","Do · Ausführen","Check · Überprüfen","Act · Verbessern"];
+match(3,"Der nächste Verbesserungszyklus","Ordne die Entscheidungen dem PDCA-Zyklus zu.",cycle,[["Die neue Prüfroutine wird zwei Wochen in einer Schicht erprobt.",1],["Die Leitung vergleicht die Fehlerquote mit dem Zielwert.",2],["Das Team legt eine Zielquote von höchstens 3 % fest.",0],["Nach erfolgreicher Erprobung wird der Standard angepasst.",3]],"Erst das Ziel festlegen, dann testen, messen und über die Übernahme entscheiden.","Bei verfehltem Ziel prüft das Team die Ursachen und passt den nächsten Versuch an.",{cycle:true});
+ask(3,"Zählen oder vergleichen?","Beide Stichproben wurden gleich geprüft. Vor der Änderung waren 12 von 200 Teilen fehlerhaft, nach der Änderung 9 von 300. Ziel sind höchstens 3 %.",[num("Vorher in %",6),num("Nachher in %",3),num("Rückgang in Prozentpunkten",3),num("Relativer Rückgang in %",50),choose("Ziel im Versuch erreicht?",["Ja","Nein"],0)],"Fehlerquote = fehlerhafte Teile ÷ geprüfte Teile × 100. Teile die Differenz der Quoten durch den Ausgangswert, um den relativen Rückgang zu bestimmen.","Die Quote sinkt von 6 auf 3 %. Das sind 3 Prozentpunkte oder die Hälfte des Ausgangswerts. Prüfe, ob die Wirkung in weiteren Schichten anhält.");
+pick(3,"Was ist nach einem erfolgreichen Versuch sinnvoll?",["Die Messungen sofort beenden.","Den Erfolg auf alle anderen Produkte übertragen, ohne sie zu prüfen.","Die Routine dokumentieren, die Teams schulen und die Quote weiter beobachten."],2,"Wie wird die Verbesserung im Alltag verankert?","Eine verbesserte Arbeitsweise braucht einen gültigen Standard. Die nächste Kontrolle zeigt, ob die Wirkung anhält.");
+const toolsList=["Fehlersammelliste","Histogramm","Qualitätsregelkarte","Korrelationsdiagramm","Pareto-Diagramm","Brainstorming","Ursache-Wirkungs-Diagramm"];
+match(4,"Sieben Werkzeuge im Einsatz","Wähle für jeden Auftrag das passende Werkzeug aus der Unterrichtsübersicht.",toolsList,[["Fehlerarten am Prüfplatz mit Strichen erfassen",0],["Die Verteilung der Innenmaße in Klassen darstellen",1],["Den zeitlichen Verlauf mit Eingriffsgrenzen beobachten",2],["Werkzeuglaufzeit und Innenmaß als Wertepaare darstellen",3],["Fehlerarten absteigend nach Anzahl ordnen und Anteile aufsummieren",4],["Zunächst ohne Bewertung möglichst viele Ideen sammeln",5],["Vermutete Ursachen als Fischgräten ordnen",6]],"Unterscheide das Zählen, das Sortieren, die Zeitfolge und das Sammeln von Vermutungen.","Mit den Werkzeugen lassen sich Fehler erkennen, mögliche Ursachen finden und Maßnahmen priorisieren.");
+pick(4,"Die Messpunkte steigen von links nach rechts. Was lässt sich daraus ableiten?",["Eine längere Laufzeit geht in diesen Daten häufig mit einem größeren Innenmaß einher.","Der Verschleiß ist als alleinige Ursache bewiesen.","Alle Teile liegen außerhalb der Toleranz."],0,"Ein Punkt verknüpft zwei Messgrößen. Weitere Einflüsse bleiben möglich.","Ein Zusammenhang liefert einen Prüfauftrag. Untersuche beispielsweise auch Material und Messbedingungen.");
+write(4,"Brainstorming am Schichtwechsel","Finde drei unterschiedliche Erklärungen für ein auffälliges Innenmaß und wähle eine davon zur Überprüfung.",["Drei plausible Vermutungen stehen im Text.","Die Vermutungen bleiben als solche erkennbar.","Ein passender Prüfschritt ist beschrieben."],"Möglich sind Werkzeugverschleiß, eine geänderte Materialcharge oder ein abweichender Messablauf. Für die letzte Vermutung lasse ich dasselbe Referenzteil unter gleichen Bedingungen von mehreren Personen messen und vergleiche die Ergebnisse.");
+ask(5,"Welche Fehlerarten fallen am stärksten ins Gewicht?","Hier zählt jedes Vorkommnis gleich viel. Sortiere die fünf Fehlerarten nach abnehmender Häufigkeit."+sheet,sorted.map((k,j)=>field("Rang "+(j+1),defects[k],defects)),"Beginne mit der größten Anzahl. Verwende jede Fehlerart einmal.","Innenmaß und Kratzer ergeben 34 von 50 Meldungen. Bei der Auswahl von Maßnahmen ist auch die Schwere der Folgen wichtig.",{pareto:true});
+ask(5,"Wo liegt die 80-Prozent-Marke?","Nutze die sortierten Daten aus Aufgabe 1. Addiere die Häufigkeiten von links nach rechts.",[num("Anteil der häufigsten Fehlerart in %",48),num("Kumulierter Anteil der ersten beiden in %",68),num("Wie viele Fehlerarten erreichen zusammen erstmals mindestens 80 %?",3),num("Kumulierter Anteil an dieser Stelle in %",84)],"In dieser Liste entspricht ein Fehler zwei Prozentpunkten.","Erst die ersten drei Kategorien ergeben 42 von 50 Fehlern. Das Pareto-Prinzip ist eine Orientierung, kein festes Zahlenverhältnis.");
+const bones=["Mensch","Maschine","Material","Methode","Messmittel","Umwelt"];
+match(5,"Warum weicht das Innenmaß ab?","Baue ein Ishikawa-Diagramm für die Wirkung „Innenmaß zu groß“. Ordne jede Vermutung der am besten passenden Kategorie zu.",bones,[["Schneide verschlissen",1],["Raumtemperatur schwankt",5],["Einweisung fehlt",0],["Messschieber verstellt",4],["Rohteilhärte schwankt",2],["Arbeitsfolge unklar",3]],"Trenne die Fertigungsmaschine vom Gerät, mit dem ihre Ergebnisse gemessen werden.","Die Grafik ordnet Vermutungen. Ein verstelltes Messgerät kann eine Abweichung auch nur vortäuschen.",{fish:true});
+
+ask(6,"Zeichnung und Stichprobe","Die zulässigen Grenzmaße sind 26,00 und 26,10 mm. Trage die Kennwerte der Stichprobe ein."+listing(),[num("Stichprobenumfang n",50),num("Toleranzbreite T in mm",.1),num("Toleranzmitte C in mm",26.05),num("Kleinster Messwert in mm",26.02),num("Größter Messwert in mm",26.10),num("Spannweite R in mm",.08),num("Teile außerhalb der Toleranz",0)],"Zeichnungsgrenzen und Extremwerte der Messreihe können verschieden sein. Werte auf einer Grenze sind zulässig.","Die Messwerte reichen von 26,02 bis 26,10 mm. Alle 50 Werte erfüllen die Maßanforderung, obwohl einzelne Werte genau an der oberen Grenze liegen.");
+ask(6,"Wo liegt die Mitte der Messreihe?","Berechne den arithmetischen Mittelwert aus allen 50 Messwerten. Runde auf drei Nachkommastellen.",[num("Summe aller Werte in mm",1303.2),num("Mittelwert in mm",26.064),num("Abweichung des Mittelwerts von C in mm",.014),num("Abweichung in µm",14)],"Ziehe von jedem Messwert gedanklich 26 mm ab. Addiere die Reste, teile durch 50 und addiere wieder 26 mm. 1 mm sind 1.000 µm.","Die Stichprobe liegt im Mittel 14 µm über der Toleranzmitte. Der Mittelwert gibt noch keine Auskunft über die zeitliche Stabilität.");
+pick(6,"Was belegt die Stichprobe sicher?",["Die Fertigung ist für alle künftigen Aufträge fähig.","Bei den 50 geprüften Teilen gab es keine Maßüberschreitung.","Die gesamte Charge ist fehlerfrei."],1,"Welche Teile wurden tatsächlich geprüft?","Eine Stichprobe beschreibt zunächst die untersuchten Teile. Zur Beurteilung braucht man auch Prozessverlauf und Streuung.");
+ask(7,"Klassenweite und Grenzen","Für die Stichprobe gilt n = 50 und R = 0,08 mm. Schätze k mit √n und runde auf die nächste ganze Zahl. Runde R / k anschließend auf 0,01 mm. Beginne eine halbe Messstufe unter dem kleinsten Messwert 26,02 mm.",[num("Geschätzte Klassenzahl k",7),num("Gerundete Weite w in mm",.01),num("Erste untere Grenze in mm",26.015),num("Erste obere Grenze in mm",26.025),num("Tatsächlich benötigte Klassen bis einschließlich 26,10 mm",9)],"√50 liegt knapp über 7. Prüfe, wie viele gleich breite Intervalle nach dem Runden bis 26,105 mm nötig sind.","Die Schätzung ergibt sieben. Bei einer festen Weite von 0,01 mm sind neun Klassen nötig. Die letzte reicht von 26,095 bis 26,105 mm.");
+ask(7,"Baue dein Histogramm","Zähle alle Werte je Klasse. Die Höhe der Säulen folgt deinen Einträgen. Die Grenze links gehört dazu, die Grenze rechts zur nächsten Klasse."+listing(),freq.map((n,i)=>num(interval(i)+" mm",n,"Markiere in der Urliste die Werte bei "+format(26.02+i/100)+" mm.")),"Bei einer Messauflösung von 0,01 mm gehört zu jeder Klasse hier genau ein möglicher Messwert. Die Summe muss 50 sein.","Dein Histogramm enthält alle 50 Werte. Die häufigste Klasse enthält 26,06 mm. Die letzten drei Klassen ergeben zusammen 15 Werte.",{hist:true});
+ask(7,"Vergleiche die Darstellungen","Die handschriftliche Auswertung bündelt Werte von 26,08 bis 26,10 mm in einer letzten Gruppe. Die Excel-Auswertung führt dafür drei gleich breite Klassen.",[num("Anzahl der Messwerte in den letzten drei Klassen",15),num("Ihr Anteil in %",30),choose("Welche Darstellung erlaubt den direkten Vergleich der Säulenhöhen bei absoluten Häufigkeiten?",["Neun gleich breite Klassen","Sieben Gruppen mit breiter Sammelklasse"],0)],"Fehlt bei unterschiedlich breiten Klassen die Umrechnung auf Häufigkeitsdichte, kann die Höhe in die Irre führen.","Die Sammelklasse enthält 8 + 5 + 2 Werte. Für den direkten Vergleich der absoluten Häufigkeiten nutzen wir die neun gleich breiten Intervalle aus der Tabelle.");
+match(8,"Prüfen oder regeln?","Ordne die Beobachtungen zu.",["Vollprüfung","Stichprobenprüfung","Prozessregelung"],[["Jede Gabel wird nach dem Maß beurteilt.",0],["Von 500 Teilen prüft die Schicht 50 zufällig ausgewählte.",1],["Nach einem Signal in der Regelkarte untersucht das Team die Ursache und korrigiert den Ablauf.",2]],"Achte auf den Prüfumfang und darauf, ob der Ablauf verändert wird.","Prüfen zeigt, welche Teile die Anforderungen erfüllen. Regelung setzt am Prozess an.");
+const sequence=[49,50,48,51,50,54,60,67,75,82,92,102];
+ask(8,"Das Maß wandert nach oben","Blende im Diagramm Messung für Messung ein. Vorgaben dieses Übungsfalls sind eine untere Eingriffsgrenze von 26,020 mm und eine obere von 26,080 mm. Die Zeichnungsgrenzen bleiben bei 26,000 und 26,100 mm. Zähle für diese Aufgabe nur einzelne Grenzüberschreitungen.",[num("Erste Messung über der oberen Eingriffsgrenze",10),num("Erste Messung über dem Höchstmaß",12),num("Wie viele Messungen liegen dazwischen, ohne die beiden Randpunkte?",1)],"Vergleiche jeden Punkt zuerst mit 26,080 mm, dann mit 26,100 mm. Bei Messung 9 sind beide Grenzen noch eingehalten.","Messung 10 liegt mit 26,082 mm über der Eingriffsgrenze. Messung 11 liegt ebenfalls noch in der Toleranz. Erst Teil 12 überschreitet mit 26,102 mm das Höchstmaß.",{trend:true});
+pick(8,"Wie reagierst du beim ersten Überschreiten der Eingriffsgrenze?",["Ich erkläre die gesamte Produktion zu Ausschuss.","Ich warte, bis mehrere Teile fehlerhaft sind.","Ich prüfe Messung und Prozess nach dem Reaktionsplan und kläre die Ursache."],2,"Ein Prozesssignal und die Beurteilung eines Einzelteils sind zwei verschiedene Entscheidungen.","Eine Entwicklung kann schon vor dem ersten fehlerhaften Teil auffallen. Ein verschlissenes Werkzeug ist eine mögliche Ursache. Der Verlauf allein beweist sie nicht.");
+match(9,"Beurteile die Prozessbilder","Wähle im Labor nacheinander die Beispiele A, B und C. Für diesen Modellvergleich gilt ein unveränderter Verlauf als stabil. Der typische Bereich wird als Mittelwert ± 3 Standardabweichungen (σ) dargestellt. Für den vereinfachten Vergleich soll er vollständig innerhalb der Toleranz liegen.",["Stabil und Bereich passt","Stabil, Bereich zu breit","Mittelwert wandert"],[["Beispiel A",0],["Beispiel B",1],["Beispiel C",2]],"Vergleiche zuerst die zeitliche Lage. Prüfe danach, ob der grüne Bereich noch zwischen den Zeichnungsgrenzen liegt.","A läuft mittig und eng. B ist trotz stabiler Lage zu breit. Bei C ändert sich die Lage mit der Zeit. Die Modellaufgabe ersetzt keinen statistischen Fähigkeitsnachweis.",{process:true});
+ask(9,"Kann Zentrieren allein helfen?","Ein stabiler Prozess hat den Mittelwert 26,080 mm und σ = 0,010 mm. Bestimme den Bereich von ± 3σ vor und nach einer Verschiebung des Mittelwerts auf 26,050 mm. Die Streuung bleibt gleich.",[num("Untere Bereichsgrenze vorher in mm",26.05),num("Obere Bereichsgrenze vorher in mm",26.11),num("Untere Bereichsgrenze nachher in mm",26.02),num("Obere Bereichsgrenze nachher in mm",26.08)],"Addiere zum Mittelwert 0,030 mm und ziehe denselben Betrag ab.","Vorher reicht die obere Seite über das Höchstmaß hinaus. Nach dem Zentrieren passt der betrachtete Bereich in die Toleranz.");
+write(9,"Rückmeldung an die Fertigung","Kehre zur Originalstichprobe zurück. Soll das Team allein anhand des Histogramms die Prozessfähigkeit bestätigen? Begründe und schlage den nächsten Prüfschritt vor.",["Du nennst ein konkretes Ergebnis aus der Stichprobe.","Du unterscheidest die Verteilung von der zeitlichen Stabilität.","Du schlägst eine überprüfbare Maßnahme vor."],"Alle 50 Gabeln liegen im Maß. Ihr Mittelwert von 26,064 mm liegt über der Toleranzmitte. Das Histogramm zeigt keine zeitliche Reihenfolge. Ich prüfe den Messablauf, erfasse weitere Werte in zeitlicher Folge und beurteile vor einer Fähigkeitsaussage die Stabilität.");
+const questions=[
+["Was ist Qualität?","Erfüllung einer Anforderung","Konkretes Merkmal","Qualität beschreibt, wie gut Merkmale die Anforderungen erfüllen. Bei der Gabel muss das Innenmaß innerhalb der vereinbarten Grenzen liegen."],
+["Wofür steht TQM?","Abkürzung aufgelöst","Grundidee erklärt","Total Quality Management richtet das gesamte Unternehmen auf Qualität und langfristige Kundenzufriedenheit aus."],
+["Welche Aufgaben hat die Leitung beim TQM?","Initiative und Vorbild","Ressourcen und Organisation","Die Leitung setzt Qualitätsziele, legt Zuständigkeiten fest, stellt Zeit und Mittel bereit und lebt die Standards vor."],
+["Was bedeutet Total?","Beteiligung aller Bereiche","Einbindung externer Partner","Alle Mitarbeitenden und Abteilungen wirken mit. Lieferanten und Kunden werden in die Verbesserung einbezogen."],
+["Erkläre die drei Orientierungen des TQM.","Alle drei genannt","Nutzen jeder Orientierung","Kundenorientierung klärt den Bedarf. Mitarbeiterorientierung nutzt Wissen und fördert Qualifikation. Prozessorientierung verbessert Abläufe."],
+["Welche drei Aufgaben erfüllen Qualitätswerkzeuge?","Erkennen und Priorisieren","Ursachensuche","Werkzeuge helfen, Fehler zu erkennen, mögliche Ursachen zu finden und die Fehlerbeseitigung zu priorisieren."],
+["Worin unterscheiden sich Fehlersammelliste und Histogramm?","Art der erfassten Daten","Form der Darstellung","Die Liste zählt Vorkommnisse nach Fehlerarten. Ein Histogramm zeigt die Verteilung von Messwerten in zusammenhängenden Klassen."],
+["Welchen Vorteil hat die Regelkarte?","Zeitliche Reihenfolge","Frühzeitige Reaktion","Eine Regelkarte zeigt die zeitliche Folge von Prüfwerten. Auffällige Muster und Grenzüberschreitungen können einen Handlungsbedarf früh anzeigen."],
+["Was zeigt ein Korrelationsdiagramm?","Wertepaare und Punktwolke","Grenze der Aussage","Jeder Punkt stellt ein Wertepaar dar. Ein Muster deutet auf einen Zusammenhang hin. Es beweist keine Ursache."],
+["Warum wird zertifiziert und wer stellt das Zertifikat aus?","Nutzen für Kunden oder Betrieb","Unabhängige Stelle","Ein Betrieb kann die Erfüllung von Anforderungen an sein QM-System gegenüber Kunden nachweisen. Eine unabhängige Zertifizierungsstelle erteilt das Zertifikat nach erfolgreicher Bewertung."],
+["Was passiert bei einem Zertifizierungsaudit?","Externe Prüfung","Anforderungen und Nachweise","Externe Auditoren vergleichen die Anforderungen mit der dokumentierten und tatsächlich gelebten Praxis. Dazu prüfen sie zum Beispiel Aufzeichnungen und befragen Mitarbeitende."],
+["Welche zwei Auditfragen würdest du am Messplatz stellen?","Zwei offene Fragen","Bezug zum Prüfablauf","Wo finden Sie die aktuell gültige Prüfanweisung? Wie dokumentieren Sie, dass ein fehlerhaftes Teil gesperrt wurde?"],
+["Was kann ein QM-Handbuch beschreiben?","Ziele und Zuständigkeiten","Abläufe und Dokumente","Es beschreibt beispielsweise Qualitätsziele, Aufbau und Abläufe des Systems, Verantwortlichkeiten und Verweise auf Prüfpläne und Arbeitsanweisungen."],
+["Wie unterscheiden sich klassische Überwachung und Regelung?","Teile beurteilen","Prozess beeinflussen","Die Prüfung sortiert Teile nach vereinbarten Kriterien. Die Regelung wertet Prozessdaten aus, um Ursachen zu erkennen und den Ablauf gezielt zu beeinflussen."],
+["Wie unterscheiden sich beherrschte und fähige Prozesse?","Stabilität über die Zeit","Lage und Streuung zur Toleranz","Ein beherrschter Prozess zeigt ein stabiles statistisches Verhalten. Für die Fähigkeit wird geprüft, ob Lage und Streuung des stabilen Prozesses zu den Anforderungen passen. Auch ein stabiler Prozess kann zu breit streuen."]];
+questions.forEach(([q,a,b,s],i)=>write(10,String(i+1).padStart(2,"0")+" · "+q,"",[a,b],s));
+
+const value=(b,i=0)=>data.inputs[b.id+"_"+i]??"";
+const filled=s=>s.trim()!=="";
+const parse=v=>/^[+-]?(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)$/.test(v.trim())?Number(v.trim().replace(',','.')):NaN;
+function assess(b){
+ if(b.free)return data.checks[b.id]&&value(b).trim().length>=20&&data.review[b.id]?1:0;
+
+ return b.fields.every((f,i)=>right(f,value(b,i)))?1:0;
+}
+function right(f,v){return filled(v)&&(f.options?v===f.answer:parse(v)===Number(f.answer))}
+const done=b=>Boolean(data.checks[b.id]&&assess(b));
+const total=i=>blocks[i].filter(done).length;
+const complete=i=>total(i)===blocks[i].length;
+const svg=(h,body,label,width=640)=>'<div class="scroll"><svg class="plot" role="img" aria-label="'+label+'" viewBox="0 0 '+width+' '+h+'">'+body+'</svg></div>';
+const line=(x,y,x2,y2,c="#cad9dc",w=1,dash="")=>'<line x1="'+x+'" x2="'+x2+'" y1="'+y+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const label=(x,y,t,c="#294958",size=14,anchor="middle")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" font-size="'+size+'" font-weight="570">'+esc(t)+'</text>';
+const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+const dot=(x,y,c="#00675e",r=5)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="white" stroke-width="1.5"/>';
+const poly=(points,c="#00675e")=>'<polyline points="'+points.map(v=>v.join(",")).join(" ")+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linejoin="round"/>';
+const green="#007668",orange="#b65321",ink="#1b384a";
+function distribution(b){
+ const isH=!!b.hist,nums=b.fields.map((f,i)=>value(b,i)),vals=nums.map(x=>isH?Math.max(0,Math.min(50,Math.round(parse(x)||0))):counts[defects.indexOf(x)]||0);
+ const total=vals.reduce((s,n)=>s+n,0),max=isH?Math.max(12,...vals):25,w=510/vals.length;
+ let fig=label(54,20,"Anzahl",ink,14,"start"),points=[],sum=0;
+ for(let j=0;j<=4;j++){const y=231-45*j;fig+=line(54,y,564,y)+label(45,y+4,format(max*j/4,(max*j)%4?2:0),ink,12,"end");if(!isH)fig+=label(578,y+4,25*j+" %",orange,12,"start")}
+ vals.forEach((v,i)=>{
+  const left=54+i*w,height=180*v/max,x=left+w/2;
+  fig+=rect(left+(isH?0:10),231-height,w-(isH?1:20),height,green)+label(x,221-height,v||"",ink,14)+label(x,252,isH?format(26.02+i*.01):nums[i]||"Rang "+(i+1),ink,isH?13:12);
+  sum+=v;points.push([x,231-180*sum/50]);
+ });
+ const repeated=nums.filter(filled).length!==new Set(nums.filter(filled)).size;
+ if(!isH&&!repeated&&nums.every(filled))fig+=poly(points,orange)+points.map(([x,y])=>dot(x,y,orange)).join("");
+ fig+=label(309,281,isH?"Klassenmitte in mm":"Fehlerarten nach deiner Rangfolge",ink,14);
+ return '<div class="panel"><div class="between"><b>'+(isH?'Dein Histogramm':'Dein Pareto-Diagramm')+'</b><small>'+(isH?'Summe '+total+' / 50':'Orange Linie · kumulierter Anteil')+'</small></div>'+svg(292,fig,isH?"Häufigkeiten je Klasse":"Häufigkeiten nach Rang und aufsummierte Anteile")+(repeated&&!isH?'<p class="bad">Eine Fehlerart kommt mehrfach vor.</p>':'')+(!isH&&!nums.every(filled)?'<small>Die Linie erscheint, sobald jede Kategorie einmal vorkommt.</small>':'')+'</div>';
+}
+function fish(b){
+ let h=line(18,161,533,161,ink,3)+rect(518,130,113,62,ink)+label(574,157,"Innenmaß","white")+label(574,177,"zu groß","white");
+ bones.forEach((k,i)=>{
+ const x=90+161*(i%3),y=i<3?38:285;
+ h+=line(x,y+(i<3?14:-22),x+47,161,green,2)+rect(x-68,y-20,136,30,"#d4ece7")+label(x,y,k,green);
+ const contents=b.fields.map((f,j)=>value(b,j)===k?f.label:"").filter(Boolean);
+ if(contents.length>1)h+=rect(x-76,y+(i<3?20:-73),152,29,"white")+label(x,y+(i<3?39:-52),contents.length+" Vermutungen",ink,12);
+ if(contents.length===1){const a=contents[0].split(" ");let y2=y+(i<3?39:-67);h+=rect(x-77,y2-14,154,40,"white")+label(x,y2,a[0],ink,12)+label(x,y2+17,a.slice(1).join(" "),ink,12)}
+ });
+ return svg(314,h,"Ursache-Wirkungs-Diagramm mit sechs Einflussbereichen");
+}
+function scatter(){
+ let pts=[[1,4],[2,5],[3,4],[4,6],[5,7],[6,6],[7,8],[8,9],[9,8],[10,10]];
+ let h=label(64,20,"Innenmaß in mm",ink,14,"start");
+ [4,6,8,10].forEach(v=>{let y=213-25*(v-3);h+=line(86,y,596,y)+label(75,y+5,format(26+v/100),ink,13,"end")});
+ pts.forEach(([x,y])=>h+=dot(x*49+70,213-25*(y-3),green,7)+label(x*49+70,227,x));
+ return '<div class="panel"><b>Übungsdaten · Streudiagramm</b>'+svg(270,h+label(332,257,"Werkzeuglaufzeit in Stunden"),"Messwerte steigen tendenziell mit der Laufzeit")+'</div>';
+}
+function trend(n){
+ const y=v=>276-v*2.15,x=j=>76+41*j;
+ let h=rect(76,y(100),471,215,"#e8f4ef")+label(74,21,"Innenmaß in mm",ink,14,"start");
+ for(const [v,t,c] of [[100,"Gₒ",ink],[80,"OEG",orange],[50,"Mitte",green],[20,"UEG",orange],[0,"Gᵤ",ink]]){
+ h+=line(76,y(v),547,y(v),c,1.7,v===80||v===20?"6 4":"")+label(67,y(v)+4,format(26+v/1000,3),c,13,"end")+label(561,y(v)+4,t,c,13,"start");
+ }
+ const pts=sequence.slice(0,n).map((v,i)=>[x(i),y(v)]);
+ h+=poly(pts)+pts.map(([xx,yy],j)=>dot(xx,yy,sequence[j]>80?orange:green)).join("")+sequence.map((v,j)=>label(x(j),300,j+1,j<n?ink:"#7c8b96")).join("")+label(312,324,"Messung");
+ return '<div class="between"><b>Messung '+n+' von 12</b><strong>'+format(26+sequence[n-1]/1000,3)+' mm</strong></div>'+svg(330,h,"Zeitverlauf mit Toleranzgrenzen und Eingriffsgrenzen")+'<small>OEG / UEG · obere und untere Eingriffsgrenze</small>';
+}
+function processPlot(m,s,d){
+ const end=m+d,lo=end-3*s,hi=end+3*s;
+ const x=v=>48+(v+38)*1.32,y=v=>197-(v+60)*.64;
+ let h=label(28,20,"1 · Lage im Zeitverlauf",ink,14,"start")+label(326,20,"2 · Verteilung am Ende",ink,14,"start");
+ h+=rect(43,y(100),220,64,"#e2efe9")+rect(x(0)+275,38,132,159,"#e2efe9");
+ const pts=[0,-.7,.35,-.1,.7,.15,-.4,.15,-.1,.27,.12,-.4,0].map((v,j)=>[43+j*18,y(m+d*j/12+s*v)]);
+ h+=poly(pts)+pts.map(([a,b])=>dot(a,b,green,3.8)).join("");
+ for(const k of [0,50,100]){
+ h+=line(43,y(k),263,y(k),ink,1,"5 4")+label(39,y(k)+4,k,ink,11,"end")+line(x(k)+275,38,x(k)+275,197,ink,1,"4 4")+label(x(k)+275,216,format(26+k/1000),ink,12);
+ }
+ const curve=Array.from({length:115},(_,j)=>{let v=j*2-60;return [275+x(v),194-131*Math.exp(-.5*((v-end)/s)**2)]});
+ h+=poly(curve,ink)+line(275+x(lo),184,275+x(hi),184,green,7)+dot(275+x(end),184,orange,5)+label(150,217,"Zeit →",ink,12)+label(150,239,"Abweichung von 26 mm in µm",ink,12)+label(462,239,"Maß in mm",ink,12);
+ return svg(252,h,"Zeitverlauf und Modellverteilung")+'<div class="formula">Mittelwert am Ende <b>'+format(26+end/1000,3)+' mm</b><br>Bereich ± 3σ <b>'+format(26+lo/1000,3)+' bis '+format(26+hi/1000,3)+' mm</b></div><p class="muted">Heller Bereich · Zeichnungstoleranz &nbsp; / &nbsp; Grüne Strecke · ± 3σ &nbsp; / &nbsp; Punkt · Mittelwert</p>';
+}
+const examples=[[50,10,0],[50,20,0],[30,10,50]];
+function labPanel(b){
+ if(b.trend)return '<div class="panel"><div class="plotArea">'+trend(6)+'</div><label>Verlauf aufdecken<input type="range" min="1" max="12" value="6" data-range="n"></label><div class="row"><button data-shift="-1">← Zurück</button><button data-shift="1">Weiter →</button><button data-shift="12">Alle anzeigen</button></div></div>';
+ if(!b.process)return "";
+ return '<div class="panel"><div class="row">'+examples.map((_,j)=>'<button data-ex="'+j+'" aria-pressed="'+(j===0)+'">Beispiel '+("ABC"[j])+'</button>').join("")+'</div><div class="plotArea">'+processPlot(...examples[0])+'</div>'+["Startlage über 26 mm","Streuung σ","Wanderung bis zum Ende"].map((t,j)=>'<label>'+t+' <output>'+examples[0][j]+' µm</output><input data-range="'+j+'" type="range" min="'+[25,5,0][j]+'" max="'+[75,20,50][j]+'" value="'+examples[0][j]+'"></label>').join("")+'<small>Die Schieberegler verändern das Modell. Die Zuordnung darunter bezieht sich auf die gespeicherten Beispiele A, B und C.</small></div>';
+}
+function live(b){
+ if(b.hist||b.pareto)return distribution(b);
+ if(b.fish)return fish(b);
+ if(b.cycle)return '<div class="tiles">'+cycle.map((title,i)=>'<div class="tile"><b>'+title+'</b><p>'+b.fields.filter((f,j)=>value(b,j)===title).map(f=>f.label).join(" ")+'</p></div>').join("")+'</div>';
+ return "";
+}
+function visualEvents(){
+ main.addEventListener("click",e=>{
+ const bt=e.target.closest('button');if(!bt)return;
+ if(bt.hasAttribute("data-v")){
+ const on=bt.getAttribute("aria-pressed")!=="true";
+ bt.closest(".readings").querySelectorAll("button").forEach(k=>k.setAttribute("aria-pressed",on&&k.dataset.v===bt.dataset.v));return}
+ if(bt.hasAttribute("data-ex")||bt.hasAttribute("data-shift")){
+ const panel=bt.closest(".panel"),sliders=panel.querySelectorAll("input");
+ if(bt.hasAttribute("data-ex"))sliders.forEach((node,j)=>node.value=examples[+bt.dataset.ex][j]);
+ else sliders[0].value=+sliders[0].value+Number(bt.dataset.shift);
+ sliders[0].dispatchEvent(new Event("input",{bubbles:true}));
+ }
+ });
+ main.addEventListener("input",e=>{
+ if(!e.target.hasAttribute("data-range"))return;
+ const panel=e.target.closest(".panel"),values=Array.from(panel.querySelectorAll("input"),node=>Number(node.value));
+ panel.querySelector(".plotArea").innerHTML=values.length===1?trend(values[0]):processPlot(...values);
+ panel.querySelectorAll("output").forEach((el,j)=>el.textContent=values[j]+" µm");
+ panel.querySelectorAll("[data-ex]").forEach((btn,i)=>btn.setAttribute("aria-pressed",examples[i].every((v,k)=>v===values[k])));
+ });
+}
+function input(b,i){
+ const f=b.fields[i],v=value(b,i),tag='data-field="'+i+'" aria-label="'+esc(f.label)+'"';
+ if(b.radio)return f.options.map(o=>'<label class="pick"><input type="radio" name="'+b.id+'" data-field="'+i+'" value="'+esc(o)+'" '+(v===o?'checked':'')+'>'+o+'</label>').join("");
+ if(f.options)return '<select '+tag+'><option value="">Auswählen …</option>'+f.options.map(o=>'<option '+(o===v?'selected':'')+'>'+esc(o)+'</option>').join("")+'</select>';
+ return '<input type="text" maxlength="16" inputmode="decimal" autocomplete="off" '+tag+' value="'+esc(v.replace('.',','))+'">';
+}
+
+function card(b,i){
+ const content=b.free?'<label>Dein Text<textarea data-field="0" maxlength="4000" placeholder="Schreibe in eigenen Worten …">'+esc(value(b))+'</textarea></label><small>Mindestens 20 Zeichen. Du bewertest deinen Text anschließend selbst.</small>':b.radio?input(b,0):b.fields.map((f,j)=>'<label class="line"><span>'+f.label+'</span>'+input(b,j)+'</label>').join("");
+ return '<section class="card" id="'+b.id+'"><div class="between"><p class="over">Aufgabe '+(i+1)+' · '+(b.free?'Schreiben':b.hist?'Histogramm':b.process?'Simulation':b.radio?'Entscheiden':b.fields[0].options?'Zuordnen':'Berechnen')+'</p><small class="status"></small></div><h2>'+b.title+'</h2>'+(b.body?'<div style="margin-bottom:15px">'+b.body+'</div>':'')+labPanel(b)+(b.id==='c4t1'?scatter():'')+content+'<div class="live">'+live(b)+'</div><div class="actions"><button data-act="check" class="primary">'+(b.free?'Mit Muster vergleichen':'Antwort prüfen')+'</button>'+(data.help||teacher?'<button data-act="hint" aria-expanded="false">'+(b.free?'Kriterien':'Hinweis')+'</button>':'')+(teacher?'<button data-act="solve">Lösung einsetzen</button>':'')+'</div><div class="tip" hidden>'+(b.free?b.criteria.join(" "):b.hint)+'</div><div class="feedback" aria-live="polite"></div><div class="simulation"></div></section>';
+}
+function feedback(b){
+ const el=$(b.id),checked=data.checks[b.id],ok=done(b);
+ el.querySelector(".status").textContent=ok?"✓ Erledigt":(data.tries[b.id]||0)?"In Arbeit":"";
+ el.classList.toggle("checked",ok);
+ let msg="";
+ el.querySelectorAll("[data-field]").forEach(node=>{
+  const i=+node.dataset.field,v=value(b,i);
+  const mark=checked&&!b.free&&filled(v);
+  node.classList.toggle("success",!!mark&&right(b.fields[i],v));
+  if(mark&&!right(b.fields[i],v))node.setAttribute("aria-invalid","true");else node.removeAttribute("aria-invalid");
+ });
+ if(checked){
+  if(b.free){
+   msg=value(b).trim().length<20?'<div class="bad">Schreibe zuerst mindestens 20 Zeichen.</div>':'<div class="formula" style="margin-top:14px"><b>Vergleiche deine Antwort</b><ul>'+b.criteria.map(c=>'<li>'+c+'</li>').join("")+'</ul><b>Eine mögliche Lösung</b><p>'+b.solution+'</p><label class="pick"><input type="checkbox" data-review '+(ok?'checked':'')+'>Ich habe meinen Text geprüft. Er enthält alle genannten Punkte.</label></div>';
+  }else if(ok)msg='<div class="ok"><b>Richtig!</b> '+b.why+'</div>';
+
+  else{
+   const wrong=b.fields.filter((f,i)=>filled(value(b,i))&&!right(f,value(b,i)));
+   const empty=b.fields.filter((f,i)=>!filled(value(b,i))).length;
+   const f=wrong[0];
+   msg='<div class="bad">'+(b.radio?(empty?"Wähle eine Antwort aus.":"Prüfe deine Entscheidung noch einmal."):(b.fields.length-empty-wrong.length)+' von '+b.fields.length+' richtig. '+(empty?empty+' offen. ':'' )+(f?'Prüfe zuerst „'+f.label+'“. ':''))+(f&&data.help?' '+(f.why||b.hint):'')+'</div>';
+   if(data.help&&data.tries[b.id]>=2&&f&&!teacher&&!b.radio)msg+='<details style="margin-top:12px"><summary>Ein Beispiel für diese Korrektur anzeigen</summary>'+esc(f.label)+' → '+esc(f.answer)+'</details>';
+  }
+ }
+ el.querySelector(".feedback").innerHTML=msg;
+}
+const main=$('main');visualEvents();
+function nav(){
+ const n=blocks.filter((_,i)=>complete(i)).length;
+ $("score").textContent=n+" / "+blocks.length;
+ $("overall").value=n;
+ $("menu").innerHTML=chapters.map(([code,title],i)=>'<button data-go="'+i+'" class="'+(complete(i)?'done':'')+'" '+(i===data.chapter?'aria-current="step"':'')+'><span>'+(complete(i)?'✓':code)+'</span>'+title+'</button>').join("");
+ $("mobile").innerHTML=chapters.map(([code,title],i)=>'<option value="'+i+'">'+(complete(i)?'✓ ':'')+code+' · '+title+'</option>').join("")+'<option value="11">Mein Lernstand</option>';
+ $("mobile").value=data.chapter;
+ if($("tally"))$("tally").textContent=total(data.chapter)+" / "+blocks[data.chapter].length+" erledigt";
+}
+function overview(){
+ const all=blocks.flat(),count=all.filter(done).length;
+ return '<p class="over">Qualitätsmanagement · BT 12</p><h1>Mein Lernstand</h1><p>'+count+' von '+all.length+' Aufgaben erledigt. '+(count===all.length?'Alle Kapitel sind abgeschlossen.':'Wähle ein Kapitel, um weiterzuarbeiten.')+'</p><div class="card">'+chapters.map(([code,title],i)=>'<div class="line"><div><b>'+code+' · '+title+'</b><br><small>'+total(i)+' von '+blocks[i].length+' Aufgaben erledigt</small></div><button data-go="'+i+'">'+(complete(i)?'Wiederholen':'Bearbeiten')+' →</button></div>').join("")+'</div><div class="card"><h2>Meine Texte</h2>'+all.filter(b=>b.free).map(b=>'<h3>'+b.title+'</h3><p style="white-space:pre-wrap">'+(esc(value(b))||'Noch kein Text')+'</p>').join("")+'<button data-act="print">Lernstand drucken</button></div><p class="muted">Offene Texte zählen nach deiner Selbstprüfung. Die Daten bleiben im aktuellen Browserprofil. Sichere deinen Lernstand als Datei, bevor du den Browser oder das Gerät wechselst. Auf gemeinsam genutzten Geräten können andere Personen im selben Browserprofil deine Antworten sehen.</p><details class="guide"><summary>Unterrichtsgrundlage</summary>Jakob-Preh-Schule · LS 12.2, Unterrichtsunterlagen von Jürgen Bieber. Der Lernweg greift die Blätter zum Qualitätsbegriff, TQM, den Qualitätswerkzeugen, der Prozesslenkung und die 15 Leitfragen auf. Die 50 Messwerte stammen aus der Tabelle „03Prozessbeurteilung“. Weitere Fallzahlen, Diagramme und die Simulation dienen als Übungsbeispiele.</details>';
+}
+function render(){
+ const i=data.chapter;
+ $("mode").textContent=data.help?"Hilfen an":"Hilfen aus";
+ $("mode").setAttribute("aria-pressed",data.help);
+ $("teacher").textContent=teacher?"Zur Schüleransicht":"Lehrermodus";
+ $("teacher").setAttribute("aria-pressed",teacher);
+ $("demo").hidden=!teacher;
+ $("download").disabled=$("upload").disabled=teacher;
+ if(teacher)$("saved").textContent="Vorschau wird nicht gespeichert.";
+ if(i===chapters.length)main.innerHTML=overview();
+ else{
+  const [code,,heading,intro]=chapters[i];
+  main.innerHTML='<div class="between"><p class="over">BT 12 · LS 12.2 · Qualitätsmanagement · '+code+'</p><small id="tally"></small></div><h1>'+heading+'</h1><p class="intro">'+intro+'</p>'+(i===0?hero():'')
++(data.help?'<details class="guide" '+(i===10?'':'open')+'><summary>Grundwissen</summary>'+theory[i]+'</details>':'')+blocks[i].map(card).join("")+'<div class="between end">'+(i?'<button data-go="'+(i-1)+'">← Zurück</button>':'<span></span>')+'<button class="primary" data-go="'+(i+1)+'">'+(i===10?'Mein Lernstand':chapters[i+1][1])+' →</button></div>';
+  blocks[i].forEach(feedback);
+ }
+ nav();save();
+}
+function go(i){data.chapter=i;render();window.scrollTo(0,0)}
+function identify(node){return blocks[data.chapter]?.find(b=>b.id===node.closest(".card")?.id)}
+main.addEventListener("input",e=>{
+ const node=e.target,b=identify(node);
+ if(!b)return;
+ if(node.hasAttribute("data-review")){data.review[b.id]=node.checked;feedback(b);nav();save();return}
+
+ if(!node.hasAttribute("data-field"))return;
+ data.inputs[b.id+"_"+node.dataset.field]=node.value;
+ data.checks[b.id]=data.review[b.id]=false;
+ if(b.cycle||b.fish||b.hist||b.pareto)$(b.id).querySelector(".live").innerHTML=live(b);
+ feedback(b);nav();save();
+});
+document.addEventListener("click",e=>{
+ const btn=e.target.closest("button");if(!btn)return;
+ if(btn.dataset.go!==undefined){go(+btn.dataset.go);return}
+ const a=btn.dataset.act;if(!a)return;
+ if(a==="print"){window.print();return}
+ const b=identify(btn);if(!b)return;
+ const el=$(b.id);
+ if(a==="hint"){const tip=el.querySelector(".tip");tip.hidden=!tip.hidden;btn.setAttribute("aria-expanded",!tip.hidden);return}
+
+ if(a==="solve"&&teacher){
+  if(b.free){data.inputs[b.id+"_0"]=b.solution;data.review[b.id]=true}
+  else b.fields.forEach((f,i)=>data.inputs[b.id+"_"+i]=f.answer);
+  el.outerHTML=card(b,blocks[data.chapter].indexOf(b));
+ }
+ if(a==="check"||a==="solve"&&teacher){
+  data.tries[b.id]=(data.tries[b.id]||0)+1;data.checks[b.id]=true;feedback(b);nav();save();
+  $(b.id).querySelector(".feedback").scrollIntoView({block:"nearest"});
+ }
+});
+$("mobile").onchange=e=>go(+e.target.value);
+$("overview").onclick=()=>go(11);
+$("mode").onclick=()=>{data.help=!data.help;render()};
+$("teacher").onclick=()=>{
+ if(teacher){teacher=false;data=backup;go(data.chapter);return}
+ $("error").textContent=$("pin").value="";$("login").showModal();$("pin").focus();
+};
+$("close").onclick=()=>$("login").close();
+$("loginForm").onsubmit=e=>{
+ e.preventDefault();
+ if($("pin").value!=="0815"){$("error").textContent="Passwort stimmt nicht.";$("pin").select();return}
+ $("login").close();$("pin").value="";teacher=true;backup=data;data=fresh();go(backup.chapter);
+};
+$("download").onclick=()=>{
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+ link.download="Qualitaetsmanagement_BT12_"+new Date().toISOString().slice(0,10)+".json";
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+$("upload").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f||teacher)return;e.target.value="";
+ try{
+  if(f.size>1500000)throw Error();
+  const x=JSON.parse(await f.text());if(!valid(x))throw Error();
+  if(!teacher&&confirm("Diese Sicherung ersetzt den Lernstand im Browser. Hast du deinen bisherigen Stand bei Bedarf als Datei gesichert?")){data=x;go(data.chapter)}
+ }catch{alert("Diese Datei ist keine gültige Sicherung für Qualitätsmanagement BT 12. Dein bisheriger Lernstand bleibt erhalten.")}
+};
+render();
+</script></body></html>

@@ -53,6 +53,7 @@ try {
     } else if(electrical && ["12","13"].includes(year.value)) {
       if (group.id === "elektro" && year.value === "12") {
         link("BT Projektmanagement · ohne Anmeldung","./bt-projektmanagement.html");
+        link("BT Qualitätsmanagement · ohne Anmeldung","./bt-qualitaetsmanagement.html");
       }
       link("Schaltwerk · Betriebstechnik",base+"/klassen/klasse-"+year.value+"/faecher/bt/schaltwerk");
     } else result.append(element("p","Für diese Auswahl sind noch keine öffentlichen Materialien eingetragen."));
